@@ -2,6 +2,7 @@ package com.example.job_tracker.document.dto;
 
 import com.example.job_tracker.document.Document;
 import com.example.job_tracker.document.enums.DocumentType;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -13,8 +14,8 @@ public record DocumentResponse(
         LocalDate uploadDate,
         boolean archived,
         boolean hasFile,
-        String contentType,
-        Long fileSize,
+        @Schema(nullable = true) String contentType,
+        @Schema(nullable = true) Long fileSize,
         Instant createdAt,
         Instant updatedAt) {
 
