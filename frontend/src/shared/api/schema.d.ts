@@ -376,6 +376,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/applications/{id}/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark an application as applied in one step (APPLIED entry, dateApplied, documents)
+         * @description Only an application in FOUND can be applied; otherwise 409. appliedAt defaults to now and must not be before dateFound (400). Documents are attached idempotently; a missing document gives 404 and an archived one 409, and then nothing is changed. The body is optional.
+         */
+        post: operations["apply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/applications/{applicationId}/summaries": {
         parameters: {
             query?: never;
@@ -406,6 +426,43 @@ export interface paths {
         };
         /** Download a document file */
         get: operations["download"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Data for the "Today" view: active counts, applications needing attention, upcoming next steps and recent activity (read-only, available to every role) */
+        get: operations["get_4"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Autocomplete companies by name (id and name only)
+         * @description Case-insensitive 'contains' match; names starting with q come first, then by name. A blank q returns the first companies by name. limit defaults to 10 and is clamped to 1..20.
+         */
+        get: operations["lookup"];
         put?: never;
         post?: never;
         delete?: never;
@@ -494,21 +551,21 @@ export interface components {
         };
         DocumentResponse: {
             /** Format: int64 */
-            id?: number;
+            id: number;
             /** @enum {string} */
-            type?: "CV" | "COVER_LETTER" | "OTHER";
-            name?: string;
+            type: "CV" | "COVER_LETTER" | "OTHER";
+            name: string;
             /** Format: date */
-            uploadDate?: string;
-            archived?: boolean;
-            hasFile?: boolean;
-            contentType?: string;
+            uploadDate: string;
+            archived: boolean;
+            hasFile: boolean;
+            contentType: string | null;
             /** Format: int64 */
-            fileSize?: number;
+            fileSize: number | null;
             /** Format: date-time */
-            createdAt?: string;
+            createdAt: string;
             /** Format: date-time */
-            updatedAt?: string;
+            updatedAt: string;
         };
         ContactRequest: {
             /**
@@ -520,68 +577,68 @@ export interface components {
             /** @example Anna */
             firstName: string;
             /** @example Nowak */
-            lastName?: string;
+            lastName?: string | null;
             /** @example Tech Recruiter */
-            position?: string;
+            position?: string | null;
             /**
              * Format: email
              * @example anna.nowak@example.com
              */
-            email?: string;
-            phone?: string;
-            linkedinUrl?: string;
-            notes?: string;
+            email?: string | null;
+            phone?: string | null;
+            linkedinUrl?: string | null;
+            notes?: string | null;
         };
         ContactResponse: {
             /** Format: int64 */
-            id?: number;
+            id: number;
             /** Format: int64 */
-            companyId?: number;
-            companyName?: string;
-            firstName?: string;
-            lastName?: string;
-            position?: string;
-            email?: string;
-            phone?: string;
-            linkedinUrl?: string;
-            notes?: string;
+            companyId: number;
+            companyName: string;
+            firstName: string;
+            lastName: string | null;
+            position: string | null;
+            email: string | null;
+            phone: string | null;
+            linkedinUrl: string | null;
+            notes: string | null;
             /** Format: date-time */
-            createdAt?: string;
+            createdAt: string;
             /** Format: date-time */
-            updatedAt?: string;
+            updatedAt: string;
         };
         CompanyRequest: {
             /** @example Acme Sp. z o.o. */
             name: string;
             /** @example Software house */
-            industry?: string;
+            industry?: string | null;
             /** @example https://acme.example.com */
-            website?: string;
-            notes?: string;
+            website?: string | null;
+            notes?: string | null;
         };
         CompanyResponse: {
             /** Format: int64 */
-            id?: number;
-            name?: string;
-            industry?: string;
-            website?: string;
-            notes?: string;
+            id: number;
+            name: string;
+            industry: string | null;
+            website: string | null;
+            notes: string | null;
             /** Format: date-time */
-            createdAt?: string;
+            createdAt: string;
             /** Format: date-time */
-            updatedAt?: string;
+            updatedAt: string;
         };
         SalaryRangeDto: {
             /** @example 8000 */
-            min?: number;
+            min?: number | null;
             /** @example 12000 */
-            max?: number;
+            max?: number | null;
             /** @example PLN */
-            currency?: string;
-            /** @enum {string} */
-            period?: "MONTH" | "HOUR";
-            /** @enum {string} */
-            basis?: "GROSS" | "NET";
+            currency?: string | null;
+            /** @enum {string|null} */
+            period?: "MONTH" | "HOUR" | null;
+            /** @enum {string|null} */
+            basis?: "GROSS" | "NET" | null;
         };
         UpdateJobApplicationRequest: {
             /**
@@ -591,83 +648,98 @@ export interface components {
             companyId: number;
             /** @example Junior Java Developer */
             position: string;
-            offerUrl?: string;
+            offerUrl?: string | null;
             /** @enum {string} */
             source: "PRACUJ_PL" | "LINKEDIN" | "THE_PROTOCOL" | "JUST_JOIN_IT" | "OTHER";
-            location?: string;
-            /** @enum {string} */
-            workMode?: "REMOTE" | "HYBRID" | "ONSITE";
-            /** @enum {string} */
-            employmentType?: "UOP" | "B2B" | "ZLECENIE" | "OTHER";
-            /** @enum {string} */
-            seniorityLevel?: "INTERN" | "JUNIOR" | "MID" | "SENIOR";
-            salary?: components["schemas"]["SalaryRangeDto"];
-            rawDescription?: string;
+            location?: string | null;
+            /** @enum {string|null} */
+            workMode?: "REMOTE" | "HYBRID" | "ONSITE" | null;
+            /** @enum {string|null} */
+            employmentType?: "UOP" | "B2B" | "ZLECENIE" | "OTHER" | null;
+            /** @enum {string|null} */
+            seniorityLevel?: "INTERN" | "JUNIOR" | "MID" | "SENIOR" | null;
+            salary?: components["schemas"]["SalaryRangeDto"] | null;
+            rawDescription?: string | null;
             /** Format: date */
-            deadline?: string;
-            notes?: string;
+            deadline?: string | null;
+            notes?: string | null;
             /** Format: int64 */
             version: number;
             /** Format: date */
             dateFound: string;
             /** Format: date */
-            dateApplied?: string;
+            dateApplied?: string | null;
+            /**
+             * Format: date-time
+             * @description When the next planned step (interview, task, follow-up) happens
+             */
+            nextStepAt?: string | null;
+            /**
+             * @description Short description of the next step
+             * @example Technical interview with the team lead
+             */
+            nextStepNote?: string | null;
         };
         JobApplicationResponse: {
             /** Format: int64 */
-            id?: number;
+            id: number;
             /** Format: int64 */
-            companyId?: number;
-            companyName?: string;
-            position?: string;
-            offerUrl?: string;
+            companyId: number;
+            companyName: string;
+            position: string;
+            offerUrl: string | null;
             /** @enum {string} */
-            source?: "PRACUJ_PL" | "LINKEDIN" | "THE_PROTOCOL" | "JUST_JOIN_IT" | "OTHER";
-            location?: string;
-            /** @enum {string} */
-            workMode?: "REMOTE" | "HYBRID" | "ONSITE";
-            /** @enum {string} */
-            employmentType?: "UOP" | "B2B" | "ZLECENIE" | "OTHER";
-            /** @enum {string} */
-            seniorityLevel?: "INTERN" | "JUNIOR" | "MID" | "SENIOR";
-            salary?: components["schemas"]["SalaryRangeDto"];
-            rawDescription?: string;
+            source: "PRACUJ_PL" | "LINKEDIN" | "THE_PROTOCOL" | "JUST_JOIN_IT" | "OTHER";
+            location: string | null;
+            /** @enum {string|null} */
+            workMode: "REMOTE" | "HYBRID" | "ONSITE" | null;
+            /** @enum {string|null} */
+            employmentType: "UOP" | "B2B" | "ZLECENIE" | "OTHER" | null;
+            /** @enum {string|null} */
+            seniorityLevel: "INTERN" | "JUNIOR" | "MID" | "SENIOR" | null;
+            salary: components["schemas"]["SalaryRangeDto"] | null;
+            rawDescription: string | null;
             /** Format: date */
-            deadline?: string;
+            deadline: string | null;
             /** Format: date */
-            dateFound?: string;
+            dateFound: string;
             /** Format: date */
-            dateApplied?: string;
+            dateApplied: string | null;
             /** @enum {string} */
-            currentStatus?: "FOUND" | "APPLIED" | "HR_SCREEN" | "TECH_TASK" | "TECH_INTERVIEW" | "FINAL_INTERVIEW" | "OFFER_RECEIVED" | "ACCEPTED" | "REJECTED" | "WITHDRAWN" | "GHOSTED";
-            notes?: string;
-            archived?: boolean;
+            currentStatus: "FOUND" | "APPLIED" | "HR_SCREEN" | "TECH_TASK" | "TECH_INTERVIEW" | "FINAL_INTERVIEW" | "OFFER_RECEIVED" | "ACCEPTED" | "REJECTED" | "WITHDRAWN" | "GHOSTED";
+            /** Format: date-time */
+            lastStatusChangedAt: string;
+            notes: string | null;
+            archived: boolean;
+            /** Format: date-time */
+            nextStepAt: string | null;
+            nextStepNote: string | null;
             /** Format: int64 */
-            version?: number;
+            version: number;
             /** Format: date-time */
-            createdAt?: string;
+            createdAt: string;
             /** Format: date-time */
-            updatedAt?: string;
+            updatedAt: string;
         };
         NotesRequest: {
-            notes?: string;
+            notes?: string | null;
         };
         CorrectHistoryEntryRequest: {
             /** @enum {string} */
             status: "FOUND" | "APPLIED" | "HR_SCREEN" | "TECH_TASK" | "TECH_INTERVIEW" | "FINAL_INTERVIEW" | "OFFER_RECEIVED" | "ACCEPTED" | "REJECTED" | "WITHDRAWN" | "GHOSTED";
             /** Format: date-time */
             changedAt: string;
-            note?: string;
+            note?: string | null;
         };
         StatusHistoryResponse: {
             /** Format: int64 */
-            id?: number;
+            id: number;
             /** @enum {string} */
-            status?: "FOUND" | "APPLIED" | "HR_SCREEN" | "TECH_TASK" | "TECH_INTERVIEW" | "FINAL_INTERVIEW" | "OFFER_RECEIVED" | "ACCEPTED" | "REJECTED" | "WITHDRAWN" | "GHOSTED";
+            status: "FOUND" | "APPLIED" | "HR_SCREEN" | "TECH_TASK" | "TECH_INTERVIEW" | "FINAL_INTERVIEW" | "OFFER_RECEIVED" | "ACCEPTED" | "REJECTED" | "WITHDRAWN" | "GHOSTED";
             /** Format: date-time */
-            changedAt?: string;
-            note?: string;
-            contacts?: components["schemas"]["ContactResponse"][];
+            changedAt: string;
+            note: string | null;
+            contacts: components["schemas"]["ContactResponse"][];
         };
         DocumentRequest: {
             /** @example CV_Java_Backend_v1 */
@@ -678,13 +750,13 @@ export interface components {
              * Format: date
              * @description Defaults to today when omitted
              */
-            uploadDate?: string;
+            uploadDate?: string | null;
         };
         TokenResponse: {
-            accessToken?: string;
-            tokenType?: string;
+            accessToken: string;
+            tokenType: string;
             /** Format: int64 */
-            expiresIn?: number;
+            expiresIn: number;
         };
         LoginRequest: {
             email: string;
@@ -703,30 +775,42 @@ export interface components {
             companyId: number;
             /** @example Junior Java Developer */
             position: string;
-            offerUrl?: string;
+            offerUrl?: string | null;
             /**
              * @description Defaults to OTHER when omitted
-             * @enum {string}
+             * @enum {string|null}
              */
-            source?: "PRACUJ_PL" | "LINKEDIN" | "THE_PROTOCOL" | "JUST_JOIN_IT" | "OTHER";
-            location?: string;
-            /** @enum {string} */
-            workMode?: "REMOTE" | "HYBRID" | "ONSITE";
-            /** @enum {string} */
-            employmentType?: "UOP" | "B2B" | "ZLECENIE" | "OTHER";
-            /** @enum {string} */
-            seniorityLevel?: "INTERN" | "JUNIOR" | "MID" | "SENIOR";
-            salary?: components["schemas"]["SalaryRangeDto"];
+            source?: "PRACUJ_PL" | "LINKEDIN" | "THE_PROTOCOL" | "JUST_JOIN_IT" | "OTHER" | null;
+            location?: string | null;
+            /** @enum {string|null} */
+            workMode?: "REMOTE" | "HYBRID" | "ONSITE" | null;
+            /** @enum {string|null} */
+            employmentType?: "UOP" | "B2B" | "ZLECENIE" | "OTHER" | null;
+            /** @enum {string|null} */
+            seniorityLevel?: "INTERN" | "JUNIOR" | "MID" | "SENIOR" | null;
+            salary?: components["schemas"]["SalaryRangeDto"] | null;
             /** @description Full pasted job description */
-            rawDescription?: string;
+            rawDescription?: string | null;
             /** Format: date */
-            deadline?: string;
-            /** @description Defaults to today when omitted */
-            notes?: string;
+            deadline?: string | null;
+            notes?: string | null;
+            /**
+             * Format: date
+             * @description Defaults to today (in the application time zone) when omitted
+             */
+            dateFound?: string | null;
             /** Format: date */
-            dateFound?: string;
-            /** Format: date */
-            dateApplied?: string;
+            dateApplied?: string | null;
+            /**
+             * Format: date-time
+             * @description When the next planned step (interview, task, follow-up) happens
+             */
+            nextStepAt?: string | null;
+            /**
+             * @description Short description of the next step
+             * @example Technical interview with the team lead
+             */
+            nextStepNote?: string | null;
         };
         ChangeStatusRequest: {
             /** @enum {string} */
@@ -736,71 +820,125 @@ export interface components {
              * @description When the change happened; defaults to now
              * @example 2026-10-22T10:00:00Z
              */
-            changedAt?: string;
+            changedAt?: string | null;
             /** @example HR call scheduled for Monday */
-            note?: string;
+            note?: string | null;
             /** @description Ids of contacts who took part in this stage, e.g. interviewers */
-            contactIds?: number[];
+            contactIds?: number[] | null;
+        };
+        ApplyRequest: {
+            /**
+             * Format: date-time
+             * @description When the application was sent; defaults to now
+             * @example 2026-11-20T09:30:00Z
+             */
+            appliedAt?: string | null;
+            /** @description Ids of documents (CV, cover letter) that were sent; attaching is idempotent */
+            documentIds?: number[] | null;
+            /**
+             * @description Note stored on the APPLIED history entry
+             * @example Sent via the company website
+             */
+            note?: string | null;
         };
         OfferSummaryResponse: {
             /** Format: int64 */
-            id?: number;
-            summaryText?: string;
+            id: number;
+            summaryText: string;
             /** Format: date-time */
-            generatedAt?: string;
-            modelUsed?: string;
+            generatedAt: string;
+            modelUsed: string;
         };
-        CurrentUserResponse: {
-            /** Format: int64 */
-            id?: number;
-            email?: string;
+        AttentionItem: {
             /** @enum {string} */
-            role?: "ADMIN" | "DEMO";
+            reason: "DEADLINE_SOON" | "NO_RESPONSE" | "NOT_APPLIED_YET";
+            application: components["schemas"]["JobApplicationListItem"];
+        };
+        DashboardResponse: {
+            /** @description Number of active applications (not archived, process still open) per status. Every open status is present, in pipeline order, with 0 when there are none */
+            activeByStatus: {
+                [key: string]: number;
+            };
+            /** @description Active applications that need an action, grouped by reason in the order DEADLINE_SOON, NO_RESPONSE, NOT_APPLIED_YET. An application can appear under several reasons */
+            needsAttention: components["schemas"]["AttentionItem"][];
+            /** @description Active applications with a next step from the start of today on, soonest first */
+            upcoming: components["schemas"]["JobApplicationListItem"][];
+            /** @description The latest status history entries, newest first */
+            recentActivity: components["schemas"]["RecentActivityItem"][];
         };
         JobApplicationListItem: {
             /** Format: int64 */
-            id?: number;
+            id: number;
             /** Format: int64 */
-            companyId?: number;
-            companyName?: string;
-            position?: string;
-            offerUrl?: string;
+            companyId: number;
+            companyName: string;
+            position: string;
+            offerUrl: string | null;
             /** @enum {string} */
-            source?: "PRACUJ_PL" | "LINKEDIN" | "THE_PROTOCOL" | "JUST_JOIN_IT" | "OTHER";
-            location?: string;
-            /** @enum {string} */
-            workMode?: "REMOTE" | "HYBRID" | "ONSITE";
-            /** @enum {string} */
-            employmentType?: "UOP" | "B2B" | "ZLECENIE" | "OTHER";
-            /** @enum {string} */
-            seniorityLevel?: "INTERN" | "JUNIOR" | "MID" | "SENIOR";
-            salary?: components["schemas"]["SalaryRangeDto"];
+            source: "PRACUJ_PL" | "LINKEDIN" | "THE_PROTOCOL" | "JUST_JOIN_IT" | "OTHER";
+            location: string | null;
+            /** @enum {string|null} */
+            workMode: "REMOTE" | "HYBRID" | "ONSITE" | null;
+            /** @enum {string|null} */
+            employmentType: "UOP" | "B2B" | "ZLECENIE" | "OTHER" | null;
+            /** @enum {string|null} */
+            seniorityLevel: "INTERN" | "JUNIOR" | "MID" | "SENIOR" | null;
+            salary: components["schemas"]["SalaryRangeDto"] | null;
             /** Format: date */
-            deadline?: string;
+            deadline: string | null;
             /** Format: date */
-            dateFound?: string;
+            dateFound: string;
             /** Format: date */
-            dateApplied?: string;
+            dateApplied: string | null;
             /** @enum {string} */
-            currentStatus?: "FOUND" | "APPLIED" | "HR_SCREEN" | "TECH_TASK" | "TECH_INTERVIEW" | "FINAL_INTERVIEW" | "OFFER_RECEIVED" | "ACCEPTED" | "REJECTED" | "WITHDRAWN" | "GHOSTED";
-            archived?: boolean;
+            currentStatus: "FOUND" | "APPLIED" | "HR_SCREEN" | "TECH_TASK" | "TECH_INTERVIEW" | "FINAL_INTERVIEW" | "OFFER_RECEIVED" | "ACCEPTED" | "REJECTED" | "WITHDRAWN" | "GHOSTED";
+            /** Format: date-time */
+            lastStatusChangedAt: string;
+            archived: boolean;
+            /** Format: date-time */
+            nextStepAt: string | null;
+            nextStepNote: string | null;
             /** Format: int64 */
-            version?: number;
+            version: number;
             /** Format: date-time */
-            createdAt?: string;
+            createdAt: string;
             /** Format: date-time */
-            updatedAt?: string;
+            updatedAt: string;
+        };
+        RecentActivityItem: {
+            /** Format: int64 */
+            entryId: number;
+            /** Format: int64 */
+            applicationId: number;
+            position: string;
+            companyName: string;
+            /** @enum {string} */
+            status: "FOUND" | "APPLIED" | "HR_SCREEN" | "TECH_TASK" | "TECH_INTERVIEW" | "FINAL_INTERVIEW" | "OFFER_RECEIVED" | "ACCEPTED" | "REJECTED" | "WITHDRAWN" | "GHOSTED";
+            /** Format: date-time */
+            changedAt: string;
+        };
+        CompanyOption: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+        };
+        CurrentUserResponse: {
+            /** Format: int64 */
+            id: number;
+            email: string;
+            /** @enum {string} */
+            role: "ADMIN" | "DEMO";
         };
         PageResponseJobApplicationListItem: {
-            content?: components["schemas"]["JobApplicationListItem"][];
+            content: components["schemas"]["JobApplicationListItem"][];
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
             /** Format: int64 */
-            totalElements?: number;
+            totalElements: number;
             /** Format: int32 */
-            totalPages?: number;
+            totalPages: number;
         };
     };
     responses: never;
@@ -1498,7 +1636,8 @@ export interface operations {
     list_3: {
         parameters: {
             query?: {
-                status?: "FOUND" | "APPLIED" | "HR_SCREEN" | "TECH_TASK" | "TECH_INTERVIEW" | "FINAL_INTERVIEW" | "OFFER_RECEIVED" | "ACCEPTED" | "REJECTED" | "WITHDRAWN" | "GHOSTED";
+                /** @description Current status; repeat the parameter for several (status=APPLIED&status=HR_SCREEN) */
+                status?: ("FOUND" | "APPLIED" | "HR_SCREEN" | "TECH_TASK" | "TECH_INTERVIEW" | "FINAL_INTERVIEW" | "OFFER_RECEIVED" | "ACCEPTED" | "REJECTED" | "WITHDRAWN" | "GHOSTED")[];
                 companyId?: number;
                 /** @description Words to look for in position, company, location, description and notes (case-insensitive, every word must match somewhere) */
                 q?: string;
@@ -1510,8 +1649,14 @@ export interface operations {
                 foundTo?: string;
                 /** @description Applications with a deadline on or before this date */
                 deadlineBefore?: string;
-                /** @description ACTIVE (default), ARCHIVED or ALL */
+                /** @description ACTIVE = not archived, ARCHIVED or ALL. When neither this nor `active` is given, ACTIVE is used; when only `active` is given, there is no extra archive filter */
                 archived?: "ACTIVE" | "ARCHIVED" | "ALL";
+                /** @description true: not archived and the process is still open, i.e. the current status is not ACCEPTED, REJECTED, WITHDRAWN or GHOSTED. GHOSTED counts as finished here, although it is not a final status in the history (a late reply can still move it on). false: archived or finished */
+                active?: boolean;
+                /** @description Applications waiting for the employer: an open status other than FOUND, not archived, and the last status change at least this many calendar days ago */
+                staleDays?: number;
+                /** @description Applications with a deadline between today and today + N days (inclusive) */
+                deadlineWithinDays?: number;
                 /** @description Zero-based page index (0..N) */
                 page?: number;
                 /** @description The size of the page to be returned */
@@ -1630,6 +1775,32 @@ export interface operations {
             };
         };
     };
+    apply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ApplyRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["JobApplicationResponse"];
+                };
+            };
+        };
+    };
     list_4: {
         parameters: {
             query?: never;
@@ -1692,6 +1863,49 @@ export interface operations {
                 };
                 content: {
                     "*/*": string;
+                };
+            };
+        };
+    };
+    get_4: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DashboardResponse"];
+                };
+            };
+        };
+    };
+    lookup: {
+        parameters: {
+            query?: {
+                q?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CompanyOption"][];
                 };
             };
         };

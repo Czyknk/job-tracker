@@ -1,29 +1,14 @@
-export type UserRole = 'ADMIN' | 'DEMO'
+import type { Schemas } from '../../shared/api/schemas'
 
-export interface LoginRequest {
-  email: string
-  password: string
-}
+export type LoginRequest = Schemas['LoginRequest']
+export type TokenResponse = Schemas['TokenResponse']
+export type CurrentUserResponse = Schemas['CurrentUserResponse']
+export type ChangePasswordRequest = Schemas['ChangePasswordRequest']
+export type UserRole = CurrentUserResponse['role']
 
-export interface TokenResponse {
-  accessToken: string
-  tokenType: 'Bearer'
-  expiresIn: number
-}
-
+// The signed-in user as the frontend keeps it in the auth context
 export interface AuthUser {
   id: number
   role: UserRole
   email: string | null
-}
-
-export interface CurrentUserResponse {
-  id: number
-  email: string
-  role: UserRole
-}
-
-export interface ChangePasswordRequest {
-  currentPassword: string
-  newPassword: string
 }
