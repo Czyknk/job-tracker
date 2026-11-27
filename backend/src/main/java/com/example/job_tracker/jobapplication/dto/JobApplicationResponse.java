@@ -2,6 +2,7 @@ package com.example.job_tracker.jobapplication.dto;
 
 import com.example.job_tracker.jobapplication.JobApplication;
 import com.example.job_tracker.jobapplication.model.*;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -11,23 +12,23 @@ public record JobApplicationResponse(
         Long companyId,
         String companyName,
         String position,
-        String offerUrl,
+        @Schema(nullable = true) String offerUrl,
         JobSource source,
-        String location,
-        WorkMode workMode,
-        EmploymentType employmentType,
-        SeniorityLevel seniorityLevel,
-        SalaryRangeDto salary,
-        String rawDescription,
-        LocalDate deadline,
+        @Schema(nullable = true) String location,
+        @Schema(nullable = true) WorkMode workMode,
+        @Schema(nullable = true) EmploymentType employmentType,
+        @Schema(nullable = true) SeniorityLevel seniorityLevel,
+        @Schema(nullable = true) SalaryRangeDto salary,
+        @Schema(nullable = true) String rawDescription,
+        @Schema(nullable = true) LocalDate deadline,
         LocalDate dateFound,
-        LocalDate dateApplied,
+        @Schema(nullable = true) LocalDate dateApplied,
         RecruitmentStatus currentStatus,
         Instant lastStatusChangedAt,
-        String notes,
+        @Schema(nullable = true) String notes,
         boolean archived,
-        Instant nextStepAt,
-        String nextStepNote,
+        @Schema(nullable = true) Instant nextStepAt,
+        @Schema(nullable = true) String nextStepNote,
         Long version,
         Instant createdAt,
         Instant updatedAt) {

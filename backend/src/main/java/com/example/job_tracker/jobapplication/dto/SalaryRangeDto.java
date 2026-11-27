@@ -11,14 +11,14 @@ import jakarta.validation.constraints.PositiveOrZero;
 import java.math.BigDecimal;
 
 public record SalaryRangeDto(
-        @Schema(example = "8000")
+        @Schema(example = "8000", nullable = true)
         @PositiveOrZero BigDecimal min,
-        @Schema(example = "12000")
+        @Schema(example = "12000", nullable = true)
         @PositiveOrZero BigDecimal max,
-        @Schema(example = "PLN")
+        @Schema(example = "PLN", nullable = true)
         @Pattern(regexp = "[A-Z]{3}", message = "must be a 3-letter currency code, e.g. PLN") String currency,
-        SalaryPeriod period,
-        SalaryBasis basis) {
+        @Schema(nullable = true) SalaryPeriod period,
+        @Schema(nullable = true) SalaryBasis basis) {
 
     @JsonIgnore
     @SuppressWarnings("unused") // is called by Bean Validation (@AssertTrue)

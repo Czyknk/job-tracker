@@ -2,6 +2,7 @@ package com.example.job_tracker.contact.dto;
 
 
 import com.example.job_tracker.contact.Contact;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 
 public record ContactResponse(
@@ -9,16 +10,15 @@ public record ContactResponse(
         Long companyId,
         String companyName,
         String firstName,
-        String lastName,
-        String position,
-        String email,
-        String phone,
-        String linkedinUrl,
-        String notes,
+        @Schema(nullable = true) String lastName,
+        @Schema(nullable = true) String position,
+        @Schema(nullable = true) String email,
+        @Schema(nullable = true) String phone,
+        @Schema(nullable = true) String linkedinUrl,
+        @Schema(nullable = true) String notes,
         Instant createdAt,
         Instant updatedAt) {
-
-    // Zakłada, że company jest już załadowane (EntityGraph), bo open-in-view jest wyłączone.
+    
     public static ContactResponse from(Contact contact) {
         return new ContactResponse(
                 contact.getId(),
