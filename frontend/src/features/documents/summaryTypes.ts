@@ -1,6 +1,3 @@
-export interface OfferSummaryResponse {
-  id: number
-  summaryText: string
-  generatedAt: string
-  modelUsed: string
-}
+import type { Schemas } from '../../shared/api/schemas'
+
+export type OfferSummaryResponse = Schemas['OfferSummaryResponse']

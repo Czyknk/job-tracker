@@ -1,16 +1,5 @@
-export interface CompanyResponse {
-  id: number
-  name: string
-  industry: string | null
-  website: string | null
-  notes: string | null
-  createdAt: string
-  updatedAt: string
-}
+import type { Schemas } from '../../shared/api/schemas'
 
-export interface CompanyRequest {
-  name: string
-  industry: string | null
-  website: string | null
-  notes: string | null
-}
+export type CompanyResponse = Schemas['CompanyResponse']
+export type CompanyRequest = Schemas['CompanyRequest']
+export type CompanyOption = Schemas['CompanyOption']

@@ -1,20 +1,5 @@
-export type DocumentType = 'CV' | 'COVER_LETTER' | 'OTHER'
+import type { Schemas } from '../../shared/api/schemas'
 
-export interface DocumentResponse {
-  id: number
-  type: DocumentType
-  name: string
-  uploadDate: string
-  archived: boolean
-  hasFile: boolean
-  contentType: string | null
-  fileSize: number | null
-  createdAt: string
-  updatedAt: string
-}
-
-export interface UpdateDocumentRequest {
-  name: string
-  type: DocumentType
-  archived: boolean
-}
+export type DocumentResponse = Schemas['DocumentResponse']
+export type UpdateDocumentRequest = Schemas['UpdateDocumentRequest']
+export type DocumentType = DocumentResponse['type']
