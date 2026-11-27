@@ -36,6 +36,10 @@ const salaryPeriods: SalaryPeriod[] = ['MONTH', 'HOUR']
 const salaryBases: SalaryBasis[] = ['GROSS', 'NET']
 const today = new Date().toISOString().slice(0, 10)
 
+function toAmount(value: string): number | null {
+  return value === '' ? null : Number(value)
+}
+
 export function ApplicationForm({
   application,
   companies,
@@ -57,8 +61,9 @@ export function ApplicationForm({
   const [seniorityLevel, setSeniorityLevel] = useState<SeniorityLevel | ''>(
     application?.seniorityLevel ?? '',
   )
-  const [salaryMin, setSalaryMin] = useState(application?.salary?.min ?? '')
-  const [salaryMax, setSalaryMax] = useState(application?.salary?.max ?? '')
+  // Number inputs work with strings; the API expects numbers (converted on submit)
+  const [salaryMin, setSalaryMin] = useState(application?.salary?.min?.toString() ?? '')
+  const [salaryMax, setSalaryMax] = useState(application?.salary?.max?.toString() ?? '')
   const [currency, setCurrency] = useState(application?.salary?.currency ?? '')
   const [salaryPeriod, setSalaryPeriod] = useState<SalaryPeriod | ''>(
     application?.salary?.period ?? '',
@@ -92,8 +97,8 @@ export function ApplicationForm({
       seniorityLevel: seniorityLevel || null,
       salary: hasSalary
         ? {
-            min: salaryMin || null,
-            max: salaryMax || null,
+            min: toAmount(salaryMin),
+            max: toAmount(salaryMax),
             currency: currency.trim().toUpperCase() || null,
             period: salaryPeriod || null,
             basis: salaryBasis || null,
