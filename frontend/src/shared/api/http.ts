@@ -12,11 +12,40 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * Renews the session when an authenticated request gets 401 (the access token expired).
+ * Registered by AuthProvider, so this module does not depend on React state.
+ */
+export interface SessionHandler {
+  /** Returns a valid access token, or null when the session cannot be renewed (the user is logged out). */
+  renew: (expiredToken: string) => Promise<string | null>
+}
+
+let sessionHandler: SessionHandler | null = null
+
+export function setSessionHandler(handler: SessionHandler | null): void {
+  sessionHandler = handler
+}
+
 export async function apiFetch<T>(
   path: string,
   init: RequestInit = {},
   accessToken?: string,
 ): Promise<T> {
+  const response = await send(path, init, accessToken)
+
+  // An expired access token: renew the session once and repeat the request with the new token
+  if (response.status === 401 && accessToken && sessionHandler) {
+    const renewedToken = await sessionHandler.renew(accessToken)
+    if (renewedToken) {
+      return readResponse<T>(await send(path, init, renewedToken))
+    }
+  }
+
+  return readResponse<T>(response)
+}
+
+function send(path: string, init: RequestInit, accessToken?: string): Promise<Response> {
   const headers = new Headers(init.headers)
 
   if (
@@ -30,12 +59,14 @@ export async function apiFetch<T>(
     headers.set('Authorization', `Bearer ${accessToken}`)
   }
 
-  const response = await fetch(`/api${path}`, {
+  return fetch(`/api${path}`, {
     ...init,
     credentials: 'include',
     headers,
   })
+}
 
+async function readResponse<T>(response: Response): Promise<T> {
   if (!response.ok) {
     let problem: ProblemDetail
 

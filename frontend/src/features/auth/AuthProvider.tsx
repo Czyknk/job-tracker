@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { ApiError } from '../../shared/api/http'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { ApiError, setSessionHandler } from '../../shared/api/http'
 import { AuthContext, type AuthContextValue } from './authContext'
 import { changePassword, getCurrentUser, login, logout, refreshAccessToken } from './authApi'
 import type { AuthUser } from './authTypes'
@@ -9,6 +9,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [passwordChanged, setPasswordChanged] = useState(false)
+  // The latest token, readable from the session handler without waiting for a re-render
+  const tokenRef = useRef<string | null>(null)
+
+  function applyToken(token: string | null) {
+    tokenRef.current = token
+    setAccessToken(token)
+  }
 
   useEffect(() => {
     let active = true
@@ -16,7 +23,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     refreshAccessToken()
       .then(async (tokenResponse) => {
         if (!active) return
-        setAccessToken(tokenResponse.accessToken)
+        applyToken(tokenResponse.accessToken)
         const currentUser = await getCurrentUser(tokenResponse.accessToken)
         if (active) setUser({
           id: currentUser.id,
@@ -29,7 +36,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!(error instanceof ApiError) || error.status !== 401) {
           console.error('Session refresh failed', error)
         }
-        setAccessToken(null)
+        applyToken(null)
         setUser(null)
       })
       .finally(() => {
@@ -41,6 +48,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  // Renews an expired access token for apiFetch. Concurrent 401s share one refresh (refreshAccessToken is
+  // deduplicated), and a request that still used an older token just retries with the current one.
+  useEffect(() => {
+    setSessionHandler({
+      renew: async (expiredToken) => {
+        if (tokenRef.current && tokenRef.current !== expiredToken) {
+          return tokenRef.current
+        }
+        try {
+          const tokenResponse = await refreshAccessToken()
+          applyToken(tokenResponse.accessToken)
+          return tokenResponse.accessToken
+        } catch {
+          // The refresh cookie is gone or revoked: end the session, ProtectedRoute sends the user to /login
+          applyToken(null)
+          setUser(null)
+          return null
+        }
+      },
+    })
+    return () => setSessionHandler(null)
+  }, [])
+
   const value = useMemo<AuthContextValue>(() => ({
     accessToken,
     user,
@@ -49,7 +79,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     login: async (request) => {
       setPasswordChanged(false)
       const tokenResponse = await login(request)
-      setAccessToken(tokenResponse.accessToken)
+      applyToken(tokenResponse.accessToken)
       const currentUser = await getCurrentUser(tokenResponse.accessToken)
       setUser({
         id: currentUser.id,
@@ -61,7 +91,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         await logout()
       } finally {
-        setAccessToken(null)
+        applyToken(null)
         setUser(null)
       }
     },
@@ -69,7 +99,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!accessToken) throw new Error('No active session')
       await changePassword(request, accessToken)
       setPasswordChanged(true)
-      setAccessToken(null)
+      applyToken(null)
       setUser(null)
     },
   }), [accessToken, user, isLoading, passwordChanged])

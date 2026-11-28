@@ -10,7 +10,8 @@ export function ProtectedRoute() {
   }
 
   if (!user) {
-    const destination = passwordChanged ? '/' : location.pathname
+    // Keep the query string too, so filters in the URL survive the login
+    const destination = passwordChanged ? '/' : location.pathname + location.search
     return <Navigate to="/login" replace state={{ from: destination }} />
   }
 
