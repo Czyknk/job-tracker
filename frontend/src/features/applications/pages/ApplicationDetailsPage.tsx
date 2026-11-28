@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ApiError } from '../../../shared/api/http'
+import { isNotFound, problemMessage } from '../../../shared/api/http'
+import { ErrorState, LoadingState } from '../../../shared/ui/PageStates'
 import { useAuth } from '../../auth/useAuth'
 import { listContacts } from '../../contacts/contactApi'
 import type { ContactResponse } from '../../contacts/contactTypes'
@@ -58,7 +59,10 @@ export function ApplicationDetailsPage() {
   const [application, setApplication] = useState<ApplicationResponse | null>(null)
   const [loading, setLoading] = useState(!invalidId)
   const [deleting, setDeleting] = useState(false)
+  // loadError: the page could not be loaded; error: deleting or archiving failed
+  const [loadError, setLoadError] = useState<unknown>(null)
   const [error, setError] = useState('')
+  const [reloadKey, setReloadKey] = useState(0)
   const [history, setHistory] = useState<StatusHistoryResponse[]>([])
   const [contacts, setContacts] = useState<ContactResponse[]>([])
   const [newStatus, setNewStatus] = useState<RecruitmentStatus>('APPLIED')
@@ -94,7 +98,7 @@ export function ApplicationDetailsPage() {
       listApplicationDocuments(numericApplicationId, accessToken),
       listDocuments(accessToken),
       listOfferSummaries(numericApplicationId, accessToken).catch((requestError: unknown) => {
-        if (requestError instanceof ApiError && requestError.status === 404) {
+        if (isNotFound(requestError)) {
           return []
         }
         throw requestError
@@ -115,9 +119,7 @@ export function ApplicationDetailsPage() {
       })
       .catch((requestError: unknown) => {
         if (!active) return
-        setError(requestError instanceof ApiError
-          ? requestError.problem.detail ?? requestError.problem.title
-          : 'Unable to load the application.')
+        setLoadError(requestError)
       })
       .finally(() => {
         if (active) setLoading(false)
@@ -126,7 +128,13 @@ export function ApplicationDetailsPage() {
     return () => {
       active = false
     }
-  }, [accessToken, invalidId, numericApplicationId])
+  }, [accessToken, invalidId, numericApplicationId, reloadKey])
+
+  function retry() {
+    setLoadError(null)
+    setLoading(true)
+    setReloadKey((current) => current + 1)
+  }
 
   async function handleDelete() {
     if (!accessToken || !application) return
@@ -139,9 +147,7 @@ export function ApplicationDetailsPage() {
       await deleteApplication(application.id, accessToken)
       navigate('/applications')
     } catch (requestError) {
-      setError(requestError instanceof ApiError
-        ? requestError.problem.detail ?? requestError.problem.title
-        : 'Unable to delete the application.')
+      setError(problemMessage(requestError, 'Unable to delete the application.'))
     } finally {
       setDeleting(false)
     }
@@ -167,9 +173,7 @@ export function ApplicationDetailsPage() {
       setChangedAt('')
       setSelectedContactIds([])
     } catch (requestError) {
-      setStatusError(requestError instanceof ApiError
-        ? requestError.problem.detail ?? requestError.problem.title
-        : 'Unable to change the status.')
+      setStatusError(problemMessage(requestError, 'Unable to change the status.'))
     } finally {
       setStatusSubmitting(false)
     }
@@ -187,9 +191,7 @@ export function ApplicationDetailsPage() {
       }
       setSelectedDocumentId('')
     } catch (requestError) {
-      setDocumentError(requestError instanceof ApiError
-        ? requestError.problem.detail ?? requestError.problem.title
-        : 'Unable to attach the document.')
+      setDocumentError(problemMessage(requestError, 'Unable to attach the document.'))
     }
   }
 
@@ -201,9 +203,7 @@ export function ApplicationDetailsPage() {
       await detachDocument(application.id, documentId, accessToken)
       setApplicationDocuments((current) => current.filter((document) => document.id !== documentId))
     } catch (requestError) {
-      setDocumentError(requestError instanceof ApiError
-        ? requestError.problem.detail ?? requestError.problem.title
-        : 'Unable to detach the document.')
+      setDocumentError(problemMessage(requestError, 'Unable to detach the document.'))
     }
   }
 
@@ -216,9 +216,7 @@ export function ApplicationDetailsPage() {
       const summary = await generateOfferSummary(application.id, accessToken)
       setSummaries((current) => [summary, ...current])
     } catch (requestError) {
-      setSummaryError(requestError instanceof ApiError
-        ? requestError.problem.detail ?? requestError.problem.title
-        : 'Unable to generate the summary.')
+      setSummaryError(problemMessage(requestError, 'Unable to generate the summary.'))
     } finally {
       setGeneratingSummary(false)
     }
@@ -247,9 +245,7 @@ export function ApplicationDetailsPage() {
       setApplication(result)
       setNotesDraft(result.notes ?? '')
     } catch (requestError) {
-      setNotesError(requestError instanceof ApiError
-        ? requestError.problem.detail ?? requestError.problem.title
-        : 'Unable to update notes.')
+      setNotesError(problemMessage(requestError, 'Unable to update notes.'))
     }
   }
 
@@ -263,9 +259,7 @@ export function ApplicationDetailsPage() {
       setApplication(result)
       setNotesDraft(result.notes ?? '')
     } catch (requestError) {
-      setError(requestError instanceof ApiError
-        ? requestError.problem.detail ?? requestError.problem.title
-        : 'Unable to change archive state.')
+      setError(problemMessage(requestError, 'Unable to change archive state.'))
     }
   }
 
@@ -312,11 +306,10 @@ export function ApplicationDetailsPage() {
       await reloadApplicationAndHistory()
       setEditingHistoryId(null)
     } catch (requestError) {
-      setHistoryError(requestError instanceof ApiError
-        ? requestError.problem.detail ?? requestError.problem.title
-        : requestError instanceof Error
-          ? requestError.message
-          : 'Unable to edit the history entry.')
+      setHistoryError(problemMessage(
+        requestError,
+        requestError instanceof Error ? requestError.message : 'Unable to edit the history entry.',
+      ))
       try {
         await reloadApplicationAndHistory()
       } catch {
@@ -337,9 +330,7 @@ export function ApplicationDetailsPage() {
       await deleteHistoryEntry(application.id, entryId, accessToken)
       await reloadApplicationAndHistory()
     } catch (requestError) {
-      setHistoryError(requestError instanceof ApiError
-        ? requestError.problem.detail ?? requestError.problem.title
-        : 'Unable to delete the history entry.')
+      setHistoryError(problemMessage(requestError, 'Unable to delete the history entry.'))
     }
   }
 
@@ -362,7 +353,16 @@ export function ApplicationDetailsPage() {
   return (
     <section className="content-card">
       <Link className="back-link" to="/applications">Back to applications</Link>
-      {loading && <p>Loading application...</p>}
+      {loading && <div className="detail-state"><LoadingState label="Loading application" /></div>}
+      {loadError != null && (
+        <div className="detail-state">
+          {isNotFound(loadError) ? (
+            <ErrorState title="Application not found" message="It may have been deleted." />
+          ) : (
+            <ErrorState message={problemMessage(loadError, 'Unable to load the application.')} onRetry={retry} />
+          )}
+        </div>
+      )}
       {error && <p className="form-error" role="alert">{error}</p>}
 
       {application && (

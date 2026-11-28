@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ApiError } from '../../../shared/api/http'
+import { problemMessage } from '../../../shared/api/http'
+import { EmptyState, ErrorState, LoadingState } from '../../../shared/ui/PageStates'
 import { useAuth } from '../../auth/useAuth'
 import { listCompanies } from '../companyApi'
 import type { CompanyResponse } from '../companyTypes'
@@ -10,6 +11,7 @@ export function CompaniesPage() {
   const [companies, setCompanies] = useState<CompanyResponse[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
     if (!accessToken) return
@@ -17,13 +19,13 @@ export function CompaniesPage() {
     let active = true
     listCompanies(accessToken)
       .then((result) => {
-        if (active) setCompanies(result)
+        if (!active) return
+        setCompanies(result)
+        setError('')
       })
       .catch((requestError: unknown) => {
         if (!active) return
-        setError(requestError instanceof ApiError
-          ? requestError.problem.detail ?? requestError.problem.title
-          : 'Unable to load companies.')
+        setError(problemMessage(requestError, 'Unable to load companies.'))
       })
       .finally(() => {
         if (active) setLoading(false)
@@ -32,7 +34,13 @@ export function CompaniesPage() {
     return () => {
       active = false
     }
-  }, [accessToken])
+  }, [accessToken, reloadKey])
+
+  function retry() {
+    setError('')
+    setLoading(true)
+    setReloadKey((current) => current + 1)
+  }
 
   return (
     <section className="content-card">
@@ -48,14 +56,17 @@ export function CompaniesPage() {
         )}
       </div>
 
-      {loading && <p>Loading companies...</p>}
-      {error && <p className="form-error" role="alert">{error}</p>}
-
-      {!loading && !error && companies.length === 0 && (
-        <p>No companies have been added yet.</p>
-      )}
-
-      {companies.length > 0 && (
+      {loading ? (
+        <LoadingState label="Loading companies" />
+      ) : error ? (
+        <ErrorState message={error} onRetry={retry} />
+      ) : companies.length === 0 ? (
+        <EmptyState
+          title="No companies yet"
+          message="Companies are added here or while adding an application."
+          action={canWrite && <Link className="button-primary" to="/companies/new">Add company</Link>}
+        />
+      ) : (
         <div className="company-list">
           {companies.map((company) => (
             <Link

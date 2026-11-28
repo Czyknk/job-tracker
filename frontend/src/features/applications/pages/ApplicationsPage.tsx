@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ApiError } from '../../../shared/api/http'
+import { problemMessage } from '../../../shared/api/http'
+import { EmptyState, ErrorState, LoadingState } from '../../../shared/ui/PageStates'
 import { RECRUITMENT_STATUSES, statusLabel } from '../../../shared/status/status'
 import { StatusBadge } from '../../../shared/status/StatusBadge'
 import { useAuth } from '../../auth/useAuth'
@@ -24,6 +25,7 @@ export function ApplicationsPage() {
   const [totalPages, setTotalPages] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
     if (!accessToken) return
@@ -47,12 +49,11 @@ export function ApplicationsPage() {
         setCompanies(companyResult)
         setApplications(applicationResult.content)
         setTotalPages(applicationResult.totalPages)
+        setError('')
       })
       .catch((requestError: unknown) => {
         if (!active) return
-        setError(requestError instanceof ApiError
-          ? requestError.problem.detail ?? requestError.problem.title
-          : 'Unable to load applications.')
+        setError(problemMessage(requestError, 'Unable to load applications.'))
       })
       .finally(() => {
         if (active) setLoading(false)
@@ -61,11 +62,28 @@ export function ApplicationsPage() {
     return () => {
       active = false
     }
-  }, [accessToken, archived, companyId, page, query, status])
+  }, [accessToken, archived, companyId, page, query, reloadKey, status])
+
+  function retry() {
+    setError('')
+    setLoading(true)
+    setReloadKey((current) => current + 1)
+  }
 
   function changeFilter(action: () => void) {
     setPage(0)
     action()
+  }
+
+  const filtered = Boolean(status || companyId || query.trim() || archived !== 'ACTIVE')
+
+  function clearFilters() {
+    changeFilter(() => {
+      setStatus('')
+      setCompanyId('')
+      setQuery('')
+      setArchived('ACTIVE')
+    })
   }
 
   return (
@@ -136,14 +154,28 @@ export function ApplicationsPage() {
         </label>
       </div>
 
-      {loading && <p>Loading applications...</p>}
-      {error && <p className="form-error" role="alert">{error}</p>}
-
-      {!loading && !error && applications.length === 0 && (
-        <p>No applications match these filters.</p>
-      )}
-
-      {applications.length > 0 && (
+      {loading ? (
+        <LoadingState label="Loading applications" />
+      ) : error ? (
+        <ErrorState message={error} onRetry={retry} />
+      ) : applications.length === 0 ? (
+        filtered ? (
+          <EmptyState
+            title="No applications match these filters"
+            action={(
+              <button type="button" className="button-secondary" onClick={clearFilters}>
+                Clear filters
+              </button>
+            )}
+          />
+        ) : (
+          <EmptyState
+            title="No applications yet"
+            message="Add the first offer you are interested in to start tracking it."
+            action={canWrite && <Link className="button-primary" to="/applications/new">Add application</Link>}
+          />
+        )
+      ) : (
         <div className="application-list">
           {applications.map((application) => (
             <Link
@@ -164,7 +196,7 @@ export function ApplicationsPage() {
         </div>
       )}
 
-      {totalPages > 1 && (
+      {!loading && !error && totalPages > 1 && (
         <div className="pagination">
           <button
             type="button"

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ApiError } from '../../../shared/api/http'
+import { problemMessage } from '../../../shared/api/http'
+import { EmptyState, ErrorState, LoadingState } from '../../../shared/ui/PageStates'
 import { useAuth } from '../../auth/useAuth'
 import { listCompanies } from '../../companies/companyApi'
 import type { CompanyResponse } from '../../companies/companyTypes'
@@ -14,6 +15,7 @@ export function ContactsPage() {
   const [companyId, setCompanyId] = useState<number | ''>('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
     if (!accessToken) return
@@ -27,12 +29,11 @@ export function ContactsPage() {
         if (!active) return
         setCompanies(companyResult)
         setContacts(contactResult)
+        setError('')
       })
       .catch((requestError: unknown) => {
         if (!active) return
-        setError(requestError instanceof ApiError
-          ? requestError.problem.detail ?? requestError.problem.title
-          : 'Unable to load contacts.')
+        setError(problemMessage(requestError, 'Unable to load contacts.'))
       })
       .finally(() => {
         if (active) setLoading(false)
@@ -41,7 +42,13 @@ export function ContactsPage() {
     return () => {
       active = false
     }
-  }, [accessToken, companyId])
+  }, [accessToken, companyId, reloadKey])
+
+  function retry() {
+    setError('')
+    setLoading(true)
+    setReloadKey((current) => current + 1)
+  }
 
   return (
     <section className="content-card">
@@ -70,12 +77,28 @@ export function ContactsPage() {
         </label>
       </div>
 
-      {loading && <p>Loading contacts...</p>}
-      {error && <p className="form-error" role="alert">{error}</p>}
-
-      {!loading && !error && contacts.length === 0 && <p>No contacts found.</p>}
-
-      {contacts.length > 0 && (
+      {loading ? (
+        <LoadingState label="Loading contacts" />
+      ) : error ? (
+        <ErrorState message={error} onRetry={retry} />
+      ) : contacts.length === 0 ? (
+        companyId ? (
+          <EmptyState
+            title="No contacts at this company"
+            action={(
+              <button type="button" className="button-secondary" onClick={() => setCompanyId('')}>
+                Show all contacts
+              </button>
+            )}
+          />
+        ) : (
+          <EmptyState
+            title="No contacts yet"
+            message="Recruiters and interviewers you add here can be linked to status changes."
+            action={canWrite && <Link className="button-primary" to="/contacts/new">Add contact</Link>}
+          />
+        )
+      ) : (
         <div className="application-list">
           {contacts.map((contact) => (
             <Link key={contact.id} className="application-row" to={`/contacts/${contact.id}`}>

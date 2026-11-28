@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ApiError } from '../../../shared/api/http'
+import { problemMessage } from '../../../shared/api/http'
 import { useAuth } from '../../auth/useAuth'
 import { createCompany, getCompany, updateCompany } from '../companyApi'
 import type { CompanyRequest, CompanyResponse } from '../companyTypes'
@@ -29,9 +29,7 @@ export function CompanyFormPage() {
       })
       .catch((requestError: unknown) => {
         if (!active) return
-        setError(requestError instanceof ApiError
-          ? requestError.problem.detail ?? requestError.problem.title
-          : 'Unable to load the company.')
+        setError(problemMessage(requestError, 'Unable to load the company.'))
       })
       .finally(() => {
         if (active) setLoading(false)
@@ -54,9 +52,7 @@ export function CompanyFormPage() {
         : await createCompany(request, accessToken)
       navigate(`/companies/${saved.id}`)
     } catch (requestError) {
-      setError(requestError instanceof ApiError
-        ? requestError.problem.detail ?? requestError.problem.title
-        : 'Unable to save the company.')
+      setError(problemMessage(requestError, 'Unable to save the company.'))
     } finally {
       setSubmitting(false)
     }
