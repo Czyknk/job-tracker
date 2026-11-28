@@ -35,6 +35,7 @@ import type {
   RecruitmentStatus,
   StatusHistoryResponse,
 } from '../applicationTypes'
+import { formatDateTime } from '../../../shared/dates'
 import {
   DOCUMENT_TYPE_LABELS,
   EMPLOYMENT_TYPE_LABELS,
@@ -471,7 +472,7 @@ export function ApplicationDetailsPage() {
                       <div>
                         <strong>{statusLabel(entry.status)}</strong>
                         <time dateTime={entry.changedAt}>
-                          {new Date(entry.changedAt).toLocaleString()}
+                          {formatDateTime(entry.changedAt)}
                         </time>
                         {entry.note && <p>{entry.note}</p>}
                         {entry.contacts.length > 0 && (
@@ -781,7 +782,7 @@ export function ApplicationDetailsPage() {
                       <div className="summary-meta">
                         <strong>{summary.modelUsed}</strong>
                         <time dateTime={summary.generatedAt}>
-                          {new Date(summary.generatedAt).toLocaleString()}
+                          {formatDateTime(summary.generatedAt)}
                         </time>
                       </div>
                       <p>{summary.summaryText}</p>

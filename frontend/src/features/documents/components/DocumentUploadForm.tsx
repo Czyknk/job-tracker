@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { todayIso } from '../../../shared/dates'
 import { DOCUMENT_TYPE_LABELS, optionsOf } from '../../../shared/labels'
 import type { DocumentType } from '../documentTypes'
 
@@ -14,7 +15,6 @@ interface DocumentUploadFormProps {
   onCancel: () => void
 }
 
-const today = new Date().toISOString().slice(0, 10)
 
 export function DocumentUploadForm({
   submitting,
@@ -25,7 +25,7 @@ export function DocumentUploadForm({
   const [file, setFile] = useState<File | null>(null)
   const [name, setName] = useState('')
   const [type, setType] = useState<DocumentType>('CV')
-  const [uploadDate, setUploadDate] = useState(today)
+  const [uploadDate, setUploadDate] = useState(todayIso)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
