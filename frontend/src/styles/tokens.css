@@ -1,0 +1,118 @@
+/*
+ * Design tokens. Components use these semantic names, never raw colours, so the dark palette below only has to
+ * redefine the values. Dark mode follows the system setting (prefers-color-scheme); there is no toggle.
+ */
+
+:root {
+  /* Native controls (date pickers, scrollbars, checkboxes) follow the active palette */
+  color-scheme: light dark;
+
+  /* Base */
+  --color-bg: #f5f7fb;
+  --surface: #ffffff;
+  --surface-muted: #f8fafc;
+  --border-subtle: #edf0f5;
+  --border: #dde3ed;
+  --border-strong: #cbd3e1;
+  --text: #172033;
+  --text-secondary: #394258;
+  --text-muted: #5e687c;
+  --text-subtle: #6b7280;
+
+  /* Accent: --accent for text, links and borders; --accent-solid behind --on-accent text */
+  --accent: #4f46e5;
+  --accent-solid: #4f46e5;
+  --accent-strong: #3730a3;
+  --accent-soft: #eef2ff;
+  --accent-border: #c7d2fe;
+  --accent-hover-bg: #f8f7ff;
+  --accent-hover-border: #a5b4fc;
+  --on-accent: #ffffff;
+  --focus-ring: rgba(79, 70, 229, 0.12);
+
+  /* Tones: messages, alerts and status chips */
+  --success-bg: #f0fdf4;
+  --success-border: #bbf7d0;
+  --success-fg: #166534;
+  --danger-bg: #fef2f2;
+  --danger-border: #fecaca;
+  --danger-fg: #991b1b;
+  --danger-solid: #b91c1c;
+  --warning-bg: #fffbeb;
+  --warning-border: #fde68a;
+  --warning-fg: #92400e;
+  --muted-bg: #f1f5f9;
+  --muted-border: #e2e8f0;
+  --muted-fg: #475569;
+
+  /* Elevation */
+  --shadow-md: 0 18px 50px rgba(23, 32, 51, 0.06);
+  --shadow-lg: 0 18px 50px rgba(23, 32, 51, 0.08);
+
+  /* Spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  /* Type scale */
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.8125rem;
+  --font-size-md: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 2rem;
+
+  /* Minimum size of anything clickable or tappable */
+  --touch-target: 44px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #0f1420;
+    --surface: #171d2b;
+    --surface-muted: #1d2433;
+    --border-subtle: #232b3b;
+    --border: #2c3547;
+    --border-strong: #3b465c;
+    --text: #e6e9f0;
+    --text-secondary: #c3c9d6;
+    --text-muted: #9ca5b7;
+    --text-subtle: #8f98ab;
+
+    --accent: #a5b4fc;
+    --accent-solid: #4f46e5;
+    --accent-strong: #c7d2fe;
+    --accent-soft: rgba(99, 102, 241, 0.18);
+    --accent-border: rgba(129, 140, 248, 0.4);
+    --accent-hover-bg: rgba(129, 140, 248, 0.08);
+    --accent-hover-border: #6366f1;
+    --on-accent: #ffffff;
+    --focus-ring: rgba(165, 180, 252, 0.3);
+
+    --success-bg: rgba(34, 197, 94, 0.12);
+    --success-border: rgba(34, 197, 94, 0.35);
+    --success-fg: #86efac;
+    --danger-bg: rgba(239, 68, 68, 0.12);
+    --danger-border: rgba(239, 68, 68, 0.35);
+    --danger-fg: #fca5a5;
+    --danger-solid: #b91c1c;
+    --warning-bg: rgba(245, 158, 11, 0.12);
+    --warning-border: rgba(245, 158, 11, 0.35);
+    --warning-fg: #fcd34d;
+    --muted-bg: rgba(148, 163, 184, 0.12);
+    --muted-border: rgba(148, 163, 184, 0.25);
+    --muted-fg: #a8b1c2;
+
+    --shadow-md: 0 18px 50px rgba(0, 0, 0, 0.3);
+    --shadow-lg: 0 18px 50px rgba(0, 0, 0, 0.4);
+  }
+}
