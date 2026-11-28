@@ -60,3 +60,19 @@ export function optionsOf<K extends string>(labels: Record<K, string>): K[] {
 export function labelOrDash<K extends string>(labels: Record<K, string>, value: K | null | undefined): string {
   return value ? labels[value] : '-'
 }
+
+/** Texts of the app shell: navigation, the demo banner and shared actions. */
+export const SHELL_LABELS = {
+  appName: 'Job Tracker',
+  mainNavigation: 'Main navigation',
+  skipToContent: 'Skip to content',
+  today: 'Today',
+  applications: 'Applications',
+  documents: 'Documents',
+  companies: 'Companies',
+  contacts: 'Contacts',
+  account: 'Account',
+  more: 'More',
+  newApplication: 'New application',
+  demoBanner: 'Demo mode, read-only. You can look around, but changes are disabled.',
+} as const

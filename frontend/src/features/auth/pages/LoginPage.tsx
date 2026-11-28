@@ -37,7 +37,7 @@ export function LoginPage() {
   }
 
   return (
-    <main className="app-shell">
+    <main className="centered-page">
       <form className="login-card" onSubmit={handleSubmit}>
         <p className="eyebrow">Job Tracker</p>
         <h1>Sign in</h1>
