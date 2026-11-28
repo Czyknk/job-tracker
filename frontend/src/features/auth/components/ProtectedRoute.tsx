@@ -6,7 +6,7 @@ export function ProtectedRoute() {
   const location = useLocation()
 
   if (isLoading) {
-    return <main className="app-shell"><p>Restoring session...</p></main>
+    return <main className="centered-page"><p>Restoring session...</p></main>
   }
 
   if (!user) {
