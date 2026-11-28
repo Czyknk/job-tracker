@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { ApiError } from '../../../shared/api/http'
+import { problemMessage } from '../../../shared/api/http'
+import { EmptyState, ErrorState, LoadingState } from '../../../shared/ui/PageStates'
 import { DOCUMENT_TYPE_LABELS, optionsOf } from '../../../shared/labels'
 import { useAuth } from '../../auth/useAuth'
 import {
@@ -20,7 +21,10 @@ export function DocumentsPage() {
   const [showUpload, setShowUpload] = useState(false)
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
+  // loadError: the list could not be loaded; error: an upload, archive or delete failed
+  const [loadError, setLoadError] = useState('')
   const [error, setError] = useState('')
+  const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
     if (!accessToken) return
@@ -28,13 +32,13 @@ export function DocumentsPage() {
     let active = true
     listDocuments(accessToken, type || undefined, includeArchived)
       .then((result) => {
-        if (active) setDocuments(result)
+        if (!active) return
+        setDocuments(result)
+        setLoadError('')
       })
       .catch((requestError: unknown) => {
         if (!active) return
-        setError(requestError instanceof ApiError
-          ? requestError.problem.detail ?? requestError.problem.title
-          : 'Unable to load documents.')
+        setLoadError(problemMessage(requestError, 'Unable to load documents.'))
       })
       .finally(() => {
         if (active) setLoading(false)
@@ -43,7 +47,13 @@ export function DocumentsPage() {
     return () => {
       active = false
     }
-  }, [accessToken, includeArchived, type])
+  }, [accessToken, includeArchived, reloadKey, type])
+
+  function reload() {
+    setLoadError('')
+    setLoading(true)
+    setReloadKey((current) => current + 1)
+  }
 
   async function handleUpload(
     file: globalThis.File,
@@ -58,20 +68,11 @@ export function DocumentsPage() {
     try {
       await uploadDocument(file, name, documentType, uploadDate, accessToken)
       setShowUpload(false)
-      setLoading(true)
-      const result = await listDocuments(
-        accessToken,
-        type || undefined,
-        includeArchived,
-      )
-      setDocuments(result)
+      reload()
     } catch (requestError) {
-      setError(requestError instanceof ApiError
-        ? requestError.problem.detail ?? requestError.problem.title
-        : 'Unable to upload the document.')
+      setError(problemMessage(requestError, 'Unable to upload the document.'))
     } finally {
       setSubmitting(false)
-      setLoading(false)
     }
   }
 
@@ -90,9 +91,7 @@ export function DocumentsPage() {
         : current.filter((item) => item.id !== updated.id),
       )
     } catch (requestError) {
-      setError(requestError instanceof ApiError
-        ? requestError.problem.detail ?? requestError.problem.title
-        : 'Unable to update the document.')
+      setError(problemMessage(requestError, 'Unable to update the document.'))
     }
   }
 
@@ -105,9 +104,7 @@ export function DocumentsPage() {
       await deleteDocument(document.id, accessToken)
       setDocuments((current) => current.filter((item) => item.id !== document.id))
     } catch (requestError) {
-      setError(requestError instanceof ApiError
-        ? requestError.problem.detail ?? requestError.problem.title
-        : 'Unable to delete the document.')
+      setError(problemMessage(requestError, 'Unable to delete the document.'))
     }
   }
 
@@ -162,14 +159,41 @@ export function DocumentsPage() {
         </label>
       </div>
 
-      {loading && <p>Loading documents...</p>}
       {error && !showUpload && <p className="form-error" role="alert">{error}</p>}
 
-      {!loading && !error && documents.length === 0 && (
-        <p>No documents found.</p>
-      )}
-
-      {documents.length > 0 && (
+      {loading ? (
+        <LoadingState label="Loading documents" />
+      ) : loadError ? (
+        <ErrorState message={loadError} onRetry={reload} />
+      ) : documents.length === 0 ? (
+        type || includeArchived ? (
+          <EmptyState
+            title="No documents match these filters"
+            action={(
+              <button
+                type="button"
+                className="button-secondary"
+                onClick={() => {
+                  setType('')
+                  setIncludeArchived(false)
+                }}
+              >
+                Clear filters
+              </button>
+            )}
+          />
+        ) : (
+          <EmptyState
+            title="No documents yet"
+            message="Upload your CV and cover letters once, then attach them to applications."
+            action={canWrite && !showUpload && (
+              <button type="button" className="button-primary" onClick={() => setShowUpload(true)}>
+                Upload document
+              </button>
+            )}
+          />
+        )
+      ) : (
         <div className="application-list">
           {documents.map((document) => (
             <article className="document-row" key={document.id}>

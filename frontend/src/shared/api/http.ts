@@ -89,3 +89,13 @@ async function readResponse<T>(response: Response): Promise<T> {
 
   return await response.json() as T
 }
+
+/** A message for the user: the API's problem detail (or title), or the fallback for network and other errors. */
+export function problemMessage(error: unknown, fallback: string): string {
+  return error instanceof ApiError ? error.problem.detail ?? error.problem.title : fallback
+}
+
+/** The request failed because the resource does not exist (404). */
+export function isNotFound(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 404
+}
