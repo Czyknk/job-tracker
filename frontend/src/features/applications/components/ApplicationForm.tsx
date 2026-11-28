@@ -1,4 +1,13 @@
 import { useState, type FormEvent } from 'react'
+import {
+  EMPLOYMENT_TYPE_LABELS,
+  JOB_SOURCE_LABELS,
+  optionsOf,
+  SALARY_BASIS_LABELS,
+  SALARY_PERIOD_LABELS,
+  SENIORITY_LABELS,
+  WORK_MODE_LABELS,
+} from '../../../shared/labels'
 import type { CompanyResponse } from '../../companies/companyTypes'
 import type {
   ApplicationRequest,
@@ -21,19 +30,12 @@ interface ApplicationFormProps {
   readOnly: boolean
 }
 
-const jobSources: JobSource[] = [
-  'PRACUJ_PL',
-  'LINKEDIN',
-  'THE_PROTOCOL',
-  'JUST_JOIN_IT',
-  'OTHER',
-]
-
-const workModes: WorkMode[] = ['REMOTE', 'HYBRID', 'ONSITE']
-const employmentTypes: EmploymentType[] = ['UOP', 'B2B', 'ZLECENIE', 'OTHER']
-const seniorityLevels: SeniorityLevel[] = ['INTERN', 'JUNIOR', 'MID', 'SENIOR']
-const salaryPeriods: SalaryPeriod[] = ['MONTH', 'HOUR']
-const salaryBases: SalaryBasis[] = ['GROSS', 'NET']
+const jobSources = optionsOf(JOB_SOURCE_LABELS)
+const workModes = optionsOf(WORK_MODE_LABELS)
+const employmentTypes = optionsOf(EMPLOYMENT_TYPE_LABELS)
+const seniorityLevels = optionsOf(SENIORITY_LABELS)
+const salaryPeriods = optionsOf(SALARY_PERIOD_LABELS)
+const salaryBases = optionsOf(SALARY_BASIS_LABELS)
 const today = new Date().toISOString().slice(0, 10)
 
 function toAmount(value: string): number | null {
@@ -153,7 +155,7 @@ export function ApplicationForm({
             onChange={(event) => setSource(event.target.value as JobSource)}
             disabled={readOnly}
           >
-            {jobSources.map((item) => <option key={item} value={item}>{item}</option>)}
+            {jobSources.map((item) => <option key={item} value={item}>{JOB_SOURCE_LABELS[item]}</option>)}
           </select>
         </label>
 
@@ -175,7 +177,7 @@ export function ApplicationForm({
             disabled={readOnly}
           >
             <option value="">Not set</option>
-            {workModes.map((item) => <option key={item} value={item}>{item}</option>)}
+            {workModes.map((item) => <option key={item} value={item}>{WORK_MODE_LABELS[item]}</option>)}
           </select>
         </label>
 
@@ -187,7 +189,9 @@ export function ApplicationForm({
             disabled={readOnly}
           >
             <option value="">Not set</option>
-            {employmentTypes.map((item) => <option key={item} value={item}>{item}</option>)}
+            {employmentTypes.map((item) => (
+              <option key={item} value={item}>{EMPLOYMENT_TYPE_LABELS[item]}</option>
+            ))}
           </select>
         </label>
 
@@ -199,7 +203,7 @@ export function ApplicationForm({
             disabled={readOnly}
           >
             <option value="">Not set</option>
-            {seniorityLevels.map((item) => <option key={item} value={item}>{item}</option>)}
+            {seniorityLevels.map((item) => <option key={item} value={item}>{SENIORITY_LABELS[item]}</option>)}
           </select>
         </label>
 
@@ -289,7 +293,9 @@ export function ApplicationForm({
               disabled={readOnly}
             >
               <option value="">Not set</option>
-              {salaryPeriods.map((item) => <option key={item} value={item}>{item}</option>)}
+              {salaryPeriods.map((item) => (
+                <option key={item} value={item}>{SALARY_PERIOD_LABELS[item]}</option>
+              ))}
             </select>
           </label>
           <label>
@@ -300,7 +306,9 @@ export function ApplicationForm({
               disabled={readOnly}
             >
               <option value="">Not set</option>
-              {salaryBases.map((item) => <option key={item} value={item}>{item}</option>)}
+              {salaryBases.map((item) => (
+                <option key={item} value={item}>{SALARY_BASIS_LABELS[item]}</option>
+              ))}
             </select>
           </label>
         </div>

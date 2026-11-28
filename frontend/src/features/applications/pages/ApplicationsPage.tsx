@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ApiError } from '../../../shared/api/http'
+import { RECRUITMENT_STATUSES, statusLabel } from '../../../shared/status/status'
+import { StatusBadge } from '../../../shared/status/StatusBadge'
 import { useAuth } from '../../auth/useAuth'
 import { listCompanies } from '../../companies/companyApi'
 import type { CompanyResponse } from '../../companies/companyTypes'
@@ -9,20 +11,6 @@ import type {
   ApplicationListItem,
   RecruitmentStatus,
 } from '../applicationTypes'
-
-const statuses: RecruitmentStatus[] = [
-  'FOUND',
-  'APPLIED',
-  'HR_SCREEN',
-  'TECH_TASK',
-  'TECH_INTERVIEW',
-  'FINAL_INTERVIEW',
-  'OFFER_RECEIVED',
-  'ACCEPTED',
-  'REJECTED',
-  'WITHDRAWN',
-  'GHOSTED',
-]
 
 export function ApplicationsPage() {
   const { accessToken, user } = useAuth()
@@ -112,7 +100,9 @@ export function ApplicationsPage() {
             )}
           >
             <option value="">All statuses</option>
-            {statuses.map((item) => <option key={item} value={item}>{item}</option>)}
+            {RECRUITMENT_STATUSES.map((item) => (
+              <option key={item} value={item}>{statusLabel(item)}</option>
+            ))}
           </select>
         </label>
 
@@ -166,9 +156,7 @@ export function ApplicationsPage() {
                 <span>{application.companyName}</span>
               </div>
               <div className="application-row-meta">
-                <span className={`status-badge status-${application.currentStatus.toLowerCase()}`}>
-                  {application.currentStatus}
-                </span>
+                <StatusBadge status={application.currentStatus} />
                 <span>{application.dateFound}</span>
               </div>
             </Link>
