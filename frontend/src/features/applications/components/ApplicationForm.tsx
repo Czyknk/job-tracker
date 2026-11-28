@@ -109,6 +109,9 @@ export function ApplicationForm({
       dateFound,
       dateApplied: dateApplied || null,
       notes: notes.trim() || null,
+      // Not editable in this form yet. PUT clears omitted fields, so send the current values back
+      nextStepAt: application?.nextStepAt ?? null,
+      nextStepNote: application?.nextStepNote ?? null,
       version: application?.version,
     })
   }
