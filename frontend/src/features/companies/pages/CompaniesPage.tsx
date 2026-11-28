@@ -6,7 +6,7 @@ import { listCompanies } from '../companyApi'
 import type { CompanyResponse } from '../companyTypes'
 
 export function CompaniesPage() {
-  const { accessToken, user } = useAuth()
+  const { accessToken, canWrite } = useAuth()
   const [companies, setCompanies] = useState<CompanyResponse[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -41,7 +41,7 @@ export function CompaniesPage() {
           <p className="eyebrow">Companies</p>
           <h1>Company directory</h1>
         </div>
-        {user?.role === 'ADMIN' && (
+        {canWrite && (
           <Link className="button-primary" to="/companies/new">
             Add company
           </Link>

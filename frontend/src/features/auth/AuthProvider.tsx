@@ -74,6 +74,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AuthContextValue>(() => ({
     accessToken,
     user,
+    canWrite: user?.role === 'ADMIN',
+    isDemo: user?.role === 'DEMO',
     isLoading,
     passwordChanged,
     login: async (request) => {

@@ -13,7 +13,7 @@ import type { DocumentResponse, DocumentType } from '../documentTypes'
 import { DocumentUploadForm } from '../components/DocumentUploadForm'
 
 export function DocumentsPage() {
-  const { accessToken, user } = useAuth()
+  const { accessToken, canWrite } = useAuth()
   const [documents, setDocuments] = useState<DocumentResponse[]>([])
   const [type, setType] = useState<DocumentType | ''>('')
   const [includeArchived, setIncludeArchived] = useState(false)
@@ -118,7 +118,7 @@ export function DocumentsPage() {
           <p className="eyebrow">Documents</p>
           <h1>Document library</h1>
         </div>
-        {user?.role === 'ADMIN' && (
+        {canWrite && (
           <button
             type="button"
             className="button-primary"
@@ -129,7 +129,7 @@ export function DocumentsPage() {
         )}
       </div>
 
-      {showUpload && user?.role === 'ADMIN' && (
+      {showUpload && canWrite && (
         <DocumentUploadForm
           submitting={submitting}
           error={error}
@@ -192,7 +192,7 @@ export function DocumentsPage() {
                     Download
                   </button>
                 )}
-                {user?.role === 'ADMIN' && (
+                {canWrite && (
                   <>
                     <button
                       type="button"

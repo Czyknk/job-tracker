@@ -9,7 +9,7 @@ export function ContactDetailsPage() {
   const { contactId } = useParams()
   const numericContactId = Number(contactId)
   const invalidId = !Number.isInteger(numericContactId)
-  const { accessToken, user } = useAuth()
+  const { accessToken, canWrite } = useAuth()
   const navigate = useNavigate()
   const [contact, setContact] = useState<ContactResponse | null>(null)
   const [loading, setLoading] = useState(!invalidId)
@@ -75,7 +75,7 @@ export function ContactDetailsPage() {
               <p className="eyebrow">{contact.companyName}</p>
               <h1>{contact.firstName} {contact.lastName ?? ''}</h1>
             </div>
-            {user?.role === 'ADMIN' && (
+            {canWrite && (
               <Link className="button-primary" to={`/contacts/${contact.id}/edit`}>Edit</Link>
             )}
           </div>
@@ -95,7 +95,7 @@ export function ContactDetailsPage() {
             <div><dt>Notes</dt><dd>{contact.notes || '-'}</dd></div>
           </dl>
 
-          {user?.role === 'ADMIN' && (
+          {canWrite && (
             <button
               type="button"
               className="button-danger"

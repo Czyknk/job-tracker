@@ -10,7 +10,7 @@ export function CompanyFormPage() {
   const { companyId } = useParams()
   const isEdit = companyId !== undefined
   const numericCompanyId = Number(companyId)
-  const { accessToken, user } = useAuth()
+  const { accessToken, canWrite } = useAuth()
   const navigate = useNavigate()
   const [company, setCompany] = useState<CompanyResponse | undefined>()
   const [loading, setLoading] = useState(isEdit)
@@ -62,7 +62,7 @@ export function CompanyFormPage() {
     }
   }
 
-  if (user?.role === 'DEMO') {
+  if (!canWrite) {
     return (
       <section className="content-card">
         <p className="eyebrow">Read-only demo</p>

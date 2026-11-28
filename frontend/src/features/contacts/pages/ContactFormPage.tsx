@@ -13,7 +13,7 @@ export function ContactFormPage() {
   const isEdit = contactId !== undefined
   const numericContactId = Number(contactId)
   const invalidId = isEdit && !Number.isInteger(numericContactId)
-  const { accessToken, user } = useAuth()
+  const { accessToken, canWrite } = useAuth()
   const navigate = useNavigate()
   const [contact, setContact] = useState<ContactResponse | undefined>()
   const [companies, setCompanies] = useState<CompanyResponse[]>([])
@@ -69,7 +69,7 @@ export function ContactFormPage() {
     }
   }
 
-  if (user?.role === 'DEMO') {
+  if (!canWrite) {
     return (
       <section className="content-card">
         <p className="eyebrow">Read-only demo</p>
