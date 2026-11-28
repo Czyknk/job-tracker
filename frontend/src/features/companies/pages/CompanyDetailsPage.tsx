@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ApiError } from '../../../shared/api/http'
+import { isNotFound, problemMessage } from '../../../shared/api/http'
+import { ErrorState, LoadingState } from '../../../shared/ui/PageStates'
 import { useAuth } from '../../auth/useAuth'
 import { deleteCompany, getCompany } from '../companyApi'
 import type { CompanyResponse } from '../companyTypes'
@@ -13,7 +14,10 @@ export function CompanyDetailsPage() {
   const [company, setCompany] = useState<CompanyResponse | null>(null)
   const [loading, setLoading] = useState(true)
   const [deleting, setDeleting] = useState(false)
+  // loadError: the page could not be loaded; error: deleting failed
+  const [loadError, setLoadError] = useState<unknown>(null)
   const [error, setError] = useState('')
+  const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
     if (!accessToken || !Number.isInteger(numericCompanyId)) return
@@ -25,9 +29,7 @@ export function CompanyDetailsPage() {
       })
       .catch((requestError: unknown) => {
         if (!active) return
-        setError(requestError instanceof ApiError
-          ? requestError.problem.detail ?? requestError.problem.title
-          : 'Unable to load the company.')
+        setLoadError(requestError)
       })
       .finally(() => {
         if (active) setLoading(false)
@@ -36,7 +38,13 @@ export function CompanyDetailsPage() {
     return () => {
       active = false
     }
-  }, [accessToken, numericCompanyId])
+  }, [accessToken, numericCompanyId, reloadKey])
+
+  function retry() {
+    setLoadError(null)
+    setLoading(true)
+    setReloadKey((current) => current + 1)
+  }
 
   async function handleDelete() {
     if (!accessToken || !company) return
@@ -49,9 +57,7 @@ export function CompanyDetailsPage() {
       await deleteCompany(company.id, accessToken)
       navigate('/companies')
     } catch (requestError) {
-      setError(requestError instanceof ApiError
-        ? requestError.problem.detail ?? requestError.problem.title
-        : 'Unable to delete the company.')
+      setError(problemMessage(requestError, 'Unable to delete the company.'))
     } finally {
       setDeleting(false)
     }
@@ -61,7 +67,16 @@ export function CompanyDetailsPage() {
     <section className="content-card">
       <Link className="back-link" to="/companies">Back to companies</Link>
 
-      {loading && <p>Loading company...</p>}
+      {loading && <div className="detail-state"><LoadingState label="Loading company" rows={2} /></div>}
+      {loadError != null && (
+        <div className="detail-state">
+          {isNotFound(loadError) ? (
+            <ErrorState title="Company not found" message="It may have been deleted." />
+          ) : (
+            <ErrorState message={problemMessage(loadError, 'Unable to load the company.')} onRetry={retry} />
+          )}
+        </div>
+      )}
       {error && <p className="form-error" role="alert">{error}</p>}
 
       {company && (

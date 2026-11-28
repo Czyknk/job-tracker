@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ApiError } from '../../../shared/api/http'
+import { problemMessage } from '../../../shared/api/http'
 import { useAuth } from '../../auth/useAuth'
 import { listCompanies } from '../../companies/companyApi'
 import type { CompanyResponse } from '../../companies/companyTypes'
@@ -37,9 +37,7 @@ export function ContactFormPage() {
       })
       .catch((requestError: unknown) => {
         if (!active) return
-        setError(requestError instanceof ApiError
-          ? requestError.problem.detail ?? requestError.problem.title
-          : 'Unable to load form data.')
+        setError(problemMessage(requestError, 'Unable to load form data.'))
       })
       .finally(() => {
         if (active) setLoading(false)
@@ -61,9 +59,7 @@ export function ContactFormPage() {
         : await createContact(request, accessToken)
       navigate(`/contacts/${saved.id}`)
     } catch (requestError) {
-      setError(requestError instanceof ApiError
-        ? requestError.problem.detail ?? requestError.problem.title
-        : 'Unable to save the contact.')
+      setError(problemMessage(requestError, 'Unable to save the contact.'))
     } finally {
       setSubmitting(false)
     }

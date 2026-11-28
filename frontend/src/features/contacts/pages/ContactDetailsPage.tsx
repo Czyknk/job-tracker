@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ApiError } from '../../../shared/api/http'
+import { isNotFound, problemMessage } from '../../../shared/api/http'
+import { ErrorState, LoadingState } from '../../../shared/ui/PageStates'
 import { useAuth } from '../../auth/useAuth'
 import { deleteContact, getContact } from '../contactApi'
 import type { ContactResponse } from '../contactTypes'
@@ -14,7 +15,10 @@ export function ContactDetailsPage() {
   const [contact, setContact] = useState<ContactResponse | null>(null)
   const [loading, setLoading] = useState(!invalidId)
   const [deleting, setDeleting] = useState(false)
+  // loadError: the page could not be loaded; error: deleting failed
+  const [loadError, setLoadError] = useState<unknown>(null)
   const [error, setError] = useState('')
+  const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
     if (!accessToken || invalidId) return
@@ -25,9 +29,7 @@ export function ContactDetailsPage() {
       })
       .catch((requestError: unknown) => {
         if (!active) return
-        setError(requestError instanceof ApiError
-          ? requestError.problem.detail ?? requestError.problem.title
-          : 'Unable to load the contact.')
+        setLoadError(requestError)
       })
       .finally(() => {
         if (active) setLoading(false)
@@ -35,7 +37,13 @@ export function ContactDetailsPage() {
     return () => {
       active = false
     }
-  }, [accessToken, invalidId, numericContactId])
+  }, [accessToken, invalidId, numericContactId, reloadKey])
+
+  function retry() {
+    setLoadError(null)
+    setLoading(true)
+    setReloadKey((current) => current + 1)
+  }
 
   async function handleDelete() {
     if (!accessToken || !contact) return
@@ -46,9 +54,7 @@ export function ContactDetailsPage() {
       await deleteContact(contact.id, accessToken)
       navigate('/contacts')
     } catch (requestError) {
-      setError(requestError instanceof ApiError
-        ? requestError.problem.detail ?? requestError.problem.title
-        : 'Unable to delete the contact.')
+      setError(problemMessage(requestError, 'Unable to delete the contact.'))
     } finally {
       setDeleting(false)
     }
@@ -66,7 +72,16 @@ export function ContactDetailsPage() {
   return (
     <section className="content-card">
       <Link className="back-link" to="/contacts">Back to contacts</Link>
-      {loading && <p>Loading contact...</p>}
+      {loading && <div className="detail-state"><LoadingState label="Loading contact" rows={2} /></div>}
+      {loadError != null && (
+        <div className="detail-state">
+          {isNotFound(loadError) ? (
+            <ErrorState title="Contact not found" message="It may have been deleted." />
+          ) : (
+            <ErrorState message={problemMessage(loadError, 'Unable to load the contact.')} onRetry={retry} />
+          )}
+        </div>
+      )}
       {error && <p className="form-error" role="alert">{error}</p>}
       {contact && (
         <>

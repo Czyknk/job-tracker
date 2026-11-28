@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { ApiError } from '../../../shared/api/http'
+import { problemMessage } from '../../../shared/api/http'
 import { useAuth } from '../useAuth'
 
 export function ChangePasswordPage() {
@@ -28,9 +28,7 @@ export function ChangePasswordPage() {
     try {
       await changePassword({ currentPassword, newPassword })
     } catch (changeError) {
-      setError(changeError instanceof ApiError
-        ? changeError.problem.detail ?? changeError.problem.title
-        : 'Unable to change the password.')
+      setError(problemMessage(changeError, 'Unable to change the password.'))
     } finally {
       setSubmitting(false)
     }

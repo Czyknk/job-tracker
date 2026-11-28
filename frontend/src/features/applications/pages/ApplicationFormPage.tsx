@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ApiError } from '../../../shared/api/http'
+import { ApiError, problemMessage } from '../../../shared/api/http'
 import { useAuth } from '../../auth/useAuth'
 import { listCompanies } from '../../companies/companyApi'
 import type { CompanyResponse } from '../../companies/companyTypes'
@@ -42,9 +42,7 @@ export function ApplicationFormPage() {
       })
       .catch((requestError: unknown) => {
         if (!active) return
-        setError(requestError instanceof ApiError
-          ? requestError.problem.detail ?? requestError.problem.title
-          : 'Unable to load form data.')
+        setError(problemMessage(requestError, 'Unable to load form data.'))
       })
       .finally(() => {
         if (active) setLoading(false)
@@ -76,9 +74,7 @@ export function ApplicationFormPage() {
           setError('This application was changed elsewhere, reload it before saving.')
         }
       } else {
-        setError(requestError instanceof ApiError
-          ? requestError.problem.detail ?? requestError.problem.title
-          : 'Unable to save the application.')
+        setError(problemMessage(requestError, 'Unable to save the application.'))
       }
     } finally {
       setSubmitting(false)
