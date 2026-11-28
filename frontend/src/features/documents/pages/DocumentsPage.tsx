@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ApiError } from '../../../shared/api/http'
+import { DOCUMENT_TYPE_LABELS, optionsOf } from '../../../shared/labels'
 import { useAuth } from '../../auth/useAuth'
 import {
   deleteDocument,
@@ -145,9 +146,9 @@ export function DocumentsPage() {
             onChange={(event) => setType(event.target.value as DocumentType | '')}
           >
             <option value="">All types</option>
-            <option value="CV">CV</option>
-            <option value="COVER_LETTER">Cover letter</option>
-            <option value="OTHER">Other</option>
+            {optionsOf(DOCUMENT_TYPE_LABELS).map((item) => (
+              <option key={item} value={item}>{DOCUMENT_TYPE_LABELS[item]}</option>
+            ))}
           </select>
         </label>
 
@@ -174,7 +175,7 @@ export function DocumentsPage() {
             <article className="document-row" key={document.id}>
               <div>
                 <strong>{document.name}</strong>
-                <span>{document.type}{document.archived ? ' · Archived' : ''}</span>
+                <span>{DOCUMENT_TYPE_LABELS[document.type]}{document.archived ? ' · Archived' : ''}</span>
               </div>
 
               <div className="document-actions">

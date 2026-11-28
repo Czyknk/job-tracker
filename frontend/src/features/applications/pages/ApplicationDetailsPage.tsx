@@ -35,26 +35,18 @@ import type {
   RecruitmentStatus,
   StatusHistoryResponse,
 } from '../applicationTypes'
-
-const recruitmentStatuses: RecruitmentStatus[] = [
-  'FOUND',
-  'APPLIED',
-  'HR_SCREEN',
-  'TECH_TASK',
-  'TECH_INTERVIEW',
-  'FINAL_INTERVIEW',
-  'OFFER_RECEIVED',
-  'ACCEPTED',
-  'REJECTED',
-  'WITHDRAWN',
-  'GHOSTED',
-]
-
-const terminalStatuses: RecruitmentStatus[] = [
-  'ACCEPTED',
-  'REJECTED',
-  'WITHDRAWN',
-]
+import {
+  DOCUMENT_TYPE_LABELS,
+  EMPLOYMENT_TYPE_LABELS,
+  JOB_SOURCE_LABELS,
+  labelOrDash,
+  SALARY_BASIS_LABELS,
+  SALARY_PERIOD_LABELS,
+  SENIORITY_LABELS,
+  WORK_MODE_LABELS,
+} from '../../../shared/labels'
+import { isFinalStatus, RECRUITMENT_STATUSES, statusLabel } from '../../../shared/status/status'
+import { StatusBadge } from '../../../shared/status/StatusBadge'
 
 export function ApplicationDetailsPage() {
   const { applicationId } = useParams()
@@ -389,19 +381,17 @@ export function ApplicationDetailsPage() {
             )}
           </div>
 
-          <span className={`status-badge status-${application.currentStatus.toLowerCase()}`}>
-            {application.currentStatus}
-          </span>
+          <StatusBadge status={application.currentStatus} />
           {application.archived && (
             <span className="status-badge status-archived">ARCHIVED</span>
           )}
 
           <dl className="company-details application-details">
-            <div><dt>Source</dt><dd>{application.source}</dd></div>
+            <div><dt>Source</dt><dd>{JOB_SOURCE_LABELS[application.source]}</dd></div>
             <div><dt>Location</dt><dd>{application.location || '-'}</dd></div>
-            <div><dt>Work mode</dt><dd>{application.workMode || '-'}</dd></div>
-            <div><dt>Employment</dt><dd>{application.employmentType || '-'}</dd></div>
-            <div><dt>Seniority</dt><dd>{application.seniorityLevel || '-'}</dd></div>
+            <div><dt>Work mode</dt><dd>{labelOrDash(WORK_MODE_LABELS, application.workMode)}</dd></div>
+            <div><dt>Employment</dt><dd>{labelOrDash(EMPLOYMENT_TYPE_LABELS, application.employmentType)}</dd></div>
+            <div><dt>Seniority</dt><dd>{labelOrDash(SENIORITY_LABELS, application.seniorityLevel)}</dd></div>
             <div>
               <dt>Offer URL</dt>
               <dd>
@@ -417,7 +407,7 @@ export function ApplicationDetailsPage() {
               <dt>Salary</dt>
               <dd>
                 {application.salary
-                  ? `${application.salary.min ?? '-'} - ${application.salary.max ?? '-'} ${application.salary.currency ?? ''} ${application.salary.period ?? ''} ${application.salary.basis ?? ''}`
+                  ? `${application.salary.min ?? '-'} - ${application.salary.max ?? '-'} ${application.salary.currency ?? ''} ${application.salary.period ? SALARY_PERIOD_LABELS[application.salary.period] : ''} ${application.salary.basis ? SALARY_BASIS_LABELS[application.salary.basis] : ''}`
                   : '-'}
               </dd>
             </div>
@@ -479,7 +469,7 @@ export function ApplicationDetailsPage() {
                     <li key={entry.id}>
                       <div className="timeline-marker" />
                       <div>
-                        <strong>{entry.status}</strong>
+                        <strong>{statusLabel(entry.status)}</strong>
                         <time dateTime={entry.changedAt}>
                           {new Date(entry.changedAt).toLocaleString()}
                         </time>
@@ -544,8 +534,8 @@ export function ApplicationDetailsPage() {
                       onChange={(event) =>
                         setEditingStatus(event.target.value as RecruitmentStatus)}
                     >
-                      {recruitmentStatuses.map((status) => (
-                        <option key={status} value={status}>{status}</option>
+                      {RECRUITMENT_STATUSES.map((status) => (
+                        <option key={status} value={status}>{statusLabel(status)}</option>
                       ))}
                     </select>
                   </label>
@@ -605,7 +595,7 @@ export function ApplicationDetailsPage() {
               </form>
             )}
 
-            {terminalStatuses.includes(application.currentStatus) ? (
+            {isFinalStatus(application.currentStatus) ? (
               <p className="terminal-status-message">
                 This application has a final status and cannot be changed further.
               </p>
@@ -622,8 +612,8 @@ export function ApplicationDetailsPage() {
                       onChange={(event) =>
                         setNewStatus(event.target.value as RecruitmentStatus)}
                     >
-                      {recruitmentStatuses.map((status) => (
-                        <option key={status} value={status}>{status}</option>
+                      {RECRUITMENT_STATUSES.map((status) => (
+                        <option key={status} value={status}>{statusLabel(status)}</option>
                       ))}
                     </select>
                   </label>
@@ -696,7 +686,7 @@ export function ApplicationDetailsPage() {
                     <article className="document-row" key={document.id}>
                       <div>
                         <strong>{document.name}</strong>
-                        <span>{document.type}</span>
+                        <span>{DOCUMENT_TYPE_LABELS[document.type]}</span>
                       </div>
                       <div className="document-actions">
                         {document.hasFile && (
@@ -745,7 +735,7 @@ export function ApplicationDetailsPage() {
                       ))
                       .map((document) => (
                         <option key={document.id} value={document.id}>
-                          {document.name} ({document.type})
+                          {document.name} ({DOCUMENT_TYPE_LABELS[document.type]})
                         </option>
                       ))}
                   </select>

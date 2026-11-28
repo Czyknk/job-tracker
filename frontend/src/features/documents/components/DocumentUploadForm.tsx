@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { DOCUMENT_TYPE_LABELS, optionsOf } from '../../../shared/labels'
 import type { DocumentType } from '../documentTypes'
 
 interface DocumentUploadFormProps {
@@ -62,9 +63,9 @@ export function DocumentUploadForm({
             value={type}
             onChange={(event) => setType(event.target.value as DocumentType)}
           >
-            <option value="CV">CV</option>
-            <option value="COVER_LETTER">Cover letter</option>
-            <option value="OTHER">Other</option>
+            {optionsOf(DOCUMENT_TYPE_LABELS).map((item) => (
+              <option key={item} value={item}>{DOCUMENT_TYPE_LABELS[item]}</option>
+            ))}
           </select>
         </label>
 
