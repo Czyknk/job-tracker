@@ -13,7 +13,7 @@ import type {
 } from '../applicationTypes'
 
 export function ApplicationsPage() {
-  const { accessToken, user } = useAuth()
+  const { accessToken, canWrite } = useAuth()
   const [applications, setApplications] = useState<ApplicationListItem[]>([])
   const [companies, setCompanies] = useState<CompanyResponse[]>([])
   const [status, setStatus] = useState<RecruitmentStatus | ''>('')
@@ -75,7 +75,7 @@ export function ApplicationsPage() {
           <p className="eyebrow">Applications</p>
           <h1>Job applications</h1>
         </div>
-        {user?.role === 'ADMIN' && (
+        {canWrite && (
           <Link className="button-primary" to="/applications/new">
             Add application
           </Link>

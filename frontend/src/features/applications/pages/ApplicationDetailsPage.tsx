@@ -53,7 +53,7 @@ export function ApplicationDetailsPage() {
   const { applicationId } = useParams()
   const numericApplicationId = Number(applicationId)
   const invalidId = !Number.isInteger(numericApplicationId)
-  const { accessToken, user } = useAuth()
+  const { accessToken, canWrite } = useAuth()
   const navigate = useNavigate()
   const [application, setApplication] = useState<ApplicationResponse | null>(null)
   const [loading, setLoading] = useState(!invalidId)
@@ -372,7 +372,7 @@ export function ApplicationDetailsPage() {
               <p className="eyebrow">{application.companyName}</p>
               <h1>{application.position}</h1>
             </div>
-            {user?.role === 'ADMIN' && (
+            {canWrite && (
               <Link
                 className="button-primary"
                 to={`/applications/${application.id}/edit`}
@@ -421,7 +421,7 @@ export function ApplicationDetailsPage() {
                 <p className="eyebrow">Notes</p>
                 <h2 id="application-notes-title">Application notes</h2>
               </div>
-              {user?.role === 'ADMIN' && (
+              {canWrite && (
                 <button
                   type="button"
                   className="button-secondary"
@@ -432,7 +432,7 @@ export function ApplicationDetailsPage() {
               )}
             </div>
             {notesError && <p className="form-error" role="alert">{notesError}</p>}
-            {user?.role === 'ADMIN' ? (
+            {canWrite ? (
               <div className="notes-editor">
                 <textarea
                   value={notesDraft}
@@ -484,7 +484,7 @@ export function ApplicationDetailsPage() {
                             ))}
                           </div>
                         )}
-                        {user?.role === 'ADMIN' && (
+                        {canWrite && (
                           <div className="history-actions">
                             {reverseIndex === 0 && (
                               <button
@@ -600,7 +600,7 @@ export function ApplicationDetailsPage() {
               <p className="terminal-status-message">
                 This application has a final status and cannot be changed further.
               </p>
-            ) : user?.role === 'ADMIN' ? (
+            ) : canWrite ? (
               <form className="status-form" onSubmit={handleStatusSubmit}>
                 <h3>Change status</h3>
                 {statusError && <p className="form-error" role="alert">{statusError}</p>}
@@ -703,7 +703,7 @@ export function ApplicationDetailsPage() {
                             Download
                           </button>
                         )}
-                        {user?.role === 'ADMIN' && (
+                        {canWrite && (
                           <button
                             type="button"
                             className="button-secondary"
@@ -718,7 +718,7 @@ export function ApplicationDetailsPage() {
                 </div>
               )}
 
-            {user?.role === 'ADMIN' && (
+            {canWrite && (
               <div className="attach-document">
                 <label>
                   Document
@@ -759,7 +759,7 @@ export function ApplicationDetailsPage() {
                 <p className="eyebrow">AI</p>
                 <h2 id="summaries-title">Offer summaries</h2>
               </div>
-              {user?.role === 'ADMIN' && (
+              {canWrite && (
                 <button
                   type="button"
                   className="button-primary"
@@ -792,7 +792,7 @@ export function ApplicationDetailsPage() {
               )}
           </section>
 
-          {user?.role === 'ADMIN' && (
+          {canWrite && (
             <button
               type="button"
               className="button-danger"

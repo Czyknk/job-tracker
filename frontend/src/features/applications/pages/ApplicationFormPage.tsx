@@ -17,7 +17,7 @@ export function ApplicationFormPage() {
   const isEdit = applicationId !== undefined
   const numericApplicationId = Number(applicationId)
   const invalidId = isEdit && !Number.isInteger(numericApplicationId)
-  const { accessToken, user } = useAuth()
+  const { accessToken, canWrite } = useAuth()
   const navigate = useNavigate()
   const [application, setApplication] = useState<ApplicationResponse | undefined>()
   const [companies, setCompanies] = useState<CompanyResponse[]>([])
@@ -85,7 +85,7 @@ export function ApplicationFormPage() {
     }
   }
 
-  if (user?.role === 'DEMO') {
+  if (!canWrite) {
     return (
       <section className="content-card">
         <p className="eyebrow">Read-only demo</p>

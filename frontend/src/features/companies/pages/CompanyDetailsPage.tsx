@@ -8,7 +8,7 @@ import type { CompanyResponse } from '../companyTypes'
 export function CompanyDetailsPage() {
   const { companyId } = useParams()
   const numericCompanyId = Number(companyId)
-  const { accessToken, user } = useAuth()
+  const { accessToken, canWrite } = useAuth()
   const navigate = useNavigate()
   const [company, setCompany] = useState<CompanyResponse | null>(null)
   const [loading, setLoading] = useState(true)
@@ -71,7 +71,7 @@ export function CompanyDetailsPage() {
               <p className="eyebrow">Company</p>
               <h1>{company.name}</h1>
             </div>
-            {user?.role === 'ADMIN' && (
+            {canWrite && (
               <Link
                 className="button-primary"
                 to={`/companies/${company.id}/edit`}
@@ -100,7 +100,7 @@ export function CompanyDetailsPage() {
             </div>
           </dl>
 
-          {user?.role === 'ADMIN' && (
+          {canWrite && (
             <button
               type="button"
               className="button-danger"
