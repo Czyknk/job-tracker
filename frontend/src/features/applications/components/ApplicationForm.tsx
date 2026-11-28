@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { todayIso } from '../../../shared/dates'
 import {
   EMPLOYMENT_TYPE_LABELS,
   JOB_SOURCE_LABELS,
@@ -36,7 +37,6 @@ const employmentTypes = optionsOf(EMPLOYMENT_TYPE_LABELS)
 const seniorityLevels = optionsOf(SENIORITY_LABELS)
 const salaryPeriods = optionsOf(SALARY_PERIOD_LABELS)
 const salaryBases = optionsOf(SALARY_BASIS_LABELS)
-const today = new Date().toISOString().slice(0, 10)
 
 function toAmount(value: string): number | null {
   return value === '' ? null : Number(value)
@@ -75,9 +75,7 @@ export function ApplicationForm({
   )
   const [rawDescription, setRawDescription] = useState(application?.rawDescription ?? '')
   const [deadline, setDeadline] = useState(application?.deadline ?? '')
-  const [dateFound, setDateFound] = useState(
-    application?.dateFound ?? today,
-  )
+  const [dateFound, setDateFound] = useState(() => application?.dateFound ?? todayIso())
   const [dateApplied, setDateApplied] = useState(application?.dateApplied ?? '')
   const [notes, setNotes] = useState(application?.notes ?? '')
 

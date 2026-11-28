@@ -1,0 +1,62 @@
+/**
+ * Date helpers for the UI. The API sends dates as ISO strings: plain dates ("2026-11-28") for days and instants
+ * ("2026-11-27T23:00:00Z") for moments. Everything shown to the user is in the browser's local time.
+ */
+
+const LOCALE = 'en-GB'
+
+const dateFormat = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' })
+const dateTimeFormat = new Intl.DateTimeFormat(LOCALE, {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+const relativeFormat = new Intl.RelativeTimeFormat('en', { numeric: 'auto' })
+
+const MS_PER_DAY = 24 * 60 * 60 * 1000
+
+/** Today's date in local time as "YYYY-MM-DD". (toISOString() would give the UTC date, a day off around midnight.) */
+export function todayIso(): string {
+  return toIsoDate(new Date())
+}
+
+/** A local Date as "YYYY-MM-DD". */
+export function toIsoDate(date: Date): string {
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${date.getFullYear()}-${month}-${day}`
+}
+
+/** "28 Nov 2026" for a plain date or an instant. */
+export function formatDate(value: string): string {
+  return dateFormat.format(parse(value))
+}
+
+/** "28 Nov 2026, 09:30" for an instant. */
+export function formatDateTime(value: string): string {
+  return dateTimeFormat.format(parse(value))
+}
+
+/** Whole calendar days from the given date or instant until today (local time); negative for the future. */
+export function daysAgo(value: string, now: Date = new Date()): number {
+  const then = parse(value)
+  const startOfThen = Date.UTC(then.getFullYear(), then.getMonth(), then.getDate())
+  const startOfToday = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
+  return Math.round((startOfToday - startOfThen) / MS_PER_DAY)
+}
+
+/** "today", "yesterday", "3 days ago", "in 2 days". */
+export function relativeDays(value: string, now: Date = new Date()): string {
+  return relativeFormat.format(-daysAgo(value, now), 'day')
+}
+
+// A plain "YYYY-MM-DD" is read as local midnight; new Date() alone would read it as UTC midnight
+function parse(value: string): Date {
+  const plainDate = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
+  if (plainDate) {
+    return new Date(Number(plainDate[1]), Number(plainDate[2]) - 1, Number(plainDate[3]))
+  }
+  return new Date(value)
+}
