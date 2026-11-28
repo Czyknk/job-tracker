@@ -8,7 +8,7 @@ import { listContacts } from '../contactApi'
 import type { ContactResponse } from '../contactTypes'
 
 export function ContactsPage() {
-  const { accessToken, user } = useAuth()
+  const { accessToken, canWrite } = useAuth()
   const [contacts, setContacts] = useState<ContactResponse[]>([])
   const [companies, setCompanies] = useState<CompanyResponse[]>([])
   const [companyId, setCompanyId] = useState<number | ''>('')
@@ -50,7 +50,7 @@ export function ContactsPage() {
           <p className="eyebrow">Contacts</p>
           <h1>Recruitment contacts</h1>
         </div>
-        {user?.role === 'ADMIN' && (
+        {canWrite && (
           <Link className="button-primary" to="/contacts/new">Add contact</Link>
         )}
       </div>
