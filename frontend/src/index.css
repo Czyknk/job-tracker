@@ -643,6 +643,13 @@ input[type='file']::file-selector-button {
   padding: 0 8px;
 }
 
+.field-error {
+  margin: var(--space-1) 0 0;
+  color: var(--danger-fg);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
 .field-hint {
   justify-self: end;
   color: var(--text-subtle);
@@ -1408,6 +1415,75 @@ input[type='file']::file-selector-button {
   min-height: var(--touch-target);
   color: var(--text);
   font-weight: 500;
+}
+
+/* Quick add dialog */
+.duplicate-hint {
+  border: 1px solid var(--warning-border);
+  border-radius: var(--radius-md);
+  background: var(--warning-bg);
+  color: var(--warning-fg);
+  padding: var(--space-3) var(--space-4);
+}
+
+.duplicate-hint p,
+.duplicate-hint ul {
+  margin: 0;
+}
+
+.duplicate-hint ul {
+  display: grid;
+  gap: var(--space-1);
+  margin: var(--space-2) 0;
+  padding-left: var(--space-4);
+}
+
+.duplicate-hint a {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.duplicate-hint .muted {
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.duplicate-hint .state-title {
+  color: var(--warning-fg);
+  font-weight: 700;
+}
+
+.quick-add-more {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.quick-add-more summary {
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.quick-add-more[open] summary {
+  margin-bottom: var(--space-3);
+}
+
+.quick-add-actions {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* A button that reads like a link; pushed to the start of the action row */
+.button-link {
+  margin-right: auto;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  padding: 0 var(--space-1);
 }
 
 /* Toast (shared/ui/ToastProvider): above the bottom bar on mobile, centred in the content on desktop */

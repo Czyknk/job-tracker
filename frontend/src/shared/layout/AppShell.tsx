@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { QuickAddProvider } from '../../features/applications/quickAdd/QuickAddProvider'
+import { useQuickAdd } from '../../features/applications/quickAdd/useQuickAdd'
 import { useAuth } from '../../features/auth/useAuth'
 import { SHELL_LABELS } from '../labels'
 import { ToastProvider } from '../ui/ToastProvider'
@@ -11,20 +13,31 @@ import { PRIMARY_NAV, SECONDARY_NAV, type NavItem } from './navigation'
  * primary sections, a "+" for a new application and "More" for the rest. Both are rendered; CSS shows one.
  */
 export function AppShell() {
-  const { canWrite, isDemo, user } = useAuth()
-
   return (
     <ToastProvider>
+      <QuickAddProvider>
+        <ShellLayout />
+      </QuickAddProvider>
+    </ToastProvider>
+  )
+}
+
+function ShellLayout() {
+  const { canWrite, isDemo, user } = useAuth()
+  const { openQuickAdd } = useQuickAdd()
+
+  return (
+    <>
       <div className="shell">
         <a className="skip-link" href="#main-content">{SHELL_LABELS.skipToContent}</a>
 
         <aside className="shell-sidebar">
           <Link className="shell-brand" to="/">{SHELL_LABELS.appName}</Link>
           {canWrite && (
-            <Link className="button-primary shell-new" to="/applications/new">
+            <button type="button" className="button-primary shell-new" onClick={openQuickAdd}>
               <NavIcon name="plus" />
               {SHELL_LABELS.newApplication}
-            </Link>
+            </button>
           )}
           <nav aria-label={SHELL_LABELS.mainNavigation}>
             <ul className="sidebar-nav">
@@ -43,9 +56,9 @@ export function AppShell() {
           </main>
         </div>
 
-        <BottomBar canWrite={canWrite} />
+        <BottomBar canWrite={canWrite} onAdd={openQuickAdd} />
       </div>
-    </ToastProvider>
+    </>
   )
 }
 
@@ -58,7 +71,7 @@ function ShellNavLink({ item, className, onClick }: { item: NavItem, className: 
   )
 }
 
-function BottomBar({ canWrite }: { canWrite: boolean }) {
+function BottomBar({ canWrite, onAdd }: { canWrite: boolean, onAdd: () => void }) {
   const [moreOpen, setMoreOpen] = useState(false)
   const menuId = useId()
   const containerRef = useRef<HTMLDivElement>(null)
@@ -95,9 +108,9 @@ function BottomBar({ canWrite }: { canWrite: boolean }) {
       <ShellNavLink item={first} className="bottom-link" />
       <ShellNavLink item={second} className="bottom-link" />
       {canWrite && (
-        <Link className="bottom-add" to="/applications/new" aria-label={SHELL_LABELS.newApplication}>
+        <button type="button" className="bottom-add" onClick={onAdd} aria-label={SHELL_LABELS.newApplication}>
           <NavIcon name="plus" />
-        </Link>
+        </button>
       )}
       <ShellNavLink item={third} className="bottom-link" />
 

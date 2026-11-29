@@ -6,6 +6,7 @@ import type {
   ApplicationResponse,
   ApplicationListItem,
   ChangeStatusRequest,
+  CreateApplicationRequest,
   DuplicateCandidate,
   NextStepRequest,
   RecruitmentStatus,
@@ -53,7 +54,7 @@ export function getApplication(
 }
 
 export function createApplication(
-  request: ApplicationRequest,
+  request: CreateApplicationRequest,
   accessToken: string,
 ): Promise<ApplicationResponse> {
   return apiFetch<ApplicationResponse>('/applications', {

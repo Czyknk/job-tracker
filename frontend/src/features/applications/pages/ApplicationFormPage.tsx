@@ -1,16 +1,14 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { isStaleVersion, problemMessage } from '../../../shared/api/http'
 import { ConflictNotice } from '../../../shared/ui/ConflictNotice'
 import { useAuth } from '../../auth/useAuth'
-import { listCompanies } from '../../companies/companyApi'
-import type { CompanyResponse } from '../../companies/companyTypes'
 import {
   createApplication,
   getApplication,
   updateApplication,
 } from '../applicationApi'
-import type { ApplicationRequest, ApplicationResponse } from '../applicationTypes'
+import type { ApplicationFormValues, ApplicationPrefill, ApplicationResponse } from '../applicationTypes'
 import { ApplicationForm } from '../components/ApplicationForm'
 
 export function ApplicationFormPage() {
@@ -20,9 +18,10 @@ export function ApplicationFormPage() {
   const invalidId = isEdit && !Number.isInteger(numericApplicationId)
   const { accessToken, canWrite } = useAuth()
   const navigate = useNavigate()
+  // Values typed in quick add before choosing "More fields"
+  const prefill = (useLocation().state as { prefill?: ApplicationPrefill } | null)?.prefill
   const [application, setApplication] = useState<ApplicationResponse | undefined>()
-  const [companies, setCompanies] = useState<CompanyResponse[]>([])
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(isEdit)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
   const [conflict, setConflict] = useState(false)
@@ -30,20 +29,14 @@ export function ApplicationFormPage() {
   // Part of the form's key: "Reload" always remounts the form, even if the version did not change
   const [formRevision, setFormRevision] = useState(0)
 
+  // Only editing loads anything: the company field searches companies by itself
   useEffect(() => {
-    if (!accessToken || invalidId) return
+    if (!accessToken || invalidId || !isEdit) return
 
     let active = true
-    const companyRequest = listCompanies(accessToken)
-    const applicationRequest = isEdit
-      ? getApplication(numericApplicationId, accessToken)
-      : Promise.resolve<ApplicationResponse | undefined>(undefined)
-
-    Promise.all([companyRequest, applicationRequest])
-      .then(([companyResult, applicationResult]) => {
-        if (!active) return
-        setCompanies(companyResult)
-        setApplication(applicationResult)
+    getApplication(numericApplicationId, accessToken)
+      .then((result) => {
+        if (active) setApplication(result)
       })
       .catch((requestError: unknown) => {
         if (!active) return
@@ -58,7 +51,7 @@ export function ApplicationFormPage() {
     }
   }, [accessToken, invalidId, isEdit, numericApplicationId])
 
-  async function handleSubmit(request: ApplicationRequest) {
+  async function handleSubmit(values: ApplicationFormValues) {
     if (!accessToken) return
 
     setSubmitting(true)
@@ -66,16 +59,22 @@ export function ApplicationFormPage() {
     setConflict(false)
 
     try {
-      const saved = isEdit
-        ? await updateApplication(numericApplicationId, request, accessToken)
-        : await createApplication(request, accessToken)
+      const { companyId } = values
+      // The form offers a new company name only when adding; an update needs an existing company
+      if (isEdit && companyId === undefined) throw new Error('Pick an existing company from the list.')
+      const saved = isEdit && companyId !== undefined
+        ? await updateApplication(numericApplicationId, { ...values, companyId }, accessToken)
+        : await createApplication(values, accessToken)
       navigate(`/applications/${saved.id}`)
     } catch (requestError) {
       // Only an outdated version is solved by reloading; other conflicts (business rules) keep the edits
       if (isStaleVersion(requestError)) {
         setConflict(true)
       } else {
-        setError(problemMessage(requestError, 'Unable to save the application.'))
+        setError(problemMessage(
+          requestError,
+          requestError instanceof Error ? requestError.message : 'Unable to save the application.',
+        ))
       }
     } finally {
       setSubmitting(false)
@@ -128,19 +127,13 @@ export function ApplicationFormPage() {
 
       {loading
         ? <p>Loading form...</p>
-        : companies.length === 0
-          ? (
-            <p>
-              Create at least one company before adding an application.
-              {' '}
-              <Link to="/companies/new">Add company</Link>
-            </p>
-          )
+        : isEdit && !application
+          ? error && <p className="form-error" role="alert">{error}</p>
           : (
             <ApplicationForm
               key={application ? `${application.id}-${application.version}-${formRevision}` : 'new'}
               application={application}
-              companies={companies}
+              prefill={isEdit ? undefined : prefill}
               submitting={submitting}
               error={error}
               onSubmit={handleSubmit}
