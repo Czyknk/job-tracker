@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { todayIso } from '../../../shared/dates'
+import { fromDateTimeLocal, toDateTimeLocal, todayIso } from '../../../shared/dates'
 import {
   EMPLOYMENT_TYPE_LABELS,
   JOB_SOURCE_LABELS,
@@ -37,6 +37,9 @@ const employmentTypes = optionsOf(EMPLOYMENT_TYPE_LABELS)
 const seniorityLevels = optionsOf(SENIORITY_LABELS)
 const salaryPeriods = optionsOf(SALARY_PERIOD_LABELS)
 const salaryBases = optionsOf(SALARY_BASIS_LABELS)
+
+// Matches @Size(max = 200) on nextStepNote in the backend
+const NEXT_STEP_NOTE_MAX = 200
 
 function toAmount(value: string): number | null {
   return value === '' ? null : Number(value)
@@ -78,6 +81,10 @@ export function ApplicationForm({
   const [dateFound, setDateFound] = useState(() => application?.dateFound ?? todayIso())
   const [dateApplied, setDateApplied] = useState(application?.dateApplied ?? '')
   const [notes, setNotes] = useState(application?.notes ?? '')
+  const [nextStepAt, setNextStepAt] = useState(
+    () => application?.nextStepAt ? toDateTimeLocal(application.nextStepAt) : '',
+  )
+  const [nextStepNote, setNextStepNote] = useState(application?.nextStepNote ?? '')
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -109,9 +116,8 @@ export function ApplicationForm({
       dateFound,
       dateApplied: dateApplied || null,
       notes: notes.trim() || null,
-      // Not editable in this form yet. PUT clears omitted fields, so send the current values back
-      nextStepAt: application?.nextStepAt ?? null,
-      nextStepNote: application?.nextStepNote ?? null,
+      nextStepAt: nextStepAt ? fromDateTimeLocal(nextStepAt) : null,
+      nextStepNote: nextStepNote.trim() || null,
       version: application?.version,
     })
   }
@@ -308,6 +314,35 @@ export function ApplicationForm({
                 <option key={item} value={item}>{SALARY_BASIS_LABELS[item]}</option>
               ))}
             </select>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset className="salary-fields">
+        <legend>Next step</legend>
+        <div className="form-grid">
+          <label>
+            When
+            <input
+              type="datetime-local"
+              value={nextStepAt}
+              onChange={(event) => setNextStepAt(event.target.value)}
+              disabled={readOnly}
+            />
+          </label>
+          <label>
+            What
+            <input
+              value={nextStepNote}
+              onChange={(event) => setNextStepNote(event.target.value)}
+              maxLength={NEXT_STEP_NOTE_MAX}
+              placeholder="e.g. HR call with Anna"
+              aria-describedby="next-step-note-count"
+              disabled={readOnly}
+            />
+            <span id="next-step-note-count" className="field-hint">
+              {nextStepNote.length}/{NEXT_STEP_NOTE_MAX}
+            </span>
           </label>
         </div>
       </fieldset>
