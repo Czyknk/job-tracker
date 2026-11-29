@@ -1,13 +1,18 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { problemMessage } from '../../../shared/api/http'
-import { fromDateTimeLocal, toDateTimeLocal } from '../../../shared/dates'
+import { formatDateTime, fromDateTimeLocal, toDateTimeLocal } from '../../../shared/dates'
 import { nextStatusOptions, STATUS_META, statusLabel } from '../../../shared/status/status'
 import { StatusBadge } from '../../../shared/status/StatusBadge'
 import type { ContactResponse } from '../../contacts/contactTypes'
 import { DocumentPicker } from '../../documents/components/DocumentPicker'
 import { newestActiveCv } from '../../documents/documentChoice'
 import type { DocumentResponse } from '../../documents/documentTypes'
-import type { ApplicationResponse, NextStepRequest, RecruitmentStatus } from '../applicationTypes'
+import type {
+  ApplicationResponse,
+  NextStepRequest,
+  RecruitmentStatus,
+  StatusHistoryResponse,
+} from '../applicationTypes'
 
 // Matches the backend limits (ChangeStatusRequest.note, NextStepRequest.nextStepNote)
 const NOTE_MAX = 2000
@@ -37,6 +42,8 @@ interface NextStepDialogProps {
   documents: DocumentResponse[]
   /** Documents already attached to the application. */
   attachedDocumentIds: number[]
+  /** The status history, to warn when the chosen date is before the latest stage. */
+  history: StatusHistoryResponse[]
   /** The status selected when the dialog opens, e.g. APPLIED for "Mark as applied". */
   initialStatus?: RecruitmentStatus
   onSubmit: (decision: NextStepDecision) => Promise<void>
@@ -53,6 +60,7 @@ export function NextStepDialog({
   documents,
   attachedDocumentIds,
   initialStatus,
+  history,
   onSubmit,
   onClose,
 }: NextStepDialogProps) {
@@ -84,6 +92,16 @@ export function NextStepDialog({
   const [error, setError] = useState('')
 
   const endsProcess = STATUS_META[status].closed
+  // The backend makes a new entry the current status only if it is not earlier than the latest real stage
+  // (FOUND does not count); an earlier one is recorded as past. Say so before saving, not after.
+  const latestStage = history
+    .filter((entry) => entry.status !== 'FOUND')
+    .reduce<StatusHistoryResponse | null>((latest, entry) =>
+      latest === null || entry.changedAt > latest.changedAt ? entry : latest, null)
+  const beforeLatest = latestStage !== null && changedAt !== '' && changedAt !== now
+    // As numbers: the two ISO strings differ in format (".000Z" from the browser, "Z" from the API)
+    && Date.parse(fromDateTimeLocal(changedAt)) < Date.parse(latestStage.changedAt)
+  const warningId = `${titleId}-when-warning`
   // Applying from FOUND goes through /apply, which also records the documents that were sent
   const applying = application.currentStatus === 'FOUND' && status === 'APPLIED'
   const hasNextStep = Boolean(application.nextStepAt || application.nextStepNote)
@@ -205,10 +223,20 @@ export function NextStepDialog({
                   type="datetime-local"
                   value={changedAt}
                   max={now}
+                  aria-describedby={beforeLatest ? warningId : undefined}
                   onChange={(event) => setChangedAt(event.target.value)}
                 />
               </label>
             </div>
+            {beforeLatest && latestStage && (
+              <p id={warningId} className="field-warning" role="status">
+                This is before the latest stage ({statusLabel(latestStage.status)},{' '}
+                {formatDateTime(latestStage.changedAt)}).{' '}
+                {STATUS_META[status].final
+                  ? 'A final status must be the latest entry, so it cannot be saved with this date.'
+                  : 'It will be added to the history as an earlier stage and will not change the current status.'}
+              </p>
+            )}
 
             <label>
               Note

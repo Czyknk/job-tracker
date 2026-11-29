@@ -624,6 +624,14 @@ input[type='file']::file-selector-button {
   font-weight: 600;
 }
 
+.field-warning {
+  margin: 0;
+  border-left: 3px solid var(--warning-border);
+  color: var(--warning-fg);
+  font-size: var(--font-size-sm);
+  padding-left: var(--space-2);
+}
+
 .field-hint {
   justify-self: end;
   color: var(--text-subtle);
