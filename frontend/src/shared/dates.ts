@@ -29,6 +29,23 @@ export function toIsoDate(date: Date): string {
   return `${date.getFullYear()}-${month}-${day}`
 }
 
+/**
+ * An instant (or Date) as the value of an <input type="datetime-local">: local "YYYY-MM-DDTHH:mm".
+ * (instant.slice(0, 16) would show UTC time as if it were local.)
+ */
+export function toDateTimeLocal(value: string | Date): string {
+  const date = typeof value === 'string' ? parse(value) : value
+  const hours = String(date.getHours()).padStart(2, '0')
+  const minutes = String(date.getMinutes()).padStart(2, '0')
+  return `${toIsoDate(date)}T${hours}:${minutes}`
+}
+
+/** The value of an <input type="datetime-local"> (local time) as an ISO instant for the API. */
+export function fromDateTimeLocal(value: string): string {
+  // "YYYY-MM-DDTHH:mm" without an offset is read as local time
+  return new Date(value).toISOString()
+}
+
 /** "28 Nov 2026" for a plain date or an instant. */
 export function formatDate(value: string): string {
   return dateFormat.format(parse(value))
