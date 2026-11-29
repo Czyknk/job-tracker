@@ -64,6 +64,9 @@ class RoleAccessApiTest {
                 .andExpect(status().isOk());
         mockMvc.perform(get("/api/settings").header(HttpHeaders.AUTHORIZATION, token))
                 .andExpect(status().isOk());
+        mockMvc.perform(get("/api/applications/duplicates").header(HttpHeaders.AUTHORIZATION, token)
+                        .param("position", "Dev"))
+                .andExpect(status().isOk());
     }
 
     @Test

@@ -576,6 +576,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/applications/duplicates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Possible duplicates of an offer being added (up to 5, a hint only)
+         * @description Matches the same offer URL (scheme, www, query, fragment and a trailing slash ignored) or the same company and position title. Archived and finished applications are included. Without parameters the list is empty.
+         */
+        get: operations["duplicates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1003,6 +1023,22 @@ export interface components {
             totalElements: number;
             /** Format: int32 */
             totalPages: number;
+        };
+        DuplicateCandidate: {
+            /** Format: int64 */
+            id: number;
+            position: string;
+            companyName: string;
+            /** @enum {string} */
+            currentStatus: "FOUND" | "APPLIED" | "HR_SCREEN" | "TECH_TASK" | "TECH_INTERVIEW" | "FINAL_INTERVIEW" | "OFFER_RECEIVED" | "ACCEPTED" | "REJECTED" | "WITHDRAWN" | "GHOSTED";
+            archived: boolean;
+            /** Format: date */
+            dateFound: string;
+            /**
+             * @description SAME_URL: the offer URL points to the same page (scheme, www, query and a trailing slash ignored). SAME_COMPANY_POSITION: same company and the same position title
+             * @enum {string}
+             */
+            reason: "SAME_URL" | "SAME_COMPANY_POSITION";
         };
     };
     responses: never;
@@ -2102,6 +2138,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["DocumentResponse"][];
+                };
+            };
+        };
+    };
+    duplicates: {
+        parameters: {
+            query?: {
+                offerUrl?: string;
+                companyId?: number;
+                position?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DuplicateCandidate"][];
                 };
             };
         };
