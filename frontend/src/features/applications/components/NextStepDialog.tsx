@@ -5,7 +5,7 @@ import { nextStatusOptions, STATUS_META, statusLabel } from '../../../shared/sta
 import { StatusBadge } from '../../../shared/status/StatusBadge'
 import type { ContactResponse } from '../../contacts/contactTypes'
 import { DocumentPicker } from '../../documents/components/DocumentPicker'
-import { newestActiveCv } from '../../documents/documentChoice'
+import { lastSentCv } from '../../documents/documentChoice'
 import type { DocumentResponse } from '../../documents/documentTypes'
 import type {
   ApplicationResponse,
@@ -75,9 +75,9 @@ export function NextStepDialog({
   const [status, setStatus] = useState<RecruitmentStatus>(
     initialStatus && options.includes(initialStatus) ? initialStatus : options[0],
   )
-  // The newest active CV is preselected, unless it was attached already (then it is sent anyway)
+  // The last sent CV (or the newest one) is preselected, unless it was attached already (then it is sent anyway)
   const [documentIds, setDocumentIds] = useState<number[]>(() => {
-    const cv = newestActiveCv(documents)
+    const cv = lastSentCv(documents)
     return cv && !attachedDocumentIds.includes(cv.id) ? [cv.id] : []
   })
   const [changedAt, setChangedAt] = useState(now)

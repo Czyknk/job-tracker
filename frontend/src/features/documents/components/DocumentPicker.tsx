@@ -54,7 +54,11 @@ export function DocumentPicker({ legend, documents, attachedIds, value, onChange
                       {document.name}
                       <span className="muted">
                         {' · '}
-                        {attached ? 'already attached' : `uploaded ${formatDate(document.uploadDate)}`}
+                        {attached
+                          ? 'already attached'
+                          : document.lastSentOn
+                            ? `last sent ${formatDate(document.lastSentOn)}`
+                            : `not sent yet, uploaded ${formatDate(document.uploadDate)}`}
                       </span>
                     </span>
                   </label>
