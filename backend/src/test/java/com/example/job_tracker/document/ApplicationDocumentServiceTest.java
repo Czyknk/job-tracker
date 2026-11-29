@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.when;
 
+import java.time.LocalDate;
 import java.util.Optional;
 
 import com.example.job_tracker.common.exceptions.ConflictException;
@@ -21,6 +22,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
 class ApplicationDocumentServiceTest {
+
+    private static final LocalDate UPLOADED = LocalDate.of(2026, 10, 1);
 
     @Mock
     private JobApplicationRepository applicationRepository;
@@ -41,7 +44,7 @@ class ApplicationDocumentServiceTest {
 
     @Test
     void attachAddsDocumentAndIsIdempotent() {
-        Document cv = new Document(DocumentType.CV, "CV_v1");
+        Document cv = new Document(DocumentType.CV, "CV_v1", UPLOADED);
         when(documentRepository.findById(2L)).thenReturn(Optional.of(cv));
 
         service.attach(1L, 2L);
@@ -52,7 +55,7 @@ class ApplicationDocumentServiceTest {
 
     @Test
     void attachRejectsArchivedDocument() {
-        Document archived = new Document(DocumentType.CV, "Old CV");
+        Document archived = new Document(DocumentType.CV, "Old CV", UPLOADED);
         archived.setArchived(true);
         when(documentRepository.findById(2L)).thenReturn(Optional.of(archived));
 

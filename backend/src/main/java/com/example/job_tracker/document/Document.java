@@ -31,7 +31,7 @@ public class Document extends BaseEntity {
     private String name;
 
     @Column(nullable = false)
-    private LocalDate uploadDate = LocalDate.now();
+    private LocalDate uploadDate;
 
     // Zarchiwizowanych dokumentów nie da się już podpiąć do nowych aplikacji.
     @Column(nullable = false)
@@ -46,9 +46,11 @@ public class Document extends BaseEntity {
     @Column(name = "file_size")
     private Long fileSize;
 
-    public Document(DocumentType type, String name) {
+    /** @param uploadDate a date in app.timezone; the service takes "today" from the Clock bean */
+    public Document(DocumentType type, String name, LocalDate uploadDate) {
         this.type = type;
         this.name = name;
+        this.uploadDate = uploadDate;
     }
 
     public boolean hasFile() {
