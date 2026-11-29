@@ -1,10 +1,16 @@
 # Job Tracker
 
 ![CI](https://github.com/Czyknk/job-tracker/actions/workflows/ci.yml/badge.svg)
+[![Demo](https://github.com/Czyknk/job-tracker/actions/workflows/pages.yml/badge.svg)](https://czyknk.github.io/job-tracker/)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](/LICENSE)
 
-A REST API that keeps your whole job search in one place: the offers you applied to, the CV and cover letter you
-sent, every recruitment stage, the people you talked to, and an AI-generated summary of each job offer.
+A Spring Boot REST API with a React frontend that keeps your whole job search in one place: the offers you applied
+to, the CV and cover letter you sent, every recruitment stage, the people you talked to, and an AI-generated summary
+of each job offer.
+
+**[Live demo](https://czyknk.github.io/job-tracker/)**: the frontend with sample data, running entirely in your
+browser. Sign in with the prefilled demo account; your changes stay in your browser, and "Reset demo data" brings the
+sample back.
 
 ![Swagger UI](docs/swagger-ui.png)
 
