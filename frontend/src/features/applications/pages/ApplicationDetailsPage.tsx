@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { isNotFound, problemMessage } from '../../../shared/api/http'
 import { ErrorState, LoadingState } from '../../../shared/ui/PageStates'
+import { Tabs, type TabItem } from '../../../shared/ui/Tabs'
+import { useMediaQuery } from '../../../shared/ui/useMediaQuery'
 import { useAuth } from '../../auth/useAuth'
 import { archiveApplication, deleteApplication, unarchiveApplication } from '../applicationApi'
 import { NextStepDialog } from '../components/NextStepDialog'
+import { CompanyContactsSection } from '../details/CompanyContactsSection'
 import { DetailsHeader } from '../details/DetailsHeader'
 import { DocumentsSection } from '../details/DocumentsSection'
 import { NotesSection } from '../details/NotesSection'
@@ -13,8 +16,17 @@ import { PipelineSection } from '../details/PipelineSection'
 import { SummariesSection } from '../details/SummariesSection'
 import { useApplicationDetails } from '../details/useApplicationDetails'
 import { useStatusActions } from '../details/useStatusActions'
-import { useSummaryGeneration } from '../details/useSummaryGeneration'
+import { SUMMARIES_TITLE_ID, useSummaryGeneration } from '../details/useSummaryGeneration'
 import type { DetailsNavigationState } from '../navigationState'
+
+type DetailsTab = 'overview' | 'pipeline' | 'prepare' | 'documents'
+
+const DETAILS_TABS: DetailsTab[] = ['overview', 'pipeline', 'prepare', 'documents']
+
+/** The tab in the URL (?tab=pipeline), so reload, back and links keep it; anything unknown is the overview. */
+function parseTab(value: string | null): DetailsTab {
+  return DETAILS_TABS.includes(value as DetailsTab) ? value as DetailsTab : 'overview'
+}
 
 export function ApplicationDetailsPage() {
   const { applicationId } = useParams()
@@ -23,9 +35,13 @@ export function ApplicationDetailsPage() {
   const { accessToken, canWrite } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const tab = parseTab(searchParams.get('tab'))
+  // Tabs from the sidebar width on; on a phone every section is stacked
+  const wide = useMediaQuery('(min-width: 900px)')
   const details = useApplicationDetails(numericApplicationId, !invalidId)
   const statusActions = useStatusActions(details)
-  const summaryGeneration = useSummaryGeneration(details)
+  const summaryGeneration = useSummaryGeneration(details, showSummaries)
   const { application, setApplication } = details
   // Requests from other pages (quick add: AI summary, Today: apply) are carried out once per arrival
   const navigationHandled = useRef(false)
@@ -46,6 +62,23 @@ export function ApplicationDetailsPage() {
     // The handlers read the current application; the effect only has to run when it is loaded
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [application, canWrite, location.pathname, location.state, navigate])
+
+  function selectTab(next: DetailsTab) {
+    setSearchParams((current) => {
+      const params = new URLSearchParams(current)
+      if (next === 'overview') params.delete('tab')
+      else params.set('tab', next)
+      return params
+    }, { replace: true })
+  }
+
+  function showSummaries() {
+    selectTab('prepare')
+    // After the Prepare tab has rendered
+    requestAnimationFrame(() => {
+      document.getElementById(SUMMARIES_TITLE_ID)?.scrollIntoView({ behavior: 'smooth' })
+    })
+  }
 
   async function handleDelete() {
     if (!accessToken || !application) return
@@ -74,6 +107,64 @@ export function ApplicationDetailsPage() {
       setError(problemMessage(requestError, 'Unable to change archive state.'))
     }
   }
+
+  // The sections: tabs on a wide screen, stacked on a phone
+  const sections: TabItem<DetailsTab>[] = application === null ? [] : [
+    { id: 'overview', label: 'Overview', content: <OverviewSection application={application} /> },
+    {
+      id: 'pipeline',
+      label: 'Pipeline',
+      count: details.history.length,
+      content: (
+        <PipelineSection
+          application={application}
+          history={details.history}
+          contacts={details.contacts}
+          canWrite={canWrite}
+          onChanged={details.reloadApplicationAndHistory}
+        />
+      ),
+    },
+    {
+      id: 'prepare',
+      label: 'Prepare',
+      content: (
+        <>
+          <NotesSection
+            // A new draft whenever the saved notes change
+            key={application.notes ?? ''}
+            application={application}
+            canWrite={canWrite}
+            onSaved={setApplication}
+          />
+          <SummariesSection
+            summaries={details.summaries}
+            generation={summaryGeneration}
+            canWrite={canWrite}
+          />
+          <CompanyContactsSection
+            companyName={application.companyName}
+            contacts={details.contacts}
+            canWrite={canWrite}
+          />
+        </>
+      ),
+    },
+    {
+      id: 'documents',
+      label: 'Documents',
+      count: details.applicationDocuments.length,
+      content: (
+        <DocumentsSection
+          application={application}
+          applicationDocuments={details.applicationDocuments}
+          setApplicationDocuments={details.setApplicationDocuments}
+          libraryDocuments={details.libraryDocuments}
+          canWrite={canWrite}
+        />
+      ),
+    },
+  ]
 
   if (invalidId) {
     return (
@@ -142,33 +233,10 @@ export function ApplicationDetailsPage() {
             </div>
           )}
 
-          <OverviewSection application={application} />
-
-          <NotesSection
-            // A new draft whenever the saved notes change
-            key={application.notes ?? ''}
-            application={application}
-            canWrite={canWrite}
-            onSaved={setApplication}
-          />
-
-          <PipelineSection
-            application={application}
-            history={details.history}
-            contacts={details.contacts}
-            canWrite={canWrite}
-            onChanged={details.reloadApplicationAndHistory}
-          />
-
-          <DocumentsSection
-            application={application}
-            applicationDocuments={details.applicationDocuments}
-            setApplicationDocuments={details.setApplicationDocuments}
-            libraryDocuments={details.libraryDocuments}
-            canWrite={canWrite}
-          />
-
-          <SummariesSection summaries={details.summaries} generation={summaryGeneration} canWrite={canWrite} />
+          {wide
+            ? <Tabs label="Application sections" tabs={sections} selected={tab} onSelect={selectTab} />
+            // Stacked on a phone; every section brings its own heading
+            : sections.map((section) => <div key={section.id}>{section.content}</div>)}
         </>
       )}
     </section>

@@ -18,7 +18,11 @@ export interface SummaryGeneration {
   generate: (announce?: boolean) => Promise<void>
 }
 
-export function useSummaryGeneration(details: ApplicationDetails): SummaryGeneration {
+/**
+ * @param showSummaries brings the summaries into view ("Show" in the toast); on desktop they are on the Prepare
+ * tab, so the page switches to it first
+ */
+export function useSummaryGeneration(details: ApplicationDetails, showSummaries: () => void): SummaryGeneration {
   const { accessToken } = useAuth()
   const toast = useToast()
   const [generating, setGenerating] = useState(false)
@@ -37,10 +41,7 @@ export function useSummaryGeneration(details: ApplicationDetails): SummaryGenera
       if (announce) {
         toast.show({
           message: 'AI summary ready',
-          action: {
-            label: 'Show',
-            onAction: () => document.getElementById(SUMMARIES_TITLE_ID)?.scrollIntoView({ behavior: 'smooth' }),
-          },
+          action: { label: 'Show', onAction: showSummaries },
         })
       }
     } catch (requestError) {
