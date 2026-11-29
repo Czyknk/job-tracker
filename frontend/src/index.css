@@ -1132,6 +1132,125 @@ select,
   }
 }
 
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Modal dialog (native <dialog> with showModal) */
+.modal {
+  width: min(640px, calc(100% - 24px));
+  max-height: calc(100dvh - 32px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  color: var(--text);
+  padding: 0;
+}
+
+.modal::backdrop {
+  background: rgba(15, 20, 32, 0.55);
+}
+
+.modal-body {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+}
+
+.modal-body label {
+  display: grid;
+  gap: 6px;
+  color: var(--text-secondary);
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
+
+.modal-body input:not([type='checkbox'], [type='radio']),
+.modal-body textarea {
+  width: 100%;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  padding: 10px 12px;
+}
+
+.modal-body textarea {
+  resize: vertical;
+}
+
+.modal-header h2 {
+  margin: 0;
+}
+
+.modal-header .section-hint {
+  margin: var(--space-1) 0 0;
+}
+
+.status-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.status-options legend {
+  width: 100%;
+  margin-bottom: var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--font-size-md);
+  font-weight: 700;
+}
+
+.modal-body .status-option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  padding: 0 var(--space-3) 0 var(--space-2);
+}
+
+.status-option:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.modal-confirm {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.modal-confirm p {
+  margin: 0;
+}
+
+.modal-body .contact-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--touch-target);
+  color: var(--text);
+  font-weight: 500;
+}
+
+.modal-body .check-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  color: var(--text);
+  font-weight: 500;
+}
+
 /* Toast (shared/ui/ToastProvider): above the bottom bar on mobile, centred in the content on desktop */
 .toast-region {
   position: fixed;

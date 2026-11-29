@@ -1,0 +1,263 @@
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { problemMessage } from '../../../shared/api/http'
+import { fromDateTimeLocal, toDateTimeLocal } from '../../../shared/dates'
+import { nextStatusOptions, STATUS_META, statusLabel } from '../../../shared/status/status'
+import { StatusBadge } from '../../../shared/status/StatusBadge'
+import type { ContactResponse } from '../../contacts/contactTypes'
+import type { ApplicationResponse, NextStepRequest, RecruitmentStatus } from '../applicationTypes'
+
+// Matches the backend limits (ChangeStatusRequest.note, NextStepRequest.nextStepNote)
+const NOTE_MAX = 2000
+const NEXT_STEP_NOTE_MAX = 200
+
+/** What the user decided in the dialog; the page performs the API calls (and offers Undo). */
+export interface NextStepDecision {
+  status: RecruitmentStatus
+  /** ISO instant, or null for "now". */
+  changedAt: string | null
+  note: string | null
+  contactIds: number[]
+  /** The new planned next step, or null to leave it as it is. */
+  nextStep: NextStepRequest | null
+  archive: boolean
+}
+
+interface NextStepDialogProps {
+  application: ApplicationResponse
+  contacts: ContactResponse[]
+  onSubmit: (decision: NextStepDecision) => Promise<void>
+  onClose: () => void
+}
+
+/**
+ * Moves an application to its next status. Rendered only while open: every opening starts with fresh values.
+ * A native modal <dialog> traps focus and closes on Escape.
+ */
+export function NextStepDialog({ application, contacts, onSubmit, onClose }: NextStepDialogProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const titleId = useId()
+  const options = nextStatusOptions(application.currentStatus)
+  // Fixed when the dialog opens; an untouched "When" is sent as null, so the backend stamps the exact time
+  const [now] = useState(() => toDateTimeLocal(new Date()))
+  const currentNextStepAt = application.nextStepAt ? toDateTimeLocal(application.nextStepAt) : ''
+  const currentNextStepNote = application.nextStepNote ?? ''
+
+  const [status, setStatus] = useState<RecruitmentStatus>(options[0])
+  const [changedAt, setChangedAt] = useState(now)
+  const [note, setNote] = useState('')
+  const [contactIds, setContactIds] = useState<number[]>([])
+  const [nextStepAt, setNextStepAt] = useState(currentNextStepAt)
+  const [nextStepNote, setNextStepNote] = useState(currentNextStepNote)
+  const [confirming, setConfirming] = useState(false)
+  const [archive, setArchive] = useState(false)
+  const [clearNextStep, setClearNextStep] = useState(true)
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState('')
+
+  const endsProcess = STATUS_META[status].closed
+  const hasNextStep = Boolean(application.nextStepAt || application.nextStepNote)
+
+  useEffect(() => {
+    const dialog = dialogRef.current
+    if (dialog && !dialog.open) dialog.showModal()
+  }, [])
+
+  function nextStepChange(): NextStepRequest | null {
+    if (endsProcess) {
+      return hasNextStep && clearNextStep ? { nextStepAt: null, nextStepNote: null } : null
+    }
+    if (nextStepAt === currentNextStepAt && nextStepNote.trim() === currentNextStepNote) return null
+    return {
+      nextStepAt: nextStepAt ? fromDateTimeLocal(nextStepAt) : null,
+      nextStepNote: nextStepNote.trim() || null,
+    }
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    // Ending the process gets a second look first
+    if (endsProcess && !confirming) {
+      setConfirming(true)
+      return
+    }
+
+    setSubmitting(true)
+    setError('')
+    try {
+      await onSubmit({
+        status,
+        changedAt: changedAt && changedAt !== now ? fromDateTimeLocal(changedAt) : null,
+        note: note.trim() || null,
+        contactIds,
+        nextStep: nextStepChange(),
+        archive: endsProcess && archive && !application.archived,
+      })
+    } catch (submitError) {
+      // e.g. a final status dated before the latest stage: stay open and explain
+      setError(problemMessage(submitError, 'Unable to change the status.'))
+      setConfirming(false)
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="modal"
+      aria-labelledby={titleId}
+      onClose={onClose}
+      onCancel={(event) => {
+        // Escape while saving would leave the request running without a way to see its result
+        if (submitting) event.preventDefault()
+      }}
+    >
+      <form className="modal-body" onSubmit={handleSubmit}>
+        <div className="modal-header">
+          <h2 id={titleId}>Next step</h2>
+          <p className="section-hint">{application.position} · {application.companyName}</p>
+        </div>
+
+        {error && <p className="form-error" role="alert">{error}</p>}
+
+        {confirming ? (
+          <div className="modal-confirm">
+            <p>
+              Mark this application as <StatusBadge status={status} />?
+              {STATUS_META[status].final
+                ? ' This ends the process: no further status can follow (Undo still works right after).'
+                : ' It will count as closed until it moves on again.'}
+            </p>
+            {hasNextStep && (
+              <label className="check-row">
+                <input
+                  type="checkbox"
+                  checked={clearNextStep}
+                  onChange={(event) => setClearNextStep(event.target.checked)}
+                />
+                Clear the planned next step
+              </label>
+            )}
+            {!application.archived && (
+              <label className="check-row">
+                <input
+                  type="checkbox"
+                  checked={archive}
+                  onChange={(event) => setArchive(event.target.checked)}
+                />
+                Archive the application (hide it from the active list)
+              </label>
+            )}
+          </div>
+        ) : (
+          <>
+            <fieldset className="status-options">
+              <legend>New status</legend>
+              {options.map((option) => (
+                <label key={option} className="status-option">
+                  <input
+                    type="radio"
+                    name="next-status"
+                    value={option}
+                    checked={status === option}
+                    onChange={() => setStatus(option)}
+                  />
+                  <StatusBadge status={option} />
+                </label>
+              ))}
+            </fieldset>
+
+            <div className="form-grid">
+              <label>
+                When
+                <input
+                  type="datetime-local"
+                  value={changedAt}
+                  max={now}
+                  onChange={(event) => setChangedAt(event.target.value)}
+                />
+              </label>
+            </div>
+
+            <label>
+              Note
+              <textarea
+                value={note}
+                onChange={(event) => setNote(event.target.value)}
+                rows={3}
+                maxLength={NOTE_MAX}
+                placeholder="Optional, e.g. how the call went"
+              />
+            </label>
+
+            {contacts.length > 0 && (
+              <fieldset className="contact-selection">
+                <legend>Contacts involved</legend>
+                {contacts.map((contact) => (
+                  <label key={contact.id} className="contact-checkbox">
+                    <input
+                      type="checkbox"
+                      checked={contactIds.includes(contact.id)}
+                      onChange={(event) => {
+                        setContactIds((current) => event.target.checked
+                          ? [...current, contact.id]
+                          : current.filter((id) => id !== contact.id))
+                      }}
+                    />
+                    {contact.firstName} {contact.lastName ?? ''}
+                  </label>
+                ))}
+              </fieldset>
+            )}
+
+            {!endsProcess && (
+              <fieldset className="salary-fields">
+                <legend>Planned next step</legend>
+                <div className="form-grid">
+                  <label>
+                    When
+                    <input
+                      type="datetime-local"
+                      value={nextStepAt}
+                      onChange={(event) => setNextStepAt(event.target.value)}
+                    />
+                  </label>
+                  <label>
+                    What
+                    <input
+                      value={nextStepNote}
+                      onChange={(event) => setNextStepNote(event.target.value)}
+                      maxLength={NEXT_STEP_NOTE_MAX}
+                      placeholder="e.g. Technical interview"
+                    />
+                  </label>
+                </div>
+              </fieldset>
+            )}
+          </>
+        )}
+
+        <div className="form-actions">
+          {confirming ? (
+            <button type="button" className="button-secondary" onClick={() => setConfirming(false)}>
+              Back
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="button-secondary"
+              onClick={() => dialogRef.current?.close()}
+              disabled={submitting}
+            >
+              Cancel
+            </button>
+          )}
+          <button type="submit" className={endsProcess ? 'button-danger' : 'button-primary'} disabled={submitting}>
+            {submitting
+              ? 'Saving...'
+              : endsProcess && !confirming ? 'Continue' : `Move to ${statusLabel(status)}`}
+          </button>
+        </div>
+      </form>
+    </dialog>
+  )
+}
