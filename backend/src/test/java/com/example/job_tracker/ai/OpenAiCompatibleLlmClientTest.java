@@ -34,7 +34,7 @@ class OpenAiCompatibleLlmClientTest {
         RestClient.Builder builder = RestClient.builder().baseUrl("https://ai.example/v1");
         server = MockRestServiceServer.bindTo(builder).build();
         AiProperties properties = new AiProperties(
-                "https://ai.example/v1", "primary-model", fallbackModel, "test-key", Duration.ofSeconds(60));
+                "https://ai.example/v1", "primary-model", fallbackModel, "test-key", Duration.ofSeconds(60), "pl");
         return new OpenAiCompatibleLlmClient(builder.build(), properties);
     }
 
@@ -43,7 +43,7 @@ class OpenAiCompatibleLlmClientTest {
         RestClient.Builder builder = RestClient.builder().baseUrl("https://ai.example/v1");
         server = MockRestServiceServer.bindTo(builder).build();
         AiProperties properties = new AiProperties(
-                "https://ai.example/v1", "primary-model", "fallback-model", " ", Duration.ofSeconds(60));
+                "https://ai.example/v1", "primary-model", "fallback-model", " ", Duration.ofSeconds(60), "pl");
         OpenAiCompatibleLlmClient client = new OpenAiCompatibleLlmClient(builder.build(), properties);
 
         assertThatThrownBy(() -> client.complete("system", "user")).isInstanceOf(AiUnavailableException.class);

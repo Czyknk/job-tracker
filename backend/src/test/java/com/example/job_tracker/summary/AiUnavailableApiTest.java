@@ -1,5 +1,6 @@
 package com.example.job_tracker.summary;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -22,7 +23,7 @@ import org.springframework.web.context.WebApplicationContext;
 /**
  * Without an API key the summary endpoint answers 503 with a stable problem type, so the UI can tell "AI is not set
  * up here" apart from a failing provider. The key is blanked explicitly, so a GEMINI_API_KEY in the developer's
- * environment cannot turn this into a real, paid call.
+ * environment cannot turn this into a real, paid call. The language of the request is checked before that.
  */
 @SpringBootTest(properties = "app.ai.api-key=")
 @Import(TestcontainersConfiguration.class)
@@ -48,6 +49,19 @@ class AiUnavailableApiTest {
                 .andExpect(content().contentTypeCompatibleWith("application/problem+json"))
                 .andExpect(jsonPath("$.type").value(ProblemTypes.AI_UNAVAILABLE.toString()))
                 .andExpect(jsonPath("$.title").value("AI unavailable"));
+    }
+
+    @Test
+    void aChosenLanguageIsAcceptedAndAnUnknownOneIsRejectedFirst() throws Exception {
+        long applicationId = createApplicationWithDescription();
+
+        mockMvc.perform(post("/api/applications/{id}/summaries", applicationId)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"language\":\"en\"}"))
+                .andExpect(status().isServiceUnavailable());
+        mockMvc.perform(post("/api/applications/{id}/summaries", applicationId)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"language\":\"xx\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value(containsString("Unknown language 'xx'")));
     }
 
     private long createApplicationWithDescription() throws Exception {

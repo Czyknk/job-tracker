@@ -164,6 +164,7 @@ Defaults work with the provided `docker-compose.yml`; override them with environ
 | `GEMINI_API_KEY` | none | AI provider key |
 | `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL` | see `application.yml` | Primary model and fallback for 429/5xx, timeouts and connection errors |
 | `APP_AI_TIMEOUT` | `60s` | How long to wait for an AI answer; the fallback model gets the same time again |
+| `APP_AI_DEFAULT_LANGUAGE` | `pl` | Language of AI summaries (BCP 47 tag) when the request does not choose one |
 | `APP_DASHBOARD_STALE_DAYS`, `APP_DASHBOARD_DEADLINE_DAYS`, `APP_DASHBOARD_LIMIT` | `14`, `7`, `10` | Thresholds of the dashboard and the list cues (also served by `GET /api/settings`): days without response, days until a deadline, items per list |
 
 Both the AI client (OpenAI protocol) and the storage layer (S3 protocol) are provider-agnostic: switching provider is
