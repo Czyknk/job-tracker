@@ -7,6 +7,8 @@ import com.example.job_tracker.document.dto.UpdateDocumentRequest;
 import com.example.job_tracker.document.enums.DocumentType;
 import com.example.job_tracker.storage.ObjectStorage;
 import java.io.IOException;
+import java.time.Clock;
+import java.time.LocalDate;
 import java.util.UUID;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -25,13 +27,12 @@ public class DocumentService {
 
     private final DocumentRepository documentRepository;
     private final ObjectStorage objectStorage;
+    private final Clock clock;
 
     @Transactional
     public Document create(DocumentRequest request) {
-        Document document = new Document(request.type(), request.name().trim());
-        if (request.uploadDate() != null) {
-            document.setUploadDate(request.uploadDate());
-        }
+        Document document = new Document(
+                request.type(), request.name().trim(), uploadDateOrToday(request.uploadDate()));
         return documentRepository.save(document);
     }
 
@@ -83,7 +84,7 @@ public class DocumentService {
     }
 
     @Transactional
-    public Document upload(MultipartFile file, String name, DocumentType type, java.time.LocalDate uploadDate) {
+    public Document upload(MultipartFile file, String name, DocumentType type, LocalDate uploadDate) {
         if (file.isEmpty()) {
             throw new com.example.job_tracker.common.exceptions.BadRequestException("File must not be empty");
         }
@@ -111,10 +112,7 @@ public class DocumentService {
             throw ex;
         }
 
-        Document document = new Document(type, documentName);
-        if (uploadDate != null) {
-            document.setUploadDate(uploadDate);
-        }
+        Document document = new Document(type, documentName, uploadDateOrToday(uploadDate));
         document.setObjectKey(objectKey);
         document.setContentType(contentType);
         document.setFileSize(file.getSize());
@@ -133,5 +131,9 @@ public class DocumentService {
             throw new ResourceNotFoundException("File for document", id);
         }
         return objectStorage.get(document.getObjectKey());
+    }
+
+    private LocalDate uploadDateOrToday(LocalDate requested) {
+        return requested != null ? requested : LocalDate.now(clock);
     }
 }

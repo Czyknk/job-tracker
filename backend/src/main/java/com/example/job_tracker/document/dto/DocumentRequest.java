@@ -15,6 +15,6 @@ public record DocumentRequest(
         @NotNull 
         DocumentType type,
         
-        @Schema(description = "Defaults to today when omitted")
+        @Schema(description = "Defaults to today (in app.timezone) when omitted")
         LocalDate uploadDate) {
 }

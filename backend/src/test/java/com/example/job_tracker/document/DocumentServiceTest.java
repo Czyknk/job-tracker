@@ -8,9 +8,11 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.io.ByteArrayInputStream;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Optional;
 
+import com.example.job_tracker.FixedClockConfiguration;
 import com.example.job_tracker.common.exceptions.ConflictException;
 import com.example.job_tracker.common.exceptions.ResourceNotFoundException;
 import com.example.job_tracker.document.dto.DocumentRequest;
@@ -22,16 +24,23 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
 class DocumentServiceTest {
+
+    private static final LocalDate UPLOADED = LocalDate.of(2026, 10, 1);
 
     @Mock
     private DocumentRepository documentRepository;
 
     @Mock
     private ObjectStorage objectStorage;
+
+    // Late evening in UTC, already the next day in Warsaw
+    @Spy
+    private Clock clock = Clock.fixed(FixedClockConfiguration.NOW, FixedClockConfiguration.ZONE);
 
     @InjectMocks
     private DocumentService service;
@@ -50,8 +59,20 @@ class DocumentServiceTest {
     }
 
     @Test
+    void withoutADateTheDocumentIsFromTodayInTheApplicationTimeZone() {
+        when(documentRepository.save(any(Document.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        Document created = service.create(new DocumentRequest("CV_v1", DocumentType.CV, null));
+        MockMultipartFile file = new MockMultipartFile("file", "cv.pdf", "application/pdf", "pdf".getBytes());
+        Document uploaded = service.upload(file, null, DocumentType.CV, null);
+
+        assertThat(created.getUploadDate()).isEqualTo(FixedClockConfiguration.TODAY);
+        assertThat(uploaded.getUploadDate()).isEqualTo(FixedClockConfiguration.TODAY);
+    }
+
+    @Test
     void refusesToDeleteDocumentAttachedToApplications() {
-        Document document = new Document(DocumentType.CV, "CV_v1");
+        Document document = new Document(DocumentType.CV, "CV_v1", UPLOADED);
         when(documentRepository.findById(1L)).thenReturn(Optional.of(document));
         when(documentRepository.countApplicationsUsing(1L)).thenReturn(3L);
 
@@ -62,7 +83,7 @@ class DocumentServiceTest {
 
     @Test
     void deletesUnusedDocument() {
-        Document document = new Document(DocumentType.OTHER, "Certificate");
+        Document document = new Document(DocumentType.OTHER, "Certificate", UPLOADED);
         when(documentRepository.findById(1L)).thenReturn(Optional.of(document));
         when(documentRepository.countApplicationsUsing(1L)).thenReturn(0L);
 
@@ -73,7 +94,7 @@ class DocumentServiceTest {
 
     @Test
     void updateChangesNameTypeAndArchivedFlag() {
-        Document document = new Document(DocumentType.CV, "CV_v1");
+        Document document = new Document(DocumentType.CV, "CV_v1", UPLOADED);
         when(documentRepository.findById(1L)).thenReturn(Optional.of(document));
 
         service.update(1L, new UpdateDocumentRequest(" CV_v1_old ", DocumentType.OTHER, true));
@@ -102,6 +123,7 @@ class DocumentServiceTest {
         assertThat(uploaded.getContentType()).isEqualTo("application/pdf");
         assertThat(uploaded.getFileSize()).isEqualTo((long) "file-content".length());
         assertThat(uploaded.hasFile()).isTrue();
+        assertThat(uploaded.getUploadDate()).isEqualTo(LocalDate.of(2026, 10, 28));
         verify(objectStorage).put(
                 org.mockito.ArgumentMatchers.startsWith("documents/"),
                 any(),
@@ -111,7 +133,7 @@ class DocumentServiceTest {
 
     @Test
     void downloadsStoredFile() {
-        Document document = new Document(DocumentType.CV, "CV_v1");
+        Document document = new Document(DocumentType.CV, "CV_v1", UPLOADED);
         document.setObjectKey("documents/test");
         when(documentRepository.findById(1L)).thenReturn(Optional.of(document));
         ObjectStorage.StoredObject stored = new ObjectStorage.StoredObject(
