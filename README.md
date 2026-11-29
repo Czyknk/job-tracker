@@ -87,7 +87,7 @@ Full request/response details are in Swagger UI.
 | Authentication | `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout` |
 | Companies | `POST/GET /companies`, `GET /companies/lookup?q=…&limit=…` (autocomplete), `GET/PUT/DELETE /companies/{id}` |
 | Account | `GET /auth/me`, `POST /auth/change-password` |
-| Dashboard | `GET /dashboard` |
+| Dashboard | `GET /dashboard`, `GET /settings` (thresholds for the UI cues) |
 | Applications | `POST/GET /applications`, `GET/PUT/DELETE /applications/{id}`, `POST /applications/{id}/status`, `POST /applications/{id}/apply`, `GET /applications/{id}/history`, `PUT /applications/{id}/notes`, `PUT /applications/{id}/next-step`, `POST /applications/{id}/archive`, `POST /applications/{id}/unarchive` |
 | Contacts | `POST/GET /contacts`, `GET/PUT/DELETE /contacts/{id}`, `PUT/DELETE /applications/{id}/history/{entryId}/contacts/{contactId}` |
 | Status history corrections | `PUT/DELETE /applications/{id}/history/{entryId}` |
@@ -163,7 +163,7 @@ Defaults work with the provided `docker-compose.yml`; override them with environ
 | `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_BUCKET`, `S3_REGION` | local Silo defaults | S3-compatible storage |
 | `GEMINI_API_KEY` | none | AI provider key |
 | `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL` | see `application.yml` | Primary model and fallback for 429/5xx |
-| `APP_DASHBOARD_STALE_DAYS`, `APP_DASHBOARD_DEADLINE_DAYS`, `APP_DASHBOARD_LIMIT` | `14`, `7`, `10` | Dashboard thresholds: days without response, days until a deadline, items per list |
+| `APP_DASHBOARD_STALE_DAYS`, `APP_DASHBOARD_DEADLINE_DAYS`, `APP_DASHBOARD_LIMIT` | `14`, `7`, `10` | Thresholds of the dashboard and the list cues (also served by `GET /api/settings`): days without response, days until a deadline, items per list |
 
 Both the AI client (OpenAI protocol) and the storage layer (S3 protocol) are provider-agnostic: switching provider is
 a configuration change.
