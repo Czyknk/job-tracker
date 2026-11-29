@@ -19,6 +19,7 @@ import {
 import type { OfferSummaryResponse } from '../../documents/summaryTypes'
 import { downloadDocument } from '../../documents/documentApi'
 import {
+  applyApplication,
   changeApplicationStatus,
   deleteApplication,
   getApplication,
@@ -78,7 +79,10 @@ export function ApplicationDetailsPage() {
   const [history, setHistory] = useState<StatusHistoryResponse[]>([])
   const [contacts, setContacts] = useState<ContactResponse[]>([])
   const [nextStepOpen, setNextStepOpen] = useState(false)
-  const nextStepButtonRef = useRef<HTMLButtonElement>(null)
+  // "Mark as applied" opens the same dialog with APPLIED preselected
+  const [nextStepInitialStatus, setNextStepInitialStatus] = useState<RecruitmentStatus | undefined>()
+  // The button that opened the dialog gets the focus back when it closes
+  const nextStepOpenerRef = useRef<HTMLElement | null>(null)
   const toast = useToast()
   const [applicationDocuments, setApplicationDocuments] = useState<DocumentResponse[]>([])
   const [libraryDocuments, setLibraryDocuments] = useState<DocumentResponse[]>([])
@@ -161,10 +165,39 @@ export function ApplicationDetailsPage() {
     }
   }
 
+  function openNextStep(initialStatus?: RecruitmentStatus) {
+    nextStepOpenerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    setNextStepInitialStatus(initialStatus)
+    setNextStepOpen(true)
+  }
+
   function closeNextStep() {
     setNextStepOpen(false)
-    // The dialog is unmounted, so bring focus back to the button that opened it
-    requestAnimationFrame(() => nextStepButtonRef.current?.focus())
+    // The dialog is unmounted, so bring focus back to the button that opened it (if it is still there: after
+    // applying, "Mark as applied" disappears)
+    requestAnimationFrame(() => {
+      const opener = nextStepOpenerRef.current
+      if (opener?.isConnected) opener.focus()
+    })
+  }
+
+  /**
+   * FOUND -> APPLIED through /apply: the APPLIED entry and the sent documents in one transaction. Returns the new
+   * history entry (to undo it) and the documents this call attached (the others were attached before).
+   */
+  async function applyThroughEndpoint(applicationId: number, decision: NextStepDecision, token: string) {
+    const attachedBefore = applicationDocuments.map((document) => document.id)
+    const documentIds = (decision.documentIds ?? []).filter((id) => !attachedBefore.includes(id))
+    await applyApplication(applicationId, {
+      appliedAt: decision.changedAt,
+      documentIds,
+      note: decision.note,
+    }, token)
+    // /apply returns the application, so the new entry comes from the history (there is one APPLIED: from FOUND)
+    const entries = await getApplicationHistory(applicationId, token)
+    const entry = entries.find((item: StatusHistoryResponse) => item.status === 'APPLIED')
+    if (!entry) throw new Error('The APPLIED entry was not found after applying.')
+    return { entry, attachedDocumentIds: documentIds }
   }
 
   /** Runs the dialog's decision; throws if the status change fails, so the dialog can show why. */
@@ -173,18 +206,30 @@ export function ApplicationDetailsPage() {
     const applicationId = application.id
     const previousNextStep = { nextStepAt: application.nextStepAt, nextStepNote: application.nextStepNote }
 
-    const entry = await changeApplicationStatus(applicationId, {
-      status: decision.status,
-      changedAt: decision.changedAt,
-      note: decision.note,
-      contactIds: decision.contactIds,
-    }, accessToken)
+    const applying = decision.documentIds !== null
+    let entry: StatusHistoryResponse
+    let attachedDocumentIds: number[] = []
+    if (applying) {
+      ({ entry, attachedDocumentIds } = await applyThroughEndpoint(applicationId, decision, accessToken))
+    } else {
+      entry = await changeApplicationStatus(applicationId, {
+        status: decision.status,
+        changedAt: decision.changedAt,
+        note: decision.note,
+        contactIds: decision.contactIds,
+      }, accessToken)
+    }
 
     // The status is saved; the follow-ups are best effort and reported, but no longer block
     let followUpError = ''
     let nextStepChanged = false
     let archived = false
     try {
+      if (applying) {
+        // /apply takes no contacts: link them to the new entry
+        await Promise.all(decision.contactIds.map((contactId) =>
+          attachContactToHistory(applicationId, entry.id, contactId, accessToken)))
+      }
       if (decision.nextStep) {
         await updateApplicationNextStep(applicationId, decision.nextStep, accessToken)
         nextStepChanged = true
@@ -197,24 +242,31 @@ export function ApplicationDetailsPage() {
       followUpError = problemMessage(requestError, 'Some changes were not saved.')
     }
 
-    await reloadApplicationAndHistory().catch(() => undefined)
+    await Promise.all([reloadApplicationAndHistory(), reloadApplicationDocuments()]).catch(() => undefined)
     closeNextStep()
 
     async function undo() {
       if (!accessToken) return
       try {
+        // Deleting the entry also recomputes the status and clears dateApplied
         await deleteHistoryEntry(applicationId, entry.id, accessToken)
+        // Only what this step attached; documents attached before stay
+        await Promise.all(attachedDocumentIds.map((documentId) =>
+          detachDocument(applicationId, documentId, accessToken)))
         if (nextStepChanged) await updateApplicationNextStep(applicationId, previousNextStep, accessToken)
         if (archived) await unarchiveApplication(applicationId, accessToken)
         toast.show({ message: 'Status change undone' })
       } catch (requestError) {
         toast.show({ message: problemMessage(requestError, 'Unable to undo the status change.') })
       } finally {
-        await reloadApplicationAndHistory().catch(() => undefined)
+        await Promise.all([reloadApplicationAndHistory(), reloadApplicationDocuments()]).catch(() => undefined)
       }
     }
 
-    const moved = `Moved to ${statusLabel(decision.status)}${archived ? ' and archived' : ''}`
+    const sent = libraryDocuments.filter((document) => attachedDocumentIds.includes(document.id))
+    const moved = applying
+      ? `Marked as applied${sent.length > 0 ? ` · sent ${sent.map((document) => document.name).join(', ')}` : ''}`
+      : `Moved to ${statusLabel(decision.status)}${archived ? ' and archived' : ''}`
     toast.show({
       message: followUpError ? `${moved}. ${followUpError}` : moved,
       action: { label: 'Undo', onAction: () => void undo() },
@@ -290,6 +342,11 @@ export function ApplicationDetailsPage() {
     // handleGenerateSummary reads the current application; the effect only has to run when it is loaded
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [application, canWrite, location.pathname, location.state, navigate])
+
+  async function reloadApplicationDocuments() {
+    if (!accessToken || !application) return
+    setApplicationDocuments(await listApplicationDocuments(application.id, accessToken))
+  }
 
   async function reloadApplicationAndHistory() {
     if (!accessToken || !application) return
@@ -448,12 +505,17 @@ export function ApplicationDetailsPage() {
                 </Link>
                 {nextStatusOptions(application.currentStatus).length > 0 && (
                   <button
-                    ref={nextStepButtonRef}
                     type="button"
-                    className="button-primary"
-                    onClick={() => setNextStepOpen(true)}
+                    // In FOUND, applying is the usual next step and gets the main button
+                    className={application.currentStatus === 'FOUND' ? 'button-secondary' : 'button-primary'}
+                    onClick={() => openNextStep()}
                   >
                     Next step
+                  </button>
+                )}
+                {application.currentStatus === 'FOUND' && (
+                  <button type="button" className="button-primary" onClick={() => openNextStep('APPLIED')}>
+                    Mark as applied
                   </button>
                 )}
               </div>
@@ -464,6 +526,9 @@ export function ApplicationDetailsPage() {
             <NextStepDialog
               application={application}
               contacts={contacts}
+              documents={libraryDocuments}
+              attachedDocumentIds={applicationDocuments.map((document) => document.id)}
+              initialStatus={nextStepInitialStatus}
               onSubmit={handleNextStep}
               onClose={closeNextStep}
             />
