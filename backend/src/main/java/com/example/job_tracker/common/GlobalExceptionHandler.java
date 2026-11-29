@@ -34,6 +34,12 @@ public class GlobalExceptionHandler {
         return problem(HttpStatus.CONFLICT, "Conflict", ex.getMessage());
     }
 
+    // More specific than ConflictException, so Spring picks this handler for it
+    @ExceptionHandler(StaleVersionException.class)
+    public ProblemDetail handleStaleVersion(StaleVersionException ex) {
+        return staleVersion(ex.getMessage());
+    }
+
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ProblemDetail handleDataIntegrity(DataIntegrityViolationException ex) {
         // The content of the database exception is intentionally not sent to the client.
@@ -100,8 +106,13 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
     public ProblemDetail handleOptimisticLock(ObjectOptimisticLockingFailureException ex) {
-        return problem(HttpStatus.CONFLICT, "Conflict",
-                "The resource was modified concurrently; reload it and try again");
+        return staleVersion("The resource was modified concurrently; reload it and try again");
+    }
+
+    private static ProblemDetail staleVersion(String detail) {
+        ProblemDetail problem = problem(HttpStatus.CONFLICT, "Stale version", detail);
+        problem.setType(ProblemTypes.STALE_VERSION);
+        return problem;
     }
 
 
