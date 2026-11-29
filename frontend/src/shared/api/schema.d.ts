@@ -97,6 +97,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/applications/{id}/next-step": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Replace the planned next step (null clears it)
+         * @description Needs no version: it changes only nextStepAt and nextStepNote.
+         */
+        put: operations["updateNextStep"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/applications/{applicationId}/history/{entryId}": {
         parameters: {
             query?: never;
@@ -724,6 +744,19 @@ export interface components {
         NotesRequest: {
             notes?: string | null;
         };
+        NextStepRequest: {
+            /**
+             * Format: date-time
+             * @description When the next planned step (interview, task, follow-up) happens; null clears it
+             * @example 2026-12-02T09:00:00Z
+             */
+            nextStepAt?: string | null;
+            /**
+             * @description Short description of the next step; null or blank clears it
+             * @example HR call with Anna
+             */
+            nextStepNote?: string | null;
+        };
         CorrectHistoryEntryRequest: {
             /** @enum {string} */
             status: "FOUND" | "APPLIED" | "HR_SCREEN" | "TECH_TASK" | "TECH_INTERVIEW" | "FINAL_INTERVIEW" | "OFFER_RECEIVED" | "ACCEPTED" | "REJECTED" | "WITHDRAWN" | "GHOSTED";
@@ -1233,6 +1266,32 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["NotesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["JobApplicationResponse"];
+                };
+            };
+        };
+    };
+    updateNextStep: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NextStepRequest"];
             };
         };
         responses: {

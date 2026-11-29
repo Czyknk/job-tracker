@@ -84,6 +84,15 @@ public class JobApplicationController {
         return JobApplicationResponse.from(service.updateNotes(id, request.notes()));
     }
 
+    @PutMapping("/{id}/next-step")
+    @Operation(summary = "Replace the planned next step (null clears it)",
+            description = "Needs no version: it changes only nextStepAt and nextStepNote.")
+    public JobApplicationResponse updateNextStep(@PathVariable Long id,
+                                                 @Valid @RequestBody NextStepRequest request) {
+        return JobApplicationResponse.from(
+                service.updateNextStep(id, request.nextStepAt(), request.nextStepNote()));
+    }
+
     @PostMapping("/{id}/archive")
     @Operation(summary = "Archive an application (hidden from the default list)")
     public JobApplicationResponse archive(@PathVariable Long id) {
