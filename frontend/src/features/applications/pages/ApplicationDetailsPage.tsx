@@ -58,7 +58,7 @@ import {
 import { StatusBadge } from '../../../shared/status/StatusBadge'
 import { useToast } from '../../../shared/ui/useToast'
 import { NextStepDialog, type NextStepDecision } from '../components/NextStepDialog'
-import type { QuickAddNavigationState } from '../quickAdd/QuickAddDialog'
+import type { DetailsNavigationState } from '../navigationState'
 
 export function ApplicationDetailsPage() {
   const { applicationId } = useParams()
@@ -67,8 +67,8 @@ export function ApplicationDetailsPage() {
   const { accessToken, canWrite } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
-  // Quick add can ask for an AI summary of the pasted description; it is started once per arrival
-  const summaryRequested = useRef(false)
+  // Requests from other pages (quick add: AI summary, Today: apply) are carried out once per arrival
+  const navigationHandled = useRef(false)
   const [application, setApplication] = useState<ApplicationResponse | null>(null)
   const [loading, setLoading] = useState(!invalidId)
   const [deleting, setDeleting] = useState(false)
@@ -333,13 +333,16 @@ export function ApplicationDetailsPage() {
   }
 
   useEffect(() => {
-    const state = location.state as QuickAddNavigationState | null
-    if (!state?.generateSummary || !application || !canWrite || summaryRequested.current) return
-    summaryRequested.current = true
-    // Drop the request from the history entry, so a reload or coming back does not start another summary
+    const state = location.state as DetailsNavigationState | null
+    if (!state?.generateSummary && !state?.openApply) return
+    if (!application || !canWrite || navigationHandled.current) return
+    navigationHandled.current = true
+    // Drop the request from the history entry, so a reload or coming back does not repeat it
     navigate(location.pathname, { replace: true, state: null })
-    void handleGenerateSummary(true)
-    // handleGenerateSummary reads the current application; the effect only has to run when it is loaded
+    if (state.generateSummary) void handleGenerateSummary(true)
+    // Only a FOUND application can be applied; otherwise (applied meanwhile) the page just opens
+    if (state.openApply && application.currentStatus === 'FOUND') openNextStep('APPLIED')
+    // The handlers read the current application; the effect only has to run when it is loaded
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [application, canWrite, location.pathname, location.state, navigate])
 

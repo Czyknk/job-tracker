@@ -1693,6 +1693,20 @@ input[type='file']::file-selector-button {
   font-size: var(--font-size-sm);
 }
 
+.today-item-side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2) var(--space-3);
+}
+
+/* A quieter button inside list rows: smaller text and padding, but still the full 44px touch target */
+.button-small {
+  font-size: var(--font-size-sm);
+  padding: 0 var(--space-3);
+}
+
 .today-empty {
   margin: 0;
   color: var(--text-muted);

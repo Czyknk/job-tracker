@@ -1,12 +1,15 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { problemMessage } from '../../../shared/api/http'
 import { formatDayHeading, formatLongDate, formatTime, relativeTime, toIsoDate } from '../../../shared/dates'
 import { SHELL_LABELS } from '../../../shared/labels'
 import { OPEN_STATUSES, statusLabel } from '../../../shared/status/status'
 import { StatusBadge } from '../../../shared/status/StatusBadge'
 import { ErrorState, LoadingState } from '../../../shared/ui/PageStates'
+import { useToast } from '../../../shared/ui/useToast'
+import { changeApplicationStatus, deleteHistoryEntry } from '../../applications/applicationApi'
 import type { ApplicationListItem } from '../../applications/applicationTypes'
+import type { DetailsNavigationState } from '../../applications/navigationState'
 import { useQuickAdd } from '../../applications/quickAdd/useQuickAdd'
 import { useAuth } from '../../auth/useAuth'
 import { getDashboard } from '../dashboardApi'
@@ -52,6 +55,11 @@ export function TodayPage() {
     setReloadKey((current) => current + 1)
   }
 
+  // After an action: fetch again but keep showing the current data meanwhile
+  function refresh() {
+    setReloadKey((current) => current + 1)
+  }
+
   return (
     <div className="today">
       <div className="page-header today-header">
@@ -73,7 +81,7 @@ export function TodayPage() {
       ) : (
         <div className="today-grid">
           <div className="today-column">
-            <NeedsAttention dashboard={dashboard} />
+            <NeedsAttention dashboard={dashboard} canWrite={canWrite} onChanged={refresh} />
             <Upcoming items={dashboard.upcoming} />
           </div>
           <div className="today-column">
@@ -116,7 +124,57 @@ function ApplicationLink({ application }: { application: Pick<ApplicationListIte
   )
 }
 
-function NeedsAttention({ dashboard }: { dashboard: DashboardResponse }) {
+function NeedsAttention({ dashboard, canWrite, onChanged }: {
+  dashboard: DashboardResponse
+  canWrite: boolean
+  onChanged: () => void
+}) {
+  const { accessToken } = useAuth()
+  const toast = useToast()
+  const navigate = useNavigate()
+  // The application being marked as ghosted, so its button cannot be pressed twice
+  const [pendingId, setPendingId] = useState<number | null>(null)
+
+  /** No response for long: one click to close it as ghosted, with Undo (it can still move on later). */
+  async function markGhosted(application: ApplicationListItem) {
+    if (!accessToken) return
+    setPendingId(application.id)
+    try {
+      const entry = await changeApplicationStatus(application.id, {
+        status: 'GHOSTED',
+        changedAt: null,
+        note: null,
+        contactIds: [],
+      }, accessToken)
+      onChanged()
+      toast.show({
+        message: `Marked ${application.position} as ghosted`,
+        action: {
+          label: 'Undo',
+          onAction: () => {
+            // Deleting the entry restores the previous status
+            deleteHistoryEntry(application.id, entry.id, accessToken)
+              .then(() => toast.show({ message: 'Status change undone' }))
+              .catch((requestError: unknown) => toast.show({
+                message: problemMessage(requestError, 'Unable to undo the status change.'),
+              }))
+              .finally(onChanged)
+          },
+        },
+      })
+    } catch (requestError) {
+      toast.show({ message: problemMessage(requestError, 'Unable to change the status.') })
+    } finally {
+      setPendingId(null)
+    }
+  }
+
+  /** Applying needs the CV choice and the rest of the apply dialog, so it happens on the details page. */
+  function openApply(application: ApplicationListItem) {
+    const state: DetailsNavigationState = { openApply: true }
+    navigate(`/applications/${application.id}`, { state })
+  }
+
   const groups = ATTENTION_GROUPS
     .map((group) => ({ ...group, items: dashboard.needsAttention.filter((item) => item.reason === group.reason) }))
     .filter((group) => group.items.length > 0)
@@ -136,7 +194,28 @@ function NeedsAttention({ dashboard }: { dashboard: DashboardResponse }) {
             {group.items.map(({ application }) => (
               <li key={application.id} className="today-item">
                 <ApplicationLink application={application} />
-                <span className="cue is-warning">{attentionCue(group.reason, application)}</span>
+                <div className="today-item-side">
+                  <span className="cue is-warning">{attentionCue(group.reason, application)}</span>
+                  {canWrite && group.reason === 'NO_RESPONSE' && (
+                    <button
+                      type="button"
+                      className="button-secondary button-small"
+                      disabled={pendingId === application.id}
+                      onClick={() => void markGhosted(application)}
+                    >
+                      Mark as ghosted
+                    </button>
+                  )}
+                  {canWrite && group.reason === 'NOT_APPLIED_YET' && (
+                    <button
+                      type="button"
+                      className="button-secondary button-small"
+                      onClick={() => openApply(application)}
+                    >
+                      Mark as applied
+                    </button>
+                  )}
+                </div>
               </li>
             ))}
           </ul>
