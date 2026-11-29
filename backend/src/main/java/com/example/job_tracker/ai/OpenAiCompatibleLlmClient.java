@@ -1,6 +1,6 @@
 package com.example.job_tracker.ai;
 
-import com.example.job_tracker.common.exceptions.ServiceUnavailableException;
+import com.example.job_tracker.common.exceptions.AiUnavailableException;
 import com.example.job_tracker.common.exceptions.UpstreamServiceException;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.util.List;
@@ -30,7 +30,7 @@ public class OpenAiCompatibleLlmClient implements LlmClient {
     @Override
     public LlmResponse complete(String systemPrompt, String userPrompt) {
         if (properties.apiKey() == null || properties.apiKey().isBlank()) {
-            throw new ServiceUnavailableException(
+            throw new AiUnavailableException(
                     "AI provider is not configured: set the GEMINI_API_KEY environment variable (app.ai.api-key)");
         }
 

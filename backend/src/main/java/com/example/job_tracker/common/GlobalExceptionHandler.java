@@ -86,6 +86,13 @@ public class GlobalExceptionHandler {
         return problem(HttpStatus.SERVICE_UNAVAILABLE, "Service unavailable", ex.getMessage());
     }
 
+    @ExceptionHandler(AiUnavailableException.class)
+    public ProblemDetail handleAiUnavailable(AiUnavailableException ex) {
+        ProblemDetail problem = problem(HttpStatus.SERVICE_UNAVAILABLE, "AI unavailable", ex.getMessage());
+        problem.setType(ProblemTypes.AI_UNAVAILABLE);
+        return problem;
+    }
+
     @ExceptionHandler(StorageException.class)
     public ProblemDetail handleStorage(StorageException ex) {
         log.error("Object storage operation failed", ex);
