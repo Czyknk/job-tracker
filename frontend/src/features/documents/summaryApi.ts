@@ -1,5 +1,5 @@
 import { apiFetch } from '../../shared/api/http'
-import type { EditSummaryRequest, OfferSummaryResponse } from './summaryTypes'
+import type { EditSummaryRequest, GenerateSummaryRequest, OfferSummaryResponse } from './summaryTypes'
 
 export function listOfferSummaries(
   applicationId: number,
@@ -12,13 +12,16 @@ export function listOfferSummaries(
   )
 }
 
+/** @param language BCP 47 tag of the summary language; the server default when omitted */
 export function generateOfferSummary(
   applicationId: number,
   accessToken: string,
+  language?: string,
 ): Promise<OfferSummaryResponse> {
+  const body: GenerateSummaryRequest = { language }
   return apiFetch<OfferSummaryResponse>(
     `/applications/${applicationId}/summaries`,
-    { method: 'POST' },
+    { method: 'POST', body: JSON.stringify(body) },
     accessToken,
   )
 }

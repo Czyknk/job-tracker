@@ -85,3 +85,46 @@
 .list .card {
   background: var(--surface-muted);
 }
+
+/* Language choice and Generate, under the heading */
+.generate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+.language {
+  display: grid;
+  grid-template-columns: auto minmax(0, 12rem) minmax(0, 8rem);
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+
+.code {
+  font-weight: 400;
+}
+
+.codeHint {
+  grid-column: 2 / -1;
+  color: var(--text-subtle);
+  font-weight: 400;
+}
+
+@media (max-width: 520px) {
+  .generate {
+    justify-content: stretch;
+  }
+
+  .generate > * {
+    flex: 1 1 100%;
+  }
+
+  .language {
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 7rem);
+  }
+}
