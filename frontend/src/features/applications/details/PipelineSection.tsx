@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { problemMessage } from '../../../shared/api/http'
-import { formatDateTime, fromDateTimeLocal, toDateTimeLocal } from '../../../shared/dates'
-import { isFinalStatus, RECRUITMENT_STATUSES, statusLabel } from '../../../shared/status/status'
+import { formatDateTime, fromDateTimeLocal, relativeTime, toDateTimeLocal } from '../../../shared/dates'
+import { isFinalStatus, RECRUITMENT_STATUSES, STATUS_META, statusLabel } from '../../../shared/status/status'
+import { StatusBadge } from '../../../shared/status/StatusBadge'
+import { ActionMenu } from '../../../shared/ui/ActionMenu'
 import { useAuth } from '../../auth/useAuth'
 import type { ContactResponse } from '../../contacts/contactTypes'
 import {
@@ -11,6 +13,7 @@ import {
   updateHistoryEntry,
 } from '../applicationApi'
 import type { ApplicationResponse, RecruitmentStatus, StatusHistoryResponse } from '../applicationTypes'
+import styles from './PipelineSection.module.css'
 
 interface PipelineSectionProps {
   application: ApplicationResponse
@@ -22,7 +25,10 @@ interface PipelineSectionProps {
   onChanged: () => Promise<void>
 }
 
-/** The status history, newest first, with corrections (edit, delete) of single entries. */
+/**
+ * The status history as a timeline, newest first. Each entry can be corrected (status, date, note, contacts) in a
+ * form that opens under it, or deleted; both live in the entry's "⋯" menu.
+ */
 export function PipelineSection({ application, history, contacts, canWrite, onChanged }: PipelineSectionProps) {
   const { accessToken } = useAuth()
   const [error, setError] = useState('')
@@ -34,6 +40,7 @@ export function PipelineSection({ application, history, contacts, canWrite, onCh
   const [saving, setSaving] = useState(false)
 
   function startEdit(entry: StatusHistoryResponse) {
+    setError('')
     setEditingId(entry.id)
     setEditingStatus(entry.status)
     setEditingChangedAt(toDateTimeLocal(entry.changedAt))
@@ -92,12 +99,14 @@ export function PipelineSection({ application, history, contacts, canWrite, onCh
     }
   }
 
-  async function deleteEntry(entryId: number) {
+  async function deleteEntry(entry: StatusHistoryResponse) {
     if (!accessToken) return
-    if (!window.confirm('Undo this history entry?')) return
+    if (!window.confirm(`Delete the "${statusLabel(entry.status)}" entry from ${formatDateTime(entry.changedAt)}?`)) {
+      return
+    }
     setError('')
     try {
-      await deleteHistoryEntry(application.id, entryId, accessToken)
+      await deleteHistoryEntry(application.id, entry.id, accessToken)
       await onChanged()
     } catch (requestError) {
       setError(problemMessage(requestError, 'Unable to delete the history entry.'))
@@ -112,6 +121,8 @@ export function PipelineSection({ application, history, contacts, canWrite, onCh
   ].filter((contact, index, allContacts) =>
     allContacts.findIndex((candidate) => candidate.id === contact.id) === index)
 
+  const newestFirst = [...history].reverse()
+
   return (
     <section className="pipeline-section" aria-labelledby="status-history-title">
       <div className="page-header">
@@ -121,136 +132,138 @@ export function PipelineSection({ application, history, contacts, canWrite, onCh
         </div>
       </div>
 
-      {history.length === 0
-        ? <p>No status history has been added yet.</p>
-        : (
-          <ol className="status-timeline">
-            {error && <p className="form-error" role="alert">{error}</p>}
-            {[...history].reverse().map((entry, reverseIndex) => (
-              <li key={entry.id}>
-                <div className="timeline-marker" />
-                <div>
-                  <strong>{statusLabel(entry.status)}</strong>
-                  <time dateTime={entry.changedAt}>
-                    {formatDateTime(entry.changedAt)}
-                  </time>
-                  {entry.note && <p>{entry.note}</p>}
-                  {entry.contacts.length > 0 && (
-                    <div className="history-contacts">
-                      {entry.contacts.map((contact) => (
-                        <span key={contact.id}>
-                          {contact.firstName} {contact.lastName ?? ''}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                  {canWrite && (
-                    <div className="history-actions">
-                      {reverseIndex === 0 && (
-                        <button
-                          type="button"
-                          className="button-secondary"
-                          onClick={() => void deleteEntry(entry.id)}
-                        >
-                          Undo last change
-                        </button>
-                      )}
-                      <button type="button" className="button-secondary" onClick={() => startEdit(entry)}>
-                        Edit
-                      </button>
-                      <button type="button" className="button-danger" onClick={() => void deleteEntry(entry.id)}>
-                        Delete
-                      </button>
+      {error && editingId === null && <p className="form-error" role="alert">{error}</p>}
+
+      {isFinalStatus(application.currentStatus) && (
+        <p className={styles.final}>
+          This process has ended with <strong>{statusLabel(application.currentStatus)}</strong>; no further status
+          can follow. Entries can still be corrected.
+        </p>
+      )}
+
+      {history.length === 0 ? (
+        <p className={styles.empty}>No status history yet.</p>
+      ) : (
+        <ol className={styles.timeline}>
+          {newestFirst.map((entry) => (
+            <li key={entry.id} className={styles.entry} data-tone={STATUS_META[entry.status].tone}>
+              <span className={styles.marker} aria-hidden="true" />
+              <div className={styles.body}>
+                <div className={styles.head}>
+                  <div className={styles.headText}>
+                    <StatusBadge status={entry.status} />
+                    <time dateTime={entry.changedAt} className={styles.time} title={entry.changedAt}>
+                      {formatDateTime(entry.changedAt)}
+                      <span className={styles.relative}> · {relativeTime(entry.changedAt)}</span>
+                    </time>
+                  </div>
+                  {canWrite && editingId !== entry.id && (
+                    <div className={styles.menu}>
+                      <ActionMenu
+                        label={`Actions for the ${statusLabel(entry.status)} entry`}
+                        actions={[
+                          { label: 'Edit entry', onSelect: () => startEdit(entry) },
+                          { label: 'Delete entry', onSelect: () => void deleteEntry(entry), danger: true },
+                        ]}
+                      />
                     </div>
                   )}
                 </div>
-              </li>
-            ))}
-          </ol>
-        )}
 
-      {editingId !== null && (
-        <form
-          className="status-form"
-          onSubmit={(event) => {
-            event.preventDefault()
-            void saveEntry()
-          }}
-        >
-          <h3>Edit history entry</h3>
-          {error && <p className="form-error" role="alert">{error}</p>}
-          <div className="form-grid">
-            <label>
-              Status
-              <select
-                value={editingStatus}
-                onChange={(event) => setEditingStatus(event.target.value as RecruitmentStatus)}
-              >
-                {RECRUITMENT_STATUSES.map((status) => (
-                  <option key={status} value={status}>{statusLabel(status)}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Changed at
-              <input
-                type="datetime-local"
-                value={editingChangedAt}
-                onChange={(event) => setEditingChangedAt(event.target.value)}
-                required
-              />
-            </label>
-          </div>
-          <label>
-            Note
-            <textarea
-              value={editingNote}
-              onChange={(event) => setEditingNote(event.target.value)}
-              rows={3}
-              maxLength={2000}
-            />
-          </label>
-          <fieldset className="contact-selection">
-            <legend>Contacts involved</legend>
-            {editableContacts.length > 0
-              ? editableContacts.map((contact) => (
-                <label key={contact.id} className="contact-checkbox">
-                  <input
-                    type="checkbox"
-                    checked={editingContactIds.includes(contact.id)}
-                    disabled={saving}
-                    onChange={(event) => {
-                      setEditingContactIds((current) => event.target.checked
-                        ? [...current, contact.id]
-                        : current.filter((id) => id !== contact.id))
+                {entry.note && <p className={styles.note}>{entry.note}</p>}
+
+                {entry.contacts.length > 0 && (
+                  <ul className={styles.contacts} aria-label="Contacts involved">
+                    {entry.contacts.map((contact) => (
+                      <li key={contact.id}>{contact.firstName} {contact.lastName ?? ''}</li>
+                    ))}
+                  </ul>
+                )}
+
+                {editingId === entry.id && (
+                  <form
+                    className={styles.editor}
+                    onSubmit={(event) => {
+                      event.preventDefault()
+                      void saveEntry()
                     }}
-                  />
-                  {contact.firstName} {contact.lastName ?? ''}
-                  {contact.position ? ` — ${contact.position}` : ''}
-                </label>
-              ))
-              : <p>No contacts are available for this company.</p>}
-          </fieldset>
-          <div className="form-actions">
-            <button
-              type="button"
-              className="button-secondary"
-              onClick={() => setEditingId(null)}
-              disabled={saving}
-            >
-              Cancel
-            </button>
-            <button type="submit" className="button-primary" disabled={saving}>
-              {saving ? 'Saving...' : 'Save entry'}
-            </button>
-          </div>
-        </form>
-      )}
-
-      {isFinalStatus(application.currentStatus) && (
-        <p className="terminal-status-message">
-          This application has a final status and cannot be changed further.
-        </p>
+                    aria-label={`Edit the ${statusLabel(entry.status)} entry`}
+                  >
+                    {error && <p className="form-error" role="alert">{error}</p>}
+                    <div className="form-grid">
+                      <label>
+                        Status
+                        <select
+                          value={editingStatus}
+                          onChange={(event) => setEditingStatus(event.target.value as RecruitmentStatus)}
+                        >
+                          {RECRUITMENT_STATUSES.map((status) => (
+                            <option key={status} value={status}>{statusLabel(status)}</option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        Changed at
+                        <input
+                          type="datetime-local"
+                          value={editingChangedAt}
+                          onChange={(event) => setEditingChangedAt(event.target.value)}
+                          required
+                        />
+                      </label>
+                    </div>
+                    <label>
+                      Note
+                      <textarea
+                        value={editingNote}
+                        onChange={(event) => setEditingNote(event.target.value)}
+                        rows={3}
+                        maxLength={2000}
+                      />
+                    </label>
+                    <fieldset className="contact-selection">
+                      <legend>Contacts involved</legend>
+                      {editableContacts.length > 0
+                        ? editableContacts.map((contact) => (
+                          <label key={contact.id} className="contact-checkbox">
+                            <input
+                              type="checkbox"
+                              checked={editingContactIds.includes(contact.id)}
+                              disabled={saving}
+                              onChange={(event) => {
+                                setEditingContactIds((current) => event.target.checked
+                                  ? [...current, contact.id]
+                                  : current.filter((id) => id !== contact.id))
+                              }}
+                            />
+                            {contact.firstName} {contact.lastName ?? ''}
+                            {contact.position ? ` — ${contact.position}` : ''}
+                          </label>
+                        ))
+                        : <p className={styles.empty}>No contacts are available for this company.</p>}
+                    </fieldset>
+                    <div className="form-actions">
+                      <button
+                        type="button"
+                        className="button-secondary"
+                        onClick={() => {
+                          setEditingId(null)
+                          setError('')
+                        }}
+                        disabled={saving}
+                      >
+                        Cancel
+                      </button>
+                      <button type="submit" className="button-primary" disabled={saving}>
+                        {saving ? 'Saving...' : 'Save entry'}
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
       )}
     </section>
   )

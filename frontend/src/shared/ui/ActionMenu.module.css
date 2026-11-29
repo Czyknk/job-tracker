@@ -24,6 +24,12 @@
   padding: var(--space-1);
 }
 
+/* Near the left edge of the screen the list opens to the right of the button instead */
+.openRight {
+  right: auto;
+  left: 0;
+}
+
 .item {
   display: flex;
   align-items: center;

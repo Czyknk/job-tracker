@@ -9,6 +9,9 @@ export interface MenuAction {
   disabled?: boolean
 }
 
+/** Matches min-width of the list in ActionMenu.module.css, plus a small margin from the screen edge. */
+const LIST_WIDTH = 200 + 8
+
 interface ActionMenuProps {
   /** Names the menu for screen readers, e.g. "More actions for this application". */
   label: string
@@ -21,14 +24,18 @@ interface ActionMenuProps {
  */
 export function ActionMenu({ label, actions }: ActionMenuProps) {
   const [open, setOpen] = useState(false)
+  // The list opens to the left of the button (aligned to its right edge), unless that would leave the screen
+  const [openRight, setOpenRight] = useState(false)
   const listId = useId()
   const containerRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
+  const listRef = useRef<HTMLUListElement>(null)
 
   useEffect(() => {
     if (!open) return
-    // Move into the list, so the actions are one Tab (or arrow) away
-    containerRef.current?.querySelector<HTMLButtonElement>('li button:not(:disabled)')?.focus()
+    // Move into the list, so the actions are one Tab away. Searched from the list itself: a selector from the
+    // container would also match the trigger when the menu sits inside another list item.
+    listRef.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus()
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
@@ -56,11 +63,22 @@ export function ActionMenu({ label, actions }: ActionMenuProps) {
         aria-label={label}
         aria-expanded={open}
         aria-controls={listId}
-        onClick={() => setOpen((current) => !current)}
+        onClick={() => {
+          if (!open) {
+            const rect = buttonRef.current?.getBoundingClientRect()
+            setOpenRight(rect !== undefined && rect.right < LIST_WIDTH)
+          }
+          setOpen((current) => !current)
+        }}
       >
         <span aria-hidden="true">⋯</span>
       </button>
-      <ul id={listId} className={styles.list} hidden={!open}>
+      <ul
+        ref={listRef}
+        id={listId}
+        className={openRight ? `${styles.list} ${styles.openRight}` : styles.list}
+        hidden={!open}
+      >
         {actions.map((action) => (
           <li key={action.label}>
             <button
