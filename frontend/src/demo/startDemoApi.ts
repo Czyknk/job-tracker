@@ -1,8 +1,11 @@
 import { getResponse, http } from 'msw'
 import { applicationHandlers } from './handlers/applications'
 import { authHandlers } from './handlers/auth'
+import { companyHandlers, contactHandlers } from './handlers/companies'
 import { dashboardHandlers } from './handlers/dashboard'
+import { documentHandlers } from './handlers/documents'
 import { historyHandlers } from './handlers/history'
+import { summaryHandlers } from './handlers/summaries'
 import { API, isAuthenticated, problem, unauthorized } from './http'
 
 const handlers = [
@@ -13,6 +16,10 @@ const handlers = [
   ...dashboardHandlers,
   ...applicationHandlers,
   ...historyHandlers,
+  ...documentHandlers,
+  ...summaryHandlers,
+  ...companyHandlers,
+  ...contactHandlers,
   // Anything not mocked answers like a missing feature, instead of reaching GitHub Pages (which has no API)
   http.all(`${API}/*`, ({ request }) => problem(
     501,
