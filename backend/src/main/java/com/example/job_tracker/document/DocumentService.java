@@ -14,7 +14,10 @@ import org.springframework.web.multipart.MultipartFile;
 
 import jakarta.persistence.criteria.Predicate;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
@@ -55,6 +58,23 @@ public class DocumentService {
             return cb.and(predicates.toArray(new Predicate[0]));
         };
         return documentRepository.findAll(spec, Sort.by(Sort.Order.desc("uploadDate"), Sort.Order.desc("id")));
+    }
+
+    /** How each document was used, by document id; unused documents are missing from the map. */
+    @Transactional(readOnly = true)
+    public Map<Long, DocumentUsage> usageOf(Collection<Document> documents) {
+        if (documents.isEmpty()) {
+            return Map.of();
+        }
+        List<Long> ids = documents.stream().map(Document::getId).toList();
+        return documentRepository.findUsage(ids).stream().collect(Collectors.toMap(
+                DocumentRepository.UsageRow::getDocumentId,
+                row -> new DocumentUsage(row.getApplicationCount(), row.getLastSentOn())));
+    }
+
+    @Transactional(readOnly = true)
+    public DocumentUsage usageOf(Document document) {
+        return usageOf(List.of(document)).getOrDefault(document.getId(), DocumentUsage.NONE);
     }
 
     @Transactional

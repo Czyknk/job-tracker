@@ -53,6 +53,15 @@ public class ApplicationDocumentService {
         findApplication(applicationId).detachDocumentById(documentId);
     }
 
+    /** The applications a document is attached to: sent ones first, the latest first. */
+    @Transactional(readOnly = true)
+    public List<JobApplication> applicationsUsing(Long documentId) {
+        if (!documentRepository.existsById(documentId)) {
+            throw new ResourceNotFoundException("Document", documentId);
+        }
+        return applicationRepository.findWithCompanyUsingDocument(documentId);
+    }
+
     private JobApplication findApplication(Long applicationId) {
         return applicationRepository.findById(applicationId)
                 .orElseThrow(() -> new ResourceNotFoundException("JobApplication", applicationId));

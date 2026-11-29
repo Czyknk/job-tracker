@@ -1,6 +1,7 @@
 package com.example.job_tracker.document.dto;
 
 import com.example.job_tracker.document.Document;
+import com.example.job_tracker.document.DocumentUsage;
 import com.example.job_tracker.document.enums.DocumentType;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -17,9 +18,13 @@ public record DocumentResponse(
         @Schema(nullable = true) String contentType,
         @Schema(nullable = true) Long fileSize,
         Instant createdAt,
-        Instant updatedAt) {
+        Instant updatedAt,
+        @Schema(description = "Number of applications the document is attached to, archived ones included")
+        long applicationCount,
+        @Schema(nullable = true, description = "Latest dateApplied among those applications; null if none was sent")
+        LocalDate lastSentOn) {
 
-    public static DocumentResponse from(Document document) {
+    public static DocumentResponse from(Document document, DocumentUsage usage) {
         return new DocumentResponse(
                 document.getId(),
                 document.getType(),
@@ -30,6 +35,8 @@ public record DocumentResponse(
                 document.getContentType(),
                 document.getFileSize(),
                 document.getCreatedAt(),
-                document.getUpdatedAt());
+                document.getUpdatedAt(),
+                usage.applicationCount(),
+                usage.lastSentOn());
     }
 }

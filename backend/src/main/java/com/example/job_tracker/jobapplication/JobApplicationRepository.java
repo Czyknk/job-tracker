@@ -58,4 +58,13 @@ public interface JobApplicationRepository extends JpaRepository<JobApplication, 
             """)
     List<JobApplication> findUpcoming(@Param("statuses") Collection<RecruitmentStatus> statuses,
                                       @Param("from") Instant from, Limit limit);
+
+    // Applications with the document attached: sent ones first (latest dateApplied), then the newest found
+    @EntityGraph(attributePaths = "company")
+    @Query("""
+            select a from JobApplication a join a.documents d
+            where d.id = :documentId
+            order by a.dateApplied desc nulls last, a.dateFound desc, a.id desc
+            """)
+    List<JobApplication> findWithCompanyUsingDocument(@Param("documentId") Long documentId);
 }

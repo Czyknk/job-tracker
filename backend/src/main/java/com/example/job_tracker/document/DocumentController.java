@@ -10,6 +10,7 @@ import jakarta.validation.Valid;
 import java.net.URI;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -42,7 +43,7 @@ public class DocumentController {
         Document created = documentService.create(request);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}").buildAndExpand(created.getId()).toUri();
-        return ResponseEntity.created(location).body(DocumentResponse.from(created));
+        return ResponseEntity.created(location).body(DocumentResponse.from(created, DocumentUsage.NONE));
     }
 
     @PostMapping(path = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -56,21 +57,28 @@ public class DocumentController {
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .replacePath("/api/documents/{id}")
                 .buildAndExpand(created.getId()).toUri();
-        return ResponseEntity.created(location).body(DocumentResponse.from(created));
+        return ResponseEntity.created(location).body(DocumentResponse.from(created, DocumentUsage.NONE));
     }
 
     @GetMapping
-    @Operation(summary = "List documents, newest first; archived ones are hidden unless includeArchived=true")
+    @Operation(summary = "List documents, newest first; archived ones are hidden unless includeArchived=true",
+            description = "Each item says in how many applications the document is used and when it was last sent.")
     public List<DocumentResponse> list(
             @RequestParam(required = false) DocumentType type,
             @RequestParam(defaultValue = "false") boolean includeArchived) {
-        return documentService.list(type, includeArchived).stream().map(DocumentResponse::from).toList();
+        List<Document> documents = documentService.list(type, includeArchived);
+        Map<Long, DocumentUsage> usage = documentService.usageOf(documents);
+        return documents.stream()
+                .map(document -> DocumentResponse.from(
+                        document, usage.getOrDefault(document.getId(), DocumentUsage.NONE)))
+                .toList();
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "Get a document by id")
     public DocumentResponse get(@PathVariable Long id) {
-        return DocumentResponse.from(documentService.get(id));
+        Document document = documentService.get(id);
+        return DocumentResponse.from(document, documentService.usageOf(document));
     }
 
     @GetMapping("/{id}/file")
@@ -92,7 +100,8 @@ public class DocumentController {
     @PutMapping("/{id}")
     @Operation(summary = "Update name, type and archived flag")
     public DocumentResponse update(@PathVariable Long id, @Valid @RequestBody UpdateDocumentRequest request) {
-        return DocumentResponse.from(documentService.update(id, request));
+        Document document = documentService.update(id, request);
+        return DocumentResponse.from(document, documentService.usageOf(document));
     }
 
     @DeleteMapping("/{id}")
