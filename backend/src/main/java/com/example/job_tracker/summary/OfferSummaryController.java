@@ -1,6 +1,7 @@
 package com.example.job_tracker.summary;
 
 import com.example.job_tracker.summary.dto.EditSummaryRequest;
+import com.example.job_tracker.summary.dto.GenerateSummaryRequest;
 import com.example.job_tracker.summary.dto.OfferSummaryResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -29,12 +30,16 @@ public class OfferSummaryController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Generate an AI summary of the application's rawDescription",
-            description = "Calls the configured LLM. Every call stores a new version; the current summary is the "
-                    + "pinned version, otherwise the newest. 400 = no rawDescription, 502 = provider error "
+            description = "Calls the configured LLM with the posting and the application's tracker fields. The body "
+                    + "is optional and may choose the summary language. Every call stores a new version; the "
+                    + "current summary is the pinned version, otherwise the newest. 400 = no rawDescription or an "
+                    + "unknown language, 502 = provider error "
                     + "(e.g. rate limit), 503 with type urn:job-tracker:problem:ai-unavailable = no provider "
                     + "configured (missing API key).")
-    public OfferSummaryResponse generate(@PathVariable Long applicationId) {
-        return OfferSummaryResponse.from(service.generate(applicationId));
+    public OfferSummaryResponse generate(@PathVariable Long applicationId,
+                                         @Valid @RequestBody(required = false) GenerateSummaryRequest request) {
+        String language = request == null ? null : request.language();
+        return OfferSummaryResponse.from(service.generate(applicationId, language));
     }
 
     @GetMapping

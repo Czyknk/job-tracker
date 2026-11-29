@@ -5,7 +5,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
 /**
- * Konfiguracja dostawcy zgodnego z API OpenAI (Gemini, Ollama, Groq, OpenRouter...).
+ * Configuration properties for AI integration.
  */
 @ConfigurationProperties(prefix = "app.ai")
 public record AiProperties(
@@ -13,5 +13,7 @@ public record AiProperties(
         String model,
         @DefaultValue("") String fallbackModel,
         String apiKey,
-        @DefaultValue("60s") Duration timeout) {
+        @DefaultValue("60s") Duration timeout,
+        // BCP 47 tag of the summary language when a request does not choose one
+        @DefaultValue("pl") String defaultLanguage) {
 }
