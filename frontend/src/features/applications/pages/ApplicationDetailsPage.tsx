@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { isNotFound, problemMessage } from '../../../shared/api/http'
 import { ErrorState, LoadingState } from '../../../shared/ui/PageStates'
 import { useAuth } from '../../auth/useAuth'
@@ -57,6 +57,7 @@ import {
 import { StatusBadge } from '../../../shared/status/StatusBadge'
 import { useToast } from '../../../shared/ui/useToast'
 import { NextStepDialog, type NextStepDecision } from '../components/NextStepDialog'
+import type { QuickAddNavigationState } from '../quickAdd/QuickAddDialog'
 
 export function ApplicationDetailsPage() {
   const { applicationId } = useParams()
@@ -64,6 +65,9 @@ export function ApplicationDetailsPage() {
   const invalidId = !Number.isInteger(numericApplicationId)
   const { accessToken, canWrite } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
+  // Quick add can ask for an AI summary of the pasted description; it is started once per arrival
+  const summaryRequested = useRef(false)
   const [application, setApplication] = useState<ApplicationResponse | null>(null)
   const [loading, setLoading] = useState(!invalidId)
   const [deleting, setDeleting] = useState(false)
@@ -245,20 +249,47 @@ export function ApplicationDetailsPage() {
     }
   }
 
-  async function handleGenerateSummary() {
+  /**
+   * Generates an AI summary. With announce (after quick add) the progress and the result also come as toasts,
+   * because the summaries section is far down the page.
+   */
+  async function handleGenerateSummary(announce = false) {
     if (!accessToken || !application) return
     setGeneratingSummary(true)
     setSummaryError('')
+    if (announce) toast.show({ message: 'Generating an AI summary of the description...' })
 
     try {
       const summary = await generateOfferSummary(application.id, accessToken)
       setSummaries((current) => [summary, ...current])
+      if (announce) {
+        toast.show({
+          message: 'AI summary ready',
+          action: {
+            label: 'Show',
+            onAction: () => document.getElementById('summaries-title')?.scrollIntoView({ behavior: 'smooth' }),
+          },
+        })
+      }
     } catch (requestError) {
-      setSummaryError(problemMessage(requestError, 'Unable to generate the summary.'))
+      const message = problemMessage(requestError, 'Unable to generate the summary.')
+      setSummaryError(message)
+      if (announce) toast.show({ message: `AI summary failed: ${message}` })
     } finally {
       setGeneratingSummary(false)
     }
   }
+
+  useEffect(() => {
+    const state = location.state as QuickAddNavigationState | null
+    if (!state?.generateSummary || !application || !canWrite || summaryRequested.current) return
+    summaryRequested.current = true
+    // Drop the request from the history entry, so a reload or coming back does not start another summary
+    navigate(location.pathname, { replace: true, state: null })
+    void handleGenerateSummary(true)
+    // handleGenerateSummary reads the current application; the effect only has to run when it is loaded
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [application, canWrite, location.pathname, location.state, navigate])
 
   async function reloadApplicationAndHistory() {
     if (!accessToken || !application) return
