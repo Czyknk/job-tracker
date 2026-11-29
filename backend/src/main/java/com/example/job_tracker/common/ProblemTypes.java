@@ -11,6 +11,9 @@ public final class ProblemTypes {
     /** 409: the resource changed since the client read it; reload and try again. */
     public static final URI STALE_VERSION = URI.create("urn:job-tracker:problem:stale-version");
 
+    /** 503: no AI provider is configured on this server, so AI features are off (not a temporary failure). */
+    public static final URI AI_UNAVAILABLE = URI.create("urn:job-tracker:problem:ai-unavailable");
+
     private ProblemTypes() {
     }
 }

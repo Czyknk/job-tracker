@@ -10,6 +10,7 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withServiceUnavailable;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
+import com.example.job_tracker.common.exceptions.AiUnavailableException;
 import com.example.job_tracker.common.exceptions.UpstreamServiceException;
 import java.net.SocketTimeoutException;
 import java.time.Duration;
@@ -35,6 +36,18 @@ class OpenAiCompatibleLlmClientTest {
         AiProperties properties = new AiProperties(
                 "https://ai.example/v1", "primary-model", fallbackModel, "test-key", Duration.ofSeconds(60));
         return new OpenAiCompatibleLlmClient(builder.build(), properties);
+    }
+
+    @Test
+    void withoutAnApiKeyAiIsUnavailableAndNothingIsSent() {
+        RestClient.Builder builder = RestClient.builder().baseUrl("https://ai.example/v1");
+        server = MockRestServiceServer.bindTo(builder).build();
+        AiProperties properties = new AiProperties(
+                "https://ai.example/v1", "primary-model", "fallback-model", " ", Duration.ofSeconds(60));
+        OpenAiCompatibleLlmClient client = new OpenAiCompatibleLlmClient(builder.build(), properties);
+
+        assertThatThrownBy(() -> client.complete("system", "user")).isInstanceOf(AiUnavailableException.class);
+        server.verify();
     }
 
     @Test
