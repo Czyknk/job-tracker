@@ -107,3 +107,11 @@ const STALE_VERSION_TYPE = 'urn:job-tracker:problem:stale-version'
 export function isStaleVersion(error: unknown): boolean {
   return error instanceof ApiError && error.problem.type === STALE_VERSION_TYPE
 }
+
+/** ProblemDetail type of a server without an AI provider: AI features are off there, it is not a failure. */
+const AI_UNAVAILABLE_TYPE = 'urn:job-tracker:problem:ai-unavailable'
+
+/** AI is not set up on this server (no API key), so retrying does not help. */
+export function isAiUnavailable(error: unknown): boolean {
+  return error instanceof ApiError && error.problem.type === AI_UNAVAILABLE_TYPE
+}

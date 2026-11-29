@@ -117,6 +117,51 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/applications/{applicationId}/summaries/{summaryId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Replace the text of a summary version
+         * @description Sets editedAt when the text changes.
+         */
+        put: operations["edit"];
+        post?: never;
+        /**
+         * Delete a summary version
+         * @description Deleting the pinned version leaves none pinned, so the newest one becomes current.
+         */
+        delete: operations["delete_4"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/applications/{applicationId}/summaries/{summaryId}/pin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Pin a version as the current summary
+         * @description Unpins the previously pinned version of the same application.
+         */
+        put: operations["pin"];
+        post?: never;
+        /** Unpin a version, so the newest one is the current summary again */
+        delete: operations["unpin"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/applications/{applicationId}/history/{entryId}": {
         parameters: {
             query?: never;
@@ -135,7 +180,7 @@ export interface paths {
          * Delete a history entry ("undo")
          * @description The current status falls back to the latest remaining entry. The last remaining entry cannot be deleted (409).
          */
-        delete: operations["delete_4"];
+        delete: operations["delete_5"];
         options?: never;
         head?: never;
         patch?: never;
@@ -423,12 +468,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List all generated summaries of an application, newest first */
+        /** List all summary versions of an application, newest first */
         get: operations["list_4"];
         put?: never;
         /**
          * Generate an AI summary of the application's rawDescription
-         * @description Calls the configured LLM. Every call stores a new summary; the newest one is the current one. 400 = no rawDescription, 502 = provider error (e.g. rate limit), 503 = provider not configured (missing API key).
+         * @description Calls the configured LLM with the posting and the application's tracker fields. The body is optional and may choose the summary language. Every call stores a new version; the current summary is the pinned version, otherwise the newest. 400 = no rawDescription or an unknown language, 502 = provider error (e.g. rate limit), 503 with type urn:job-tracker:problem:ai-unavailable = no provider configured (missing API key).
          */
         post: operations["generate"];
         delete?: never;
@@ -549,7 +594,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get the newest summary (404 if none was generated yet) */
+        /** Get the current summary: the pinned version, otherwise the newest (404 if there is none) */
         get: operations["latest"];
         put?: never;
         post?: never;
@@ -794,6 +839,26 @@ export interface components {
              */
             nextStepNote?: string | null;
         };
+        EditSummaryRequest: {
+            summaryText: string;
+        };
+        OfferSummaryResponse: {
+            /** Format: int64 */
+            id: number;
+            summaryText: string;
+            /** Format: date-time */
+            generatedAt: string;
+            modelUsed: string | null;
+            /** @description BCP 47 language tag, e.g. pl or en */
+            language: string;
+            /**
+             * Format: date-time
+             * @description When the text was last edited by hand
+             */
+            editedAt: string | null;
+            /** @description Chosen as the current summary; at most one per application */
+            pinned: boolean;
+        };
         CorrectHistoryEntryRequest: {
             /** @enum {string} */
             status: "FOUND" | "APPLIED" | "HR_SCREEN" | "TECH_TASK" | "TECH_INTERVIEW" | "FINAL_INTERVIEW" | "OFFER_RECEIVED" | "ACCEPTED" | "REJECTED" | "WITHDRAWN" | "GHOSTED";
@@ -916,13 +981,9 @@ export interface components {
              */
             note?: string | null;
         };
-        OfferSummaryResponse: {
-            /** Format: int64 */
-            id: number;
-            summaryText: string;
-            /** Format: date-time */
-            generatedAt: string;
-            modelUsed: string;
+        GenerateSummaryRequest: {
+            /** @description BCP 47 tag of the summary language, e.g. pl, en or de; the server default (app.ai.default-language) when omitted */
+            language?: string | null;
         };
         SettingsResponse: {
             /**
@@ -1378,6 +1439,98 @@ export interface operations {
             };
         };
     };
+    edit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                applicationId: number;
+                summaryId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EditSummaryRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OfferSummaryResponse"];
+                };
+            };
+        };
+    };
+    delete_4: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                applicationId: number;
+                summaryId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    pin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                applicationId: number;
+                summaryId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OfferSummaryResponse"];
+                };
+            };
+        };
+    };
+    unpin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                applicationId: number;
+                summaryId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     update_4: {
         parameters: {
             query?: never;
@@ -1405,7 +1558,7 @@ export interface operations {
             };
         };
     };
-    delete_4: {
+    delete_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -1963,7 +2116,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["GenerateSummaryRequest"];
+            };
+        };
         responses: {
             /** @description Created */
             201: {

@@ -1,53 +1,62 @@
-import { formatDateTime } from '../../../shared/dates'
-import type { OfferSummaryResponse } from '../../documents/summaryTypes'
-import { SUMMARIES_TITLE_ID, type SummaryGeneration } from './useSummaryGeneration'
+import type { ApplicationResponse } from '../applicationTypes'
+import styles from './SummariesSection.module.css'
+import { SummaryCard } from './SummaryCard'
+import { SUMMARIES_TITLE_ID, SUMMARIES_UNAVAILABLE_MESSAGE, type SummaryGeneration } from './useSummaryGeneration'
+import type { SummaryVersions } from './useSummaryVersions'
 
 interface SummariesSectionProps {
-  summaries: OfferSummaryResponse[]
+  application: ApplicationResponse
+  versions: SummaryVersions
   generation: SummaryGeneration
   canWrite: boolean
 }
 
-/** AI summaries of the offer, newest first, with "Generate summary". */
-export function SummariesSection({ summaries, generation, canWrite }: SummariesSectionProps) {
+/** The current AI summary of the offer, with the earlier versions folded away, and "Generate summary". */
+export function SummariesSection({ application, versions, generation, canWrite }: SummariesSectionProps) {
+  const { current, earlier } = versions
+  const hasDescription = Boolean(application.rawDescription?.trim())
+
   return (
     <section className="pipeline-section" aria-labelledby={SUMMARIES_TITLE_ID}>
       <div className="page-header">
         <div>
           <p className="eyebrow">AI</p>
-          <h2 id={SUMMARIES_TITLE_ID}>Offer summaries</h2>
+          <h2 id={SUMMARIES_TITLE_ID}>Offer summary</h2>
         </div>
         {canWrite && (
           <button
             type="button"
             className="button-primary"
             onClick={() => void generation.generate()}
-            disabled={generation.generating}
+            disabled={generation.generating || generation.unavailable || !hasDescription}
           >
-            {generation.generating ? 'Generating...' : 'Generate summary'}
+            {generation.generating ? 'Generating...' : current ? 'Generate again' : 'Generate summary'}
           </button>
         )}
       </div>
 
+      {generation.unavailable && <p className={styles.note}>{SUMMARIES_UNAVAILABLE_MESSAGE}</p>}
       {generation.error && <p className="form-error" role="alert">{generation.error}</p>}
+      {canWrite && !hasDescription && !current && (
+        <p className={styles.note}>Add the job description (Edit) to summarize the offer with AI.</p>
+      )}
 
-      {summaries.length === 0
-        ? <p>No AI summaries have been generated yet.</p>
-        : (
-          <div className="summary-list">
-            {summaries.map((summary) => (
-              <article className="summary-card" key={summary.id}>
-                <div className="summary-meta">
-                  <strong>{summary.modelUsed}</strong>
-                  <time dateTime={summary.generatedAt}>
-                    {formatDateTime(summary.generatedAt)}
-                  </time>
-                </div>
-                <p>{summary.summaryText}</p>
-              </article>
+      {current ? (
+        <SummaryCard summary={current} versions={versions} canWrite={canWrite} />
+      ) : (
+        <p className={styles.empty}>No AI summary yet.</p>
+      )}
+
+      {earlier.length > 0 && (
+        <details className={styles.earlier}>
+          <summary>Earlier versions ({earlier.length})</summary>
+          <div className={styles.list}>
+            {earlier.map((summary) => (
+              <SummaryCard key={summary.id} summary={summary} versions={versions} canWrite={canWrite} />
             ))}
           </div>
-        )}
+        </details>
+      )}
     </section>
   )
 }
