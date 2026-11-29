@@ -1,8 +1,15 @@
 import { apiFetch } from '../../shared/api/http'
-import type { CompanyRequest, CompanyResponse } from './companyTypes'
+import type { CompanyOption, CompanyRequest, CompanyResponse } from './companyTypes'
 
 export function listCompanies(accessToken: string): Promise<CompanyResponse[]> {
   return apiFetch<CompanyResponse[]>('/companies', {}, accessToken)
+}
+
+/** Autocomplete: companies whose name contains q (prefix matches first); a blank q gives the first ones. */
+export function lookupCompanies(q: string, accessToken: string, limit = 8): Promise<CompanyOption[]> {
+  const params = new URLSearchParams({ limit: String(limit) })
+  if (q.trim()) params.set('q', q.trim())
+  return apiFetch<CompanyOption[]>(`/companies/lookup?${params.toString()}`, {}, accessToken)
 }
 
 export function getCompany(
