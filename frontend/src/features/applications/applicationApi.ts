@@ -5,6 +5,7 @@ import type {
   ApplicationRequest,
   ApplicationResponse,
   ApplicationListItem,
+  ApplyRequest,
   ChangeStatusRequest,
   CreateApplicationRequest,
   DuplicateCandidate,
@@ -126,6 +127,21 @@ export function unarchiveApplication(
     { method: 'POST' },
     accessToken,
   )
+}
+
+/**
+ * Marks a FOUND application as applied in one transaction: the APPLIED entry (which sets dateApplied) and the
+ * documents that were sent (attached idempotently). Returns the updated application.
+ */
+export function applyApplication(
+  applicationId: number,
+  request: ApplyRequest,
+  accessToken: string,
+): Promise<ApplicationResponse> {
+  return apiFetch<ApplicationResponse>(`/applications/${applicationId}/apply`, {
+    method: 'POST',
+    body: JSON.stringify(request),
+  }, accessToken)
 }
 
 export function getApplicationHistory(
