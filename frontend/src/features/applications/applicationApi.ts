@@ -6,6 +6,7 @@ import type {
   ApplicationResponse,
   ApplicationListItem,
   ChangeStatusRequest,
+  DuplicateCandidate,
   NextStepRequest,
   RecruitmentStatus,
   StatusHistoryResponse,
@@ -30,6 +31,18 @@ export function listApplications(
     {},
     accessToken,
   )
+}
+
+/** Query parameters of GET /api/applications/duplicates. */
+export type DuplicateParams = NonNullable<paths['/api/applications/duplicates']['get']['parameters']['query']>
+
+/** Existing applications that may be the offer being added; a hint only. */
+export function findDuplicates(params: DuplicateParams, accessToken: string): Promise<DuplicateCandidate[]> {
+  const query = new URLSearchParams()
+  if (params.offerUrl?.trim()) query.set('offerUrl', params.offerUrl.trim())
+  if (params.companyId) query.set('companyId', String(params.companyId))
+  if (params.position?.trim()) query.set('position', params.position.trim())
+  return apiFetch<DuplicateCandidate[]>(`/applications/duplicates?${query.toString()}`, {}, accessToken)
 }
 
 export function getApplication(

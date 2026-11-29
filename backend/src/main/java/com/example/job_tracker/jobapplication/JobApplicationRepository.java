@@ -41,6 +41,14 @@ public interface JobApplicationRepository extends JpaRepository<JobApplication, 
             """)
     List<StatusCount> countNotArchivedByStatus(@Param("statuses") Collection<RecruitmentStatus> statuses);
 
+    // Offer URLs containing the pattern (case-insensitive); the caller compares the normalized keys exactly
+    @EntityGraph(attributePaths = "company")
+    @Query("select a from JobApplication a where lower(a.offerUrl) like :pattern escape '\\'")
+    List<JobApplication> findByOfferUrlContaining(@Param("pattern") String pattern);
+
+    @EntityGraph(attributePaths = "company")
+    List<JobApplication> findWithCompanyByCompanyId(Long companyId);
+
     // Not archived applications in the given statuses with a next step at or after the given instant, soonest first
     @EntityGraph(attributePaths = "company")
     @Query("""

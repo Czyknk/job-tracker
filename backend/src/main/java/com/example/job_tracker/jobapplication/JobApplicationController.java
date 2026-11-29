@@ -27,6 +27,7 @@ public class JobApplicationController {
 
     private final JobApplicationService service;
     private final ApplicationApplyService applyService;
+    private final ApplicationDuplicateService duplicateService;
 
     @PostMapping
     @Operation(summary = "Create a job application (the first history entry, FOUND, is created automatically)")
@@ -43,6 +44,17 @@ public class JobApplicationController {
             @ParameterObject @PageableDefault(size = 20, sort = "dateFound", direction = Sort.Direction.DESC)
             Pageable pageable) {
         return PageResponse.from(service.search(filter, pageable), JobApplicationListItem::from);
+    }
+
+    @GetMapping("/duplicates")
+    @Operation(summary = "Possible duplicates of an offer being added (up to 5, a hint only)",
+            description = "Matches the same offer URL (scheme, www, query, fragment and a trailing slash ignored) "
+                    + "or the same company and position title. Archived and finished applications are included. "
+                    + "Without parameters the list is empty.")
+    public List<DuplicateCandidate> duplicates(@RequestParam(required = false) String offerUrl,
+                                               @RequestParam(required = false) Long companyId,
+                                               @RequestParam(required = false) String position) {
+        return duplicateService.find(offerUrl, companyId, position);
     }
 
     @GetMapping("/{id}")
