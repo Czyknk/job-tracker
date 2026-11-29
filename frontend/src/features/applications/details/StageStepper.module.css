@@ -1,0 +1,89 @@
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+}
+
+.stages {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow-x: auto;
+  list-style: none;
+  padding: var(--space-1) 0;
+  scrollbar-width: thin;
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  flex: 1 0 88px;
+  justify-items: center;
+  gap: var(--space-1);
+  text-align: center;
+}
+
+/* The line between two markers */
+.stage + .stage::before {
+  content: '';
+  position: absolute;
+  top: 13px;
+  right: calc(50% + 16px);
+  left: calc(-50% + 16px);
+  height: 2px;
+  background: var(--border-strong);
+}
+
+.stage.done::before,
+.stage.current::before {
+  background: var(--accent);
+}
+
+.marker {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text-subtle);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+
+.label {
+  color: var(--text-subtle);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.done .marker {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.done .label {
+  color: var(--text-secondary);
+}
+
+.current .marker {
+  border-color: var(--accent-solid);
+  background: var(--accent-solid);
+  color: var(--on-accent);
+  box-shadow: 0 0 0 4px var(--focus-ring);
+}
+
+.current .label {
+  color: var(--text);
+  font-weight: 800;
+}
+
+.ending {
+  flex-shrink: 0;
+  margin: 0;
+}

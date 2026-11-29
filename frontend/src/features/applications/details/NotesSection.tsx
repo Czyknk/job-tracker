@@ -8,14 +8,13 @@ interface NotesSectionProps {
   application: ApplicationResponse
   canWrite: boolean
   onSaved: (application: ApplicationResponse) => void
-  onToggleArchive: () => void
 }
 
 /**
  * Private notes. The draft starts from the saved notes; the page remounts this section (key) when the saved
  * notes change, so the draft follows them.
  */
-export function NotesSection({ application, canWrite, onSaved, onToggleArchive }: NotesSectionProps) {
+export function NotesSection({ application, canWrite, onSaved }: NotesSectionProps) {
   const { accessToken } = useAuth()
   const [draft, setDraft] = useState(application.notes ?? '')
   const [error, setError] = useState('')
@@ -37,11 +36,6 @@ export function NotesSection({ application, canWrite, onSaved, onToggleArchive }
           <p className="eyebrow">Notes</p>
           <h2 id="application-notes-title">Application notes</h2>
         </div>
-        {canWrite && (
-          <button type="button" className="button-secondary" onClick={onToggleArchive}>
-            {application.archived ? 'Unarchive' : 'Archive'}
-          </button>
-        )}
       </div>
       {error && <p className="form-error" role="alert">{error}</p>}
       {canWrite ? (

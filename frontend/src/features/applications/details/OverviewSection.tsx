@@ -8,15 +8,12 @@ import {
   SENIORITY_LABELS,
   WORK_MODE_LABELS,
 } from '../../../shared/labels'
-import { StatusBadge } from '../../../shared/status/StatusBadge'
 import type { ApplicationResponse } from '../applicationTypes'
 
-/** The status, the planned next step and the offer data. */
+/** The planned next step and the offer data. */
 export function OverviewSection({ application }: { application: ApplicationResponse }) {
   return (
     <>
-      <StatusBadge status={application.currentStatus} />
-
       <p className="next-step-summary">
         <strong>Next step:</strong>
         {application.nextStepAt || application.nextStepNote ? (
