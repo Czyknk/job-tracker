@@ -372,7 +372,7 @@ export function ApplicationForm({
           Back
         </button>
         {!readOnly && (
-          <button type="submit" disabled={submitting}>
+          <button type="submit" className="button-primary" disabled={submitting}>
             {submitting ? 'Saving...' : 'Save application'}
           </button>
         )}

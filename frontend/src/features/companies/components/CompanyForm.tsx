@@ -86,7 +86,7 @@ export function CompanyForm({
           Back
         </button>
         {!readOnly && (
-          <button type="submit" disabled={submitting}>
+          <button type="submit" className="button-primary" disabled={submitting}>
             {submitting ? 'Saving...' : 'Save company'}
           </button>
         )}

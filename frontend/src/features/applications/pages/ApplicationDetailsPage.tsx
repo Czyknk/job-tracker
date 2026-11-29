@@ -662,7 +662,7 @@ export function ApplicationDetailsPage() {
                   >
                     Cancel
                   </button>
-                  <button type="submit" disabled={savingHistoryEntry}>
+                  <button type="submit" className="button-primary" disabled={savingHistoryEntry}>
                     {savingHistoryEntry ? 'Saving...' : 'Save entry'}
                   </button>
                 </div>
