@@ -4,6 +4,7 @@ export type ApplicationResponse = Schemas['JobApplicationResponse']
 export type ApplicationListItem = Schemas['JobApplicationListItem']
 export type StatusHistoryResponse = Schemas['StatusHistoryResponse']
 export type ChangeStatusRequest = Schemas['ChangeStatusRequest']
+export type NextStepRequest = Schemas['NextStepRequest']
 export type SalaryRangeDto = Schemas['SalaryRangeDto']
 
 /**

@@ -113,6 +113,41 @@ class NextStepApiTest {
                 .andExpect(jsonPath("$.errors.nextStepNote").exists());
     }
 
+    @Test
+    void theNextStepEndpointSetsAndClearsOnlyTheNextStep() throws Exception {
+        long companyId = createCompany("Endpoint Co");
+        long id = createApplication(companyId, "\"notes\":\"Keep me\"");
+
+        mockMvc.perform(put("/api/applications/{id}/next-step", id).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nextStepAt\":\"2026-12-02T09:00:00Z\",\"nextStepNote\":\"  HR call  \"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nextStepAt").value("2026-12-02T09:00:00Z"))
+                .andExpect(jsonPath("$.nextStepNote").value("HR call"))
+                .andExpect(jsonPath("$.notes").value("Keep me"));
+
+        // null and blank clear the values; the other fields stay
+        mockMvc.perform(put("/api/applications/{id}/next-step", id).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nextStepAt\":null,\"nextStepNote\":\"   \"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nextStepAt").doesNotExist())
+                .andExpect(jsonPath("$.nextStepNote").doesNotExist())
+                .andExpect(jsonPath("$.notes").value("Keep me"));
+    }
+
+    @Test
+    void theNextStepEndpointValidatesTheNoteAndTheApplication() throws Exception {
+        long id = createApplication(createCompany("Validation Co"), null);
+
+        mockMvc.perform(put("/api/applications/{id}/next-step", id).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nextStepNote\":\"" + "x".repeat(201) + "\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.nextStepNote").exists());
+
+        mockMvc.perform(put("/api/applications/{id}/next-step", 999_999).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nextStepNote\":\"Call\"}"))
+                .andExpect(status().isNotFound());
+    }
+
     private static String updateBody(long companyId, long version, String extraFields) {
         return "{\"companyId\":" + companyId + ",\"position\":\"Updated\",\"source\":\"OTHER\","
                 + "\"dateFound\":\"2026-11-01\",\"version\":" + version + extraFields + "}";

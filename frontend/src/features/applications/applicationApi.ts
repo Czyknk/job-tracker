@@ -8,6 +8,7 @@ import type {
   ChangeStatusRequest,
   EmploymentType,
   JobSource,
+  NextStepRequest,
   RecruitmentStatus,
   StatusHistoryResponse,
   SeniorityLevel,
@@ -104,6 +105,18 @@ export function updateApplicationNotes(
   return apiFetch<ApplicationResponse>(`/applications/${applicationId}/notes`, {
     method: 'PUT',
     body: JSON.stringify({ notes }),
+  }, accessToken)
+}
+
+/** Sets or clears only the planned next step; needs no version. */
+export function updateApplicationNextStep(
+  applicationId: number,
+  request: NextStepRequest,
+  accessToken: string,
+): Promise<ApplicationResponse> {
+  return apiFetch<ApplicationResponse>(`/applications/${applicationId}/next-step`, {
+    method: 'PUT',
+    body: JSON.stringify(request),
   }, accessToken)
 }
 

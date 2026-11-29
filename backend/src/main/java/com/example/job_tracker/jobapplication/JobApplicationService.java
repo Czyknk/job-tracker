@@ -161,6 +161,18 @@ public class JobApplicationService {
         return application;
     }
 
+    /**
+     * Sets or clears the planned next step only, without a version check: like the notes, it does not touch the
+     * fields a full update could overwrite.
+     */
+    @Transactional
+    public JobApplication updateNextStep(Long id, Instant nextStepAt, String nextStepNote) {
+        JobApplication application = get(id);
+        application.setNextStepAt(nextStepAt);
+        application.setNextStepNote(blankToNull(nextStepNote));
+        return application;
+    }
+
     @Transactional
     public JobApplication setArchived(Long id, boolean archived) {
         JobApplication application = get(id);

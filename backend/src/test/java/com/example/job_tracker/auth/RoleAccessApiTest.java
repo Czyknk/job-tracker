@@ -86,6 +86,9 @@ class RoleAccessApiTest {
         mockMvc.perform(post("/api/applications/1/status").header(HttpHeaders.AUTHORIZATION, token)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"APPLIED\"}"))
                 .andExpect(status().isForbidden());
+        mockMvc.perform(put("/api/applications/1/next-step").header(HttpHeaders.AUTHORIZATION, token)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"nextStepNote\":\"Call\"}"))
+                .andExpect(status().isForbidden());
         mockMvc.perform(post("/api/applications/1/summaries").header(HttpHeaders.AUTHORIZATION, token))
                 .andExpect(status().isForbidden());
         mockMvc.perform(post("/api/documents").header(HttpHeaders.AUTHORIZATION, token)
