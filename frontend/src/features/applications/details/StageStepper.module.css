@@ -1,13 +1,11 @@
 .stepper {
-  display: flex;
-  align-items: center;
+  display: grid;
   gap: var(--space-3);
   margin: var(--space-4) 0;
 }
 
-.stages {
+.phases {
   display: flex;
-  flex: 1;
   min-width: 0;
   margin: 0;
   overflow-x: auto;
@@ -16,17 +14,18 @@
   scrollbar-width: thin;
 }
 
-.stage {
+.phase {
   position: relative;
   display: grid;
-  flex: 1 0 88px;
+  flex: 1 0 92px;
   justify-items: center;
+  align-content: start;
   gap: var(--space-1);
   text-align: center;
 }
 
 /* The line between two markers */
-.stage + .stage::before {
+.phase + .phase::before {
   content: '';
   position: absolute;
   top: 13px;
@@ -36,9 +35,13 @@
   background: var(--border-strong);
 }
 
-.stage.done::before,
-.stage.current::before {
+.phase.done::before,
+.phase.current::before {
   background: var(--accent);
+}
+
+.phase.skipped::before {
+  background: repeating-linear-gradient(90deg, var(--border-strong) 0 4px, transparent 4px 8px);
 }
 
 .marker {
@@ -83,7 +86,44 @@
   font-weight: 800;
 }
 
-.ending {
-  flex-shrink: 0;
+.skipped .marker {
+  border-style: dashed;
+}
+
+.skipped .label {
+  color: var(--text-subtle);
+  text-decoration: line-through;
+}
+
+/* The interview stages as they happened */
+.stages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
   margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+.stagesTitle {
+  color: var(--text-subtle);
+  font-weight: 600;
+}
+
+.stage {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  color: var(--text-secondary);
+  padding: 1px var(--space-2);
+}
+
+.stageNow {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-weight: 700;
+}
+
+.count {
+  font-weight: 700;
 }

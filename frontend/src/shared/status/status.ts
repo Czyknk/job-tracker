@@ -5,9 +5,17 @@ export type RecruitmentStatus = Schemas['JobApplicationResponse']['currentStatus
 /** Visual tone of a status; the colours belong to the stylesheet, the meaning lives here. */
 export type StatusTone = 'neutral' | 'progress' | 'success' | 'danger' | 'muted'
 
+/**
+ * The phase of the recruitment a status belongs to. Processes differ in their stages (one has a tech task,
+ * another two interviews), but every one goes through these phases, so the UI orients by them and shows the
+ * stages only as they happened.
+ */
+export type StatusPhase = 'found' | 'applied' | 'interviewing' | 'offer' | 'closed'
+
 export interface StatusMeta {
   label: string
   tone: StatusTone
+  phase: StatusPhase
   /** Short symbol shown next to the label, so the status never depends on colour alone. */
   icon: string
   /** ACCEPTED, REJECTED, WITHDRAWN and GHOSTED end the process in lists and the dashboard. */
@@ -21,17 +29,34 @@ export interface StatusMeta {
  * the build until it is described here. Key order is the pipeline order.
  */
 export const STATUS_META: Record<RecruitmentStatus, StatusMeta> = {
-  FOUND: { label: 'Found', tone: 'neutral', icon: '○', closed: false, final: false },
-  APPLIED: { label: 'Applied', tone: 'progress', icon: '➚', closed: false, final: false },
-  HR_SCREEN: { label: 'HR screen', tone: 'progress', icon: '☏', closed: false, final: false },
-  TECH_TASK: { label: 'Tech task', tone: 'progress', icon: '✎', closed: false, final: false },
-  TECH_INTERVIEW: { label: 'Tech interview', tone: 'progress', icon: '⌘', closed: false, final: false },
-  FINAL_INTERVIEW: { label: 'Final interview', tone: 'progress', icon: '◎', closed: false, final: false },
-  OFFER_RECEIVED: { label: 'Offer received', tone: 'success', icon: '★', closed: false, final: false },
-  ACCEPTED: { label: 'Accepted', tone: 'success', icon: '✓', closed: true, final: true },
-  REJECTED: { label: 'Rejected', tone: 'danger', icon: '✕', closed: true, final: true },
-  WITHDRAWN: { label: 'Withdrawn', tone: 'muted', icon: '↩', closed: true, final: true },
-  GHOSTED: { label: 'Ghosted', tone: 'muted', icon: '…', closed: true, final: false },
+  FOUND: { label: 'Found', tone: 'neutral', phase: 'found', icon: '○', closed: false, final: false },
+  APPLIED: { label: 'Applied', tone: 'progress', phase: 'applied', icon: '➚', closed: false, final: false },
+  HR_SCREEN: { label: 'HR screen', tone: 'progress', phase: 'interviewing', icon: '☏', closed: false, final: false },
+  TECH_TASK: { label: 'Tech task', tone: 'progress', phase: 'interviewing', icon: '✎', closed: false, final: false },
+  TECH_INTERVIEW: {
+    label: 'Tech interview', tone: 'progress', phase: 'interviewing', icon: '⌘', closed: false, final: false,
+  },
+  FINAL_INTERVIEW: {
+    label: 'Final interview', tone: 'progress', phase: 'interviewing', icon: '◎', closed: false, final: false,
+  },
+  OFFER_RECEIVED: { label: 'Offer received', tone: 'success', phase: 'offer', icon: '★', closed: false, final: false },
+  ACCEPTED: { label: 'Accepted', tone: 'success', phase: 'closed', icon: '✓', closed: true, final: true },
+  REJECTED: { label: 'Rejected', tone: 'danger', phase: 'closed', icon: '✕', closed: true, final: true },
+  WITHDRAWN: { label: 'Withdrawn', tone: 'muted', phase: 'closed', icon: '↩', closed: true, final: true },
+  GHOSTED: { label: 'Ghosted', tone: 'muted', phase: 'closed', icon: '…', closed: true, final: false },
+}
+
+/** The phases in order, with their labels. */
+export const PHASES: { phase: StatusPhase, label: string }[] = [
+  { phase: 'found', label: 'Found' },
+  { phase: 'applied', label: 'Applied' },
+  { phase: 'interviewing', label: 'Interviewing' },
+  { phase: 'offer', label: 'Offer' },
+  { phase: 'closed', label: 'Closed' },
+]
+
+export function phaseOf(status: RecruitmentStatus): StatusPhase {
+  return STATUS_META[status].phase
 }
 
 /** Every status in pipeline order. */

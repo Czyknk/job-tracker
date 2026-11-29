@@ -121,6 +121,7 @@ export function ApplicationDetailsPage() {
               documents={details.libraryDocuments}
               attachedDocumentIds={details.applicationDocuments.map((document) => document.id)}
               initialStatus={statusActions.nextStepInitialStatus}
+              history={details.history}
               onSubmit={statusActions.handleNextStep}
               onClose={statusActions.closeNextStep}
             />
