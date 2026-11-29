@@ -438,10 +438,21 @@ export function ApplicationDetailsPage() {
             />
           )}
 
-          <StatusBadge status={application.currentStatus} />
           {application.archived && (
-            <span className="status-badge status-archived">ARCHIVED</span>
+            <div className="archived-bar" role="note">
+              <p>
+                <strong>This application is archived.</strong>{' '}
+                It is hidden from the Active list; you can still read and change it.
+              </p>
+              {canWrite && (
+                <button type="button" className="button-secondary" onClick={() => void handleArchive()}>
+                  Restore
+                </button>
+              )}
+            </div>
           )}
+
+          <StatusBadge status={application.currentStatus} />
 
           <p className="next-step-summary">
             <strong>Next step:</strong>

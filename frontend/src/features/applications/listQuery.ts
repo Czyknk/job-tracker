@@ -1,3 +1,4 @@
+import type { Settings } from '../../shared/api/settingsApi'
 import { RECRUITMENT_STATUSES } from '../../shared/status/status'
 import type { ApplicationListParams } from './applicationApi'
 import type { RecruitmentStatus } from './applicationTypes'
@@ -9,6 +10,8 @@ import type { RecruitmentStatus } from './applicationTypes'
 
 export type ListView = 'active' | 'closed' | 'archived' | 'all'
 export type ListSort = 'activity' | 'found' | 'deadline'
+/** Quick filters of the Active tab, using the server's thresholds. */
+export type ListCue = 'stale' | 'deadline'
 
 export interface ListQuery {
   view: ListView
@@ -16,6 +19,7 @@ export interface ListQuery {
   companyId?: number
   q: string
   sort: ListSort
+  cue?: ListCue
   /** Zero-based; shown 1-based in the URL. */
   page: number
 }
@@ -37,6 +41,11 @@ export const LIST_SORTS: Record<ListSort, { label: string, param: string }> = {
   deadline: { label: 'Deadline (soonest)', param: 'deadline,asc' },
 }
 
+export const LIST_CUES: Record<ListCue, string> = {
+  stale: 'No response',
+  deadline: 'Deadline soon',
+}
+
 const DEFAULT_QUERY: ListQuery = { view: 'active', q: '', sort: 'activity', page: 0 }
 
 export function parseListQuery(params: URLSearchParams): ListQuery {
@@ -44,6 +53,7 @@ export function parseListQuery(params: URLSearchParams): ListQuery {
   const status = params.get('status')
   const companyId = Number(params.get('company'))
   const sort = params.get('sort')
+  const cue = params.get('cue')
   const page = Number(params.get('page'))
 
   // Unknown values (an old bookmark, a typo) fall back to the defaults instead of failing
@@ -53,6 +63,8 @@ export function parseListQuery(params: URLSearchParams): ListQuery {
     companyId: Number.isInteger(companyId) && companyId > 0 ? companyId : undefined,
     q: params.get('q') ?? '',
     sort: sort && sort in LIST_SORTS ? sort as ListSort : DEFAULT_QUERY.sort,
+    // Quick filters belong to the Active tab only
+    cue: cue && cue in LIST_CUES && (!view || view === 'active') ? cue as ListCue : undefined,
     page: Number.isInteger(page) && page > 1 ? page - 1 : 0,
   }
 }
@@ -64,13 +76,17 @@ export function toSearchParams(query: ListQuery): URLSearchParams {
   if (query.companyId) params.set('company', String(query.companyId))
   if (query.q.trim()) params.set('q', query.q.trim())
   if (query.sort !== DEFAULT_QUERY.sort) params.set('sort', query.sort)
+  if (query.cue && query.view === 'active') params.set('cue', query.cue)
   if (query.page > 0) params.set('page', String(query.page + 1))
   return params
 }
 
-export function toApiParams(query: ListQuery): ApplicationListParams {
+/** The API parameters; a quick filter needs the thresholds, so call it only once they are loaded. */
+export function toApiParams(query: ListQuery, settings: Settings | null): ApplicationListParams {
   return {
     ...LIST_VIEWS[query.view].params,
+    staleDays: query.cue === 'stale' ? settings?.staleDays : undefined,
+    deadlineWithinDays: query.cue === 'deadline' ? settings?.deadlineDays : undefined,
     status: query.status ? [query.status] : undefined,
     companyId: query.companyId,
     q: query.q.trim() || undefined,
@@ -80,7 +96,10 @@ export function toApiParams(query: ListQuery): ApplicationListParams {
   }
 }
 
-/** Search, status or company narrow the list within the current tab. */
+/** Search, status, company or a quick filter narrow the list within the current tab. */
 export function hasFilters(query: ListQuery): boolean {
-  return Boolean(query.q.trim() || query.status || query.companyId)
+  return Boolean(query.q.trim() || query.status || query.companyId || query.cue)
 }
+
+/** The changes that remove every filter but keep the tab and the sort order. */
+export const CLEARED_FILTERS: Partial<ListQuery> = { q: '', status: undefined, companyId: undefined, cue: undefined }

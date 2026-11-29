@@ -1,18 +1,24 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { problemMessage } from '../../../shared/api/http'
+import { useSettings } from '../../../shared/api/useSettings'
+import { relativeDays } from '../../../shared/dates'
 import { RECRUITMENT_STATUSES, statusLabel } from '../../../shared/status/status'
 import { StatusBadge } from '../../../shared/status/StatusBadge'
 import { EmptyState, ErrorState, LoadingState } from '../../../shared/ui/PageStates'
 import { useAuth } from '../../auth/useAuth'
 import { listCompanies } from '../../companies/companyApi'
 import type { CompanyResponse } from '../../companies/companyTypes'
-import { listApplications } from '../applicationApi'
+import { listApplications, type ApplicationListParams } from '../applicationApi'
 import type { ApplicationListItem, RecruitmentStatus } from '../applicationTypes'
+import { rowCues } from '../listCues'
 import {
+  CLEARED_FILTERS,
   hasFilters,
+  LIST_CUES,
   LIST_SORTS,
   LIST_VIEWS,
+  type ListCue,
   type ListQuery,
   type ListSort,
   type ListView,
@@ -26,7 +32,7 @@ const SEARCH_DELAY_MS = 300
 
 interface LoadedPage {
   /** The URL query the data belongs to; while it differs from the current one, a newer request is running. */
-  key: string
+  key: string | null
   items: ApplicationListItem[]
   totalPages: number
 }
@@ -40,12 +46,15 @@ const EMPTY_VIEW: Record<ListView, { title: string, message: string }> = {
 
 export function ApplicationsPage() {
   const { accessToken, canWrite } = useAuth()
+  const settings = useSettings()
   const [searchParams, setSearchParams] = useSearchParams()
-  const requestKey = searchParams.toString()
   const query = useMemo(() => parseListQuery(searchParams), [searchParams])
+  // What the API is asked for; null while a quick filter waits for the thresholds. Without a quick filter the
+  // thresholds are not part of the request, so their arrival does not trigger a second request.
+  const requestKey = query.cue && !settings ? null : JSON.stringify(toApiParams(query, settings))
 
   const [loaded, setLoaded] = useState<LoadedPage | null>(null)
-  const [failure, setFailure] = useState<{ key: string, message: string } | null>(null)
+  const [failure, setFailure] = useState<{ key: string | null, message: string } | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
   const [companies, setCompanies] = useState<CompanyResponse[]>([])
 
@@ -74,9 +83,9 @@ export function ApplicationsPage() {
   }, [accessToken])
 
   useEffect(() => {
-    if (!accessToken) return
+    if (!accessToken || requestKey === null) return
     let active = true
-    listApplications(accessToken, toApiParams(parseListQuery(new URLSearchParams(requestKey))))
+    listApplications(accessToken, JSON.parse(requestKey) as ApplicationListParams)
       .then((page) => {
         if (!active) return
         setLoaded({ key: requestKey, items: page.content, totalPages: page.totalPages })
@@ -196,9 +205,28 @@ export function ApplicationsPage() {
         </label>
       </div>
 
+      {query.view === 'active' && settings && (
+        <div className="quick-filters" role="group" aria-label="Quick filters">
+          {(Object.keys(LIST_CUES) as ListCue[]).map((cue) => (
+            <button
+              key={cue}
+              type="button"
+              className="chip-toggle"
+              aria-pressed={query.cue === cue}
+              onClick={() => update({ cue: query.cue === cue ? undefined : cue })}
+            >
+              {LIST_CUES[cue]}
+              <span className="muted">
+                {cue === 'stale' ? ` ${settings.staleDays}+ days` : ` ${settings.deadlineDays} days`}
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+
       {filtered && (
         <p className="filter-summary">
-          <Link to={linkTo({ q: '', status: undefined, companyId: undefined })}>Clear filters</Link>
+          <Link to={linkTo(CLEARED_FILTERS)}>Clear filters</Link>
         </p>
       )}
 
@@ -211,7 +239,7 @@ export function ApplicationsPage() {
           <EmptyState
             title="No applications match these filters"
             action={(
-              <Link className="button-secondary" to={linkTo({ q: '', status: undefined, companyId: undefined })}>
+              <Link className="button-secondary" to={linkTo(CLEARED_FILTERS)}>
                 Clear filters
               </Link>
             )}
@@ -227,22 +255,39 @@ export function ApplicationsPage() {
         )
       ) : (
         <div className="application-list" aria-busy={refreshing}>
-          {loaded.items.map((application) => (
-            <Link
-              key={application.id}
-              className="application-row"
-              to={`/applications/${application.id}`}
-            >
-              <div>
-                <strong>{application.position}</strong>
-                <span>{application.companyName}</span>
-              </div>
-              <div className="application-row-meta">
-                <StatusBadge status={application.currentStatus} />
-                <span>{application.dateFound}</span>
-              </div>
-            </Link>
-          ))}
+          {loaded.items.map((application) => {
+            const cues = rowCues(application, settings)
+            return (
+              <Link
+                key={application.id}
+                className={`application-row${application.archived ? ' is-archived' : ''}`}
+                to={`/applications/${application.id}`}
+              >
+                <div>
+                  <strong>{application.position}</strong>
+                  <span>{application.companyName}</span>
+                  {cues.length > 0 && (
+                    <ul className="row-cues">
+                      {cues.map((cue) => (
+                        <li key={cue.kind} className={cue.warning ? 'cue is-warning' : 'cue'}>
+                          <span aria-hidden="true">{cue.icon}</span> {cue.label}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+                <div className="application-row-meta">
+                  <div className="row-badges">
+                    {application.archived && <span className="status-badge status-archived">Archived</span>}
+                    <StatusBadge status={application.currentStatus} />
+                  </div>
+                  <time dateTime={application.lastStatusChangedAt}>
+                    Updated {relativeDays(application.lastStatusChangedAt)}
+                  </time>
+                </div>
+              </Link>
+            )
+          })}
         </div>
       )}
 
