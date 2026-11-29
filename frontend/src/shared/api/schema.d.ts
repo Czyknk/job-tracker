@@ -229,7 +229,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List documents, newest first; archived ones are hidden unless includeArchived=true */
+        /**
+         * List documents, newest first; archived ones are hidden unless includeArchived=true
+         * @description Each item says in how many applications the document is used and when it was last sent.
+         */
         get: operations["list"];
         put?: never;
         /** Register document metadata without uploading a file */
@@ -516,6 +519,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/documents/{documentId}/applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the applications a document is attached to
+         * @description Sent applications first (latest dateApplied first), then the ones not sent yet. Archived applications are included. 404 for an unknown document.
+         */
+        get: operations["list_5"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/dashboard": {
         parameters: {
             query?: never;
@@ -612,7 +635,7 @@ export interface paths {
             cookie?: never;
         };
         /** List documents attached to an application (CVs first, then by name) */
-        get: operations["list_5"];
+        get: operations["list_6"];
         put?: never;
         post?: never;
         delete?: never;
@@ -668,6 +691,16 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+            /**
+             * Format: int64
+             * @description Number of applications the document is attached to, archived ones included
+             */
+            applicationCount: number;
+            /**
+             * Format: date
+             * @description Latest dateApplied among those applications; null if none was sent
+             */
+            lastSentOn: string | null;
         };
         ContactRequest: {
             /**
@@ -883,7 +916,7 @@ export interface components {
             type: "CV" | "COVER_LETTER" | "OTHER";
             /**
              * Format: date
-             * @description Defaults to today when omitted
+             * @description Defaults to today (in app.timezone) when omitted
              */
             uploadDate?: string | null;
         };
@@ -998,6 +1031,20 @@ export interface components {
              * @example 7
              */
             deadlineDays: number;
+        };
+        DocumentApplicationItem: {
+            /** Format: int64 */
+            id: number;
+            position: string;
+            companyName: string;
+            /** @enum {string} */
+            currentStatus: "FOUND" | "APPLIED" | "HR_SCREEN" | "TECH_TASK" | "TECH_INTERVIEW" | "FINAL_INTERVIEW" | "OFFER_RECEIVED" | "ACCEPTED" | "REJECTED" | "WITHDRAWN" | "GHOSTED";
+            archived: boolean;
+            /**
+             * Format: date
+             * @description When the application was sent; null if it was not sent yet
+             */
+            dateApplied: string | null;
         };
         AttentionItem: {
             /** @enum {string} */
@@ -2175,6 +2222,28 @@ export interface operations {
             };
         };
     };
+    list_5: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                documentId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DocumentApplicationItem"][];
+                };
+            };
+        };
+    };
     get_5: {
         parameters: {
             query?: never;
@@ -2282,7 +2351,7 @@ export interface operations {
             };
         };
     };
-    list_5: {
+    list_6: {
         parameters: {
             query?: never;
             header?: never;

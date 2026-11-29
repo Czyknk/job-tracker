@@ -1,0 +1,161 @@
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  padding: var(--space-3) var(--space-4);
+}
+
+.row:focus-visible {
+  outline-offset: 2px;
+}
+
+/* Archived documents stay readable but step back */
+.row[data-archived] {
+  border-style: dashed;
+  background: var(--surface-muted);
+}
+
+.row[data-archived] .name,
+.row[data-archived] .meta {
+  color: var(--text-muted);
+}
+
+.body {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  /* Lines up the first line with the 44px menu button */
+  padding-top: var(--space-2);
+}
+
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+}
+
+.name {
+  overflow-wrap: anywhere;
+}
+
+.chip {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  padding: 0 var(--space-2);
+}
+
+.archivedChip {
+  border-color: var(--muted-border);
+  background: var(--muted-bg);
+  color: var(--muted-fg);
+}
+
+.meta {
+  margin: 0;
+  color: var(--text-subtle);
+  font-size: var(--font-size-sm);
+}
+
+/* Usage: "Used in 3 applications" and the list it opens */
+.usage {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.usageNone {
+  margin: 0;
+  color: var(--text-subtle);
+  font-size: var(--font-size-sm);
+}
+
+.usageToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  justify-self: start;
+  min-height: var(--touch-target);
+  border: 0;
+  background: none;
+  color: var(--accent-strong);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  padding: 0;
+  text-align: left;
+}
+
+.caret {
+  width: 1em;
+}
+
+.usageList {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.usageList li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  border-left: 3px solid var(--border);
+  padding-left: var(--space-3);
+}
+
+.usageList li[data-archived] {
+  opacity: 0.7;
+}
+
+.usageDate {
+  color: var(--text-subtle);
+  font-size: var(--font-size-sm);
+}
+
+.menu {
+  justify-self: end;
+}
+
+/* Renaming in place */
+.editor {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.editorFields {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.editorFields label {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+
+.editorFields input,
+.editorFields select {
+  font-weight: 400;
+}
+
+@media (max-width: 520px) {
+  .editorFields {
+    grid-template-columns: 1fr;
+  }
+}
