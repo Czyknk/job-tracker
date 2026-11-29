@@ -1,57 +1,29 @@
 import { apiFetch } from '../../shared/api/http'
+import type { paths } from '../../shared/api/schema'
 import type { PageResponse } from '../../shared/api/types'
 import type {
   ApplicationRequest,
   ApplicationResponse,
   ApplicationListItem,
-  ApplicationArchivedFilter,
   ChangeStatusRequest,
-  EmploymentType,
-  JobSource,
   NextStepRequest,
   RecruitmentStatus,
   StatusHistoryResponse,
-  SeniorityLevel,
-  WorkMode,
 } from './applicationTypes'
 
-export interface ApplicationFilters {
-  status?: RecruitmentStatus
-  companyId?: number
-  page: number
-  size: number
-  sort: string
-  q?: string
-  source?: JobSource
-  workMode?: WorkMode
-  employmentType?: EmploymentType
-  seniorityLevel?: SeniorityLevel
-  foundFrom?: string
-  foundTo?: string
-  deadlineBefore?: string
-  archived?: ApplicationArchivedFilter
-}
+/** Query parameters of GET /api/applications, taken from the generated schema. */
+export type ApplicationListParams = NonNullable<paths['/api/applications']['get']['parameters']['query']>
 
 export function listApplications(
   accessToken: string,
-  filters: ApplicationFilters,
+  filters: ApplicationListParams,
 ): Promise<PageResponse<ApplicationListItem>> {
-  const params = new URLSearchParams({
-    page: String(filters.page),
-    size: String(filters.size),
-    sort: filters.sort,
-  })
-  if (filters.status) params.set('status', filters.status)
-  if (filters.companyId) params.set('companyId', String(filters.companyId))
-  if (filters.q) params.set('q', filters.q)
-  if (filters.source) params.set('source', filters.source)
-  if (filters.workMode) params.set('workMode', filters.workMode)
-  if (filters.employmentType) params.set('employmentType', filters.employmentType)
-  if (filters.seniorityLevel) params.set('seniorityLevel', filters.seniorityLevel)
-  if (filters.foundFrom) params.set('foundFrom', filters.foundFrom)
-  if (filters.foundTo) params.set('foundTo', filters.foundTo)
-  if (filters.deadlineBefore) params.set('deadlineBefore', filters.deadlineBefore)
-  if (filters.archived) params.set('archived', filters.archived)
+  const params = new URLSearchParams()
+  for (const [name, value] of Object.entries(filters)) {
+    if (value === undefined || value === null || value === '') continue
+    // Arrays (status, sort) are sent as repeated parameters: status=APPLIED&status=HR_SCREEN
+    for (const item of Array.isArray(value) ? value : [value]) params.append(name, String(item))
+  }
 
   return apiFetch<PageResponse<ApplicationListItem>>(
     `/applications?${params.toString()}`,

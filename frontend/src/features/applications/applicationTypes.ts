@@ -22,6 +22,3 @@ export type EmploymentType = NonNullable<ApplicationResponse['employmentType']>
 export type SeniorityLevel = NonNullable<ApplicationResponse['seniorityLevel']>
 export type SalaryPeriod = NonNullable<SalaryRangeDto['period']>
 export type SalaryBasis = NonNullable<SalaryRangeDto['basis']>
-
-// A query parameter of GET /applications, not a schema component, so it is declared here
-export type ApplicationArchivedFilter = 'ACTIVE' | 'ARCHIVED' | 'ALL'
