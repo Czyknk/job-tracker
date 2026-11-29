@@ -1,0 +1,150 @@
+.empty {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.final {
+  margin: var(--space-3) 0 0;
+  border: 1px solid var(--warning-border);
+  border-radius: var(--radius-md);
+  background: var(--warning-bg);
+  color: var(--warning-fg);
+  padding: var(--space-2) var(--space-3);
+}
+
+.timeline {
+  margin: var(--space-4) 0 0;
+  list-style: none;
+  padding: 0;
+}
+
+.entry {
+  position: relative;
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+}
+
+/* The line down to the next (older) entry */
+.entry:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 18px;
+  bottom: 0;
+  left: 7px;
+  width: 2px;
+  background: var(--border);
+}
+
+.marker {
+  z-index: 1;
+  width: 16px;
+  height: 16px;
+  margin-top: 6px;
+  border: 3px solid var(--surface);
+  border-radius: 50%;
+  background: var(--accent-solid);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+/* The marker follows the status tone, like the chip next to it */
+.entry[data-tone='neutral'] .marker {
+  background: var(--border-strong);
+  box-shadow: 0 0 0 1px var(--border-strong);
+}
+
+.entry[data-tone='success'] .marker {
+  background: var(--success-fg);
+  box-shadow: 0 0 0 1px var(--success-border);
+}
+
+.entry[data-tone='danger'] .marker {
+  background: var(--danger-fg);
+  box-shadow: 0 0 0 1px var(--danger-border);
+}
+
+.entry[data-tone='muted'] .marker {
+  background: var(--muted-fg);
+  box-shadow: 0 0 0 1px var(--muted-border);
+}
+
+.body {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* Status and date wrap on the left; the menu always stays on the right */
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-3);
+}
+
+.headText {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  padding-top: var(--space-2);
+}
+
+.time {
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.relative {
+  color: var(--text-subtle);
+}
+
+.note {
+  margin: 0;
+  color: var(--text);
+  white-space: pre-wrap;
+}
+
+.contacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  list-style: none;
+  padding: 0;
+}
+
+.contacts li {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-muted);
+  font-size: var(--font-size-sm);
+  padding: 2px var(--space-2);
+}
+
+.editor {
+  display: grid;
+  gap: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-muted);
+  padding: var(--space-4);
+}
+
+.editor label {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
+
+.editor :global(.contact-checkbox) {
+  display: inline-flex;
+  align-items: center;
+  color: var(--text);
+  font-weight: 500;
+}

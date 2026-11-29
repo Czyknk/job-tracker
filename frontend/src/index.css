@@ -98,7 +98,6 @@ input[type='file']::file-selector-button {
 .company-form label,
 .application-filters label,
 .application-form label,
-.status-form label,
 .attach-document label,
 .modal-body label,
 .stack-form label {
@@ -763,102 +762,22 @@ input[type='file']::file-selector-button {
   color: var(--muted-fg);
 }
 
-.history-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 10px;
-}
-
 .pipeline-section {
   margin-top: 32px;
   border-top: 1px solid var(--border);
   padding-top: 24px;
 }
 
-.pipeline-section h2,
-.status-form h3 {
+.pipeline-section h2 {
   margin: 0;
 }
 
-.status-timeline {
-  list-style: none;
-  margin: 0 0 24px;
-  padding: 0;
-}
-
-.status-timeline li {
-  display: grid;
-  grid-template-columns: 12px 1fr;
-  gap: 12px;
-  position: relative;
-  padding-bottom: 20px;
-}
-
-.status-timeline li:not(:last-child)::before {
-  content: '';
-  position: absolute;
-  left: 5px;
-  top: 12px;
-  bottom: 0;
-  width: 2px;
-  background: var(--border);
-}
-
-.timeline-marker {
-  width: 12px;
-  height: 12px;
-  margin-top: 5px;
-  border: 3px solid var(--surface);
-  border-radius: 50%;
-  background: var(--accent-solid);
-  box-shadow: 0 0 0 1px var(--accent);
-  z-index: 1;
-}
-
-.status-timeline time {
-  display: block;
-  color: var(--text-subtle);
-  font-size: var(--font-size-sm);
-  margin-top: 2px;
-}
-
-.status-timeline p {
-  margin: 8px 0 0;
-  white-space: pre-wrap;
-}
-
-.history-contacts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
-}
-
-.history-contacts span,
 .contact-checkbox {
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
   background: var(--surface-muted);
   font-size: var(--font-size-sm);
   padding: 4px 8px;
-}
-
-.terminal-status-message {
-  border: 1px solid var(--warning-border);
-  border-radius: var(--radius-sm);
-  background: var(--warning-bg);
-  color: var(--warning-fg);
-  padding: 12px;
-}
-
-.status-form {
-  display: grid;
-  gap: 16px;
-  max-width: 760px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 18px;
 }
 
 .contact-selection {
