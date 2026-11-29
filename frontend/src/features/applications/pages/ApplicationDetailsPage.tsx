@@ -112,6 +112,7 @@ export function ApplicationDetailsPage() {
             onNextStep={statusActions.openNextStep}
             onToggleArchive={() => void handleArchive()}
             onDelete={() => void handleDelete()}
+            onApplicationChange={setApplication}
           />
 
           {statusActions.nextStepOpen && (

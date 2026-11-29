@@ -661,23 +661,6 @@ input[type='file']::file-selector-button {
   color: var(--text);
 }
 
-.next-step-summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-1) var(--space-2);
-  margin: var(--space-3) 0 0;
-  color: var(--text-secondary);
-}
-
-.next-step-summary strong {
-  color: var(--text);
-}
-
-.next-step-summary .muted {
-  color: var(--text-subtle);
-}
-
 .application-list {
   display: grid;
   gap: 10px;
