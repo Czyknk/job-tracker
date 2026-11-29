@@ -4,6 +4,7 @@ import { StatusBadge } from '../../../shared/status/StatusBadge'
 import { ActionMenu, type MenuAction } from '../../../shared/ui/ActionMenu'
 import type { ApplicationResponse, RecruitmentStatus, StatusHistoryResponse } from '../applicationTypes'
 import styles from './DetailsHeader.module.css'
+import { PlannedStep } from './PlannedStep'
 import { StageStepper } from './StageStepper'
 
 interface DetailsHeaderProps {
@@ -14,11 +15,13 @@ interface DetailsHeaderProps {
   onNextStep: (initialStatus?: RecruitmentStatus) => void
   onToggleArchive: () => void
   onDelete: () => void
+  /** After the planned step was edited in place. */
+  onApplicationChange: (application: ApplicationResponse) => void
 }
 
 /**
  * Position, company and status with the main action (Mark as applied in FOUND, otherwise Next step), Edit, and the
- * rarer actions in a "⋯" menu. Below it, the stage stepper.
+ * rarer actions in a "⋯" menu. Below it, the phase stepper and the planned step (visible on every tab).
  */
 export function DetailsHeader({
   application,
@@ -28,6 +31,7 @@ export function DetailsHeader({
   onNextStep,
   onToggleArchive,
   onDelete,
+  onApplicationChange,
 }: DetailsHeaderProps) {
   const canMoveOn = nextStatusOptions(application.currentStatus).length > 0
   const found = application.currentStatus === 'FOUND'
@@ -73,6 +77,7 @@ export function DetailsHeader({
       </div>
 
       <StageStepper currentStatus={application.currentStatus} history={history} />
+      <PlannedStep application={application} canWrite={canWrite} onSaved={onApplicationChange} />
     </header>
   )
 }

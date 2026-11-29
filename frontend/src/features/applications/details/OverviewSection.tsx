@@ -1,4 +1,3 @@
-import { formatDateTime, relativeDays } from '../../../shared/dates'
 import {
   EMPLOYMENT_TYPE_LABELS,
   JOB_SOURCE_LABELS,
@@ -10,27 +9,10 @@ import {
 } from '../../../shared/labels'
 import type { ApplicationResponse } from '../applicationTypes'
 
-/** The planned next step and the offer data. */
+/** The offer data. */
 export function OverviewSection({ application }: { application: ApplicationResponse }) {
   return (
     <>
-      <p className="next-step-summary">
-        <strong>Next step:</strong>
-        {application.nextStepAt || application.nextStepNote ? (
-          <>
-            {application.nextStepNote && <span>{application.nextStepNote}</span>}
-            {application.nextStepAt && (
-              <time dateTime={application.nextStepAt}>
-                {formatDateTime(application.nextStepAt)}{' '}
-                <span className="muted">({relativeDays(application.nextStepAt)})</span>
-              </time>
-            )}
-          </>
-        ) : (
-          <span className="muted">None planned</span>
-        )}
-      </p>
-
       <dl className="company-details application-details">
         <div><dt>Source</dt><dd>{JOB_SOURCE_LABELS[application.source]}</dd></div>
         <div><dt>Location</dt><dd>{application.location || '-'}</dd></div>
