@@ -75,4 +75,6 @@ export const SHELL_LABELS = {
   more: 'More',
   newApplication: 'New application',
   demoBanner: 'Demo mode, read-only. You can look around, but changes are disabled.',
+  staticDemoBanner: 'Demo with sample data: your changes are saved only in this browser.',
+  resetDemo: 'Reset demo data',
 } as const

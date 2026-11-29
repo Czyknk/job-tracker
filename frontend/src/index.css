@@ -966,6 +966,29 @@ input[type='file']::file-selector-button {
   padding: var(--space-2) var(--space-4);
 }
 
+/* Stays a full touch target, so the banner grows a little rather than the button shrinking */
+.demo-banner-action {
+  display: inline-flex;
+  align-items: center;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+  text-decoration: underline;
+}
+
+.login-demo-hint {
+  margin: 0;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  color: var(--text-secondary);
+  font-size: var(--font-size-md);
+  padding: var(--space-2) var(--space-3);
+}
+
 .nav-icon {
   flex-shrink: 0;
 }

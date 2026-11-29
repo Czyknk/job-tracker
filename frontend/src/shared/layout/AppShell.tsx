@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { QuickAddProvider } from '../../features/applications/quickAdd/QuickAddProvider'
 import { useQuickAdd } from '../../features/applications/quickAdd/useQuickAdd'
+import { IS_STATIC_DEMO, resetDemoData } from '../../demo/demoMode'
 import { useAuth } from '../../features/auth/useAuth'
 import { SHELL_LABELS } from '../labels'
 import { ToastProvider } from '../ui/ToastProvider'
@@ -51,6 +52,14 @@ function ShellLayout() {
 
         <div className="shell-body">
           {isDemo && <p className="demo-banner" role="note">{SHELL_LABELS.demoBanner}</p>}
+          {IS_STATIC_DEMO && (
+            <p className="demo-banner" role="note">
+              {SHELL_LABELS.staticDemoBanner}{' '}
+              <button type="button" className="demo-banner-action" onClick={resetDemoData}>
+                {SHELL_LABELS.resetDemo}
+              </button>
+            </p>
+          )}
           <main id="main-content" className="shell-main" tabIndex={-1}>
             <Outlet />
           </main>
