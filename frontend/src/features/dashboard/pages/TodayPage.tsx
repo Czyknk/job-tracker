@@ -1,10 +1,12 @@
 import { Link } from 'react-router-dom'
 import { SHELL_LABELS } from '../../../shared/labels'
+import { useQuickAdd } from '../../applications/quickAdd/useQuickAdd'
 import { useAuth } from '../../auth/useAuth'
 
 // Placeholder until the Today view (GET /api/dashboard) is built
 export function TodayPage() {
   const { canWrite } = useAuth()
+  const { openQuickAdd } = useQuickAdd()
 
   return (
     <section className="content-card">
@@ -14,7 +16,9 @@ export function TodayPage() {
           <h1>Your job search</h1>
         </div>
         {canWrite && (
-          <Link className="button-primary" to="/applications/new">{SHELL_LABELS.newApplication}</Link>
+          <button type="button" className="button-primary" onClick={openQuickAdd}>
+            {SHELL_LABELS.newApplication}
+          </button>
         )}
       </div>
 

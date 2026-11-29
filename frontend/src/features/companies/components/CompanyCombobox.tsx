@@ -15,6 +15,9 @@ interface CompanyComboboxProps {
   onChange: (value: CompanyChoice | null) => void
   required?: boolean
   autoFocus?: boolean
+  /** Offer typed names as new companies (creating an application). Off: only existing ones (editing). */
+  allowCreate?: boolean
+  disabled?: boolean
 }
 
 /** Typing pauses this long before the server is asked. */
@@ -29,7 +32,15 @@ function sameName(a: string, b: string): boolean {
  * suggestions (announced via aria-activedescendant), Enter picks one, Escape closes the list. A name that matches
  * no company is offered as "Create" and reported with id null.
  */
-export function CompanyCombobox({ label, value, onChange, required, autoFocus }: CompanyComboboxProps) {
+export function CompanyCombobox({
+  label,
+  value,
+  onChange,
+  required,
+  autoFocus,
+  allowCreate = true,
+  disabled,
+}: CompanyComboboxProps) {
   const { accessToken } = useAuth()
   const baseId = useId()
   const listId = `${baseId}-list`
@@ -57,7 +68,7 @@ export function CompanyCombobox({ label, value, onChange, required, autoFocus }:
   }, [accessToken, open, text])
 
   const exactMatch = options.find((option) => sameName(option.name, text))
-  const offerCreate = text.trim() !== '' && !exactMatch
+  const offerCreate = allowCreate && text.trim() !== '' && !exactMatch
   // The rows of the list: the suggestions, then "Create" when nothing matches exactly
   const rows: CompanyChoice[] = [
     ...options.map((option) => ({ id: option.id, name: option.name })),
@@ -66,10 +77,10 @@ export function CompanyCombobox({ label, value, onChange, required, autoFocus }:
 
   // An exact match typed by hand still counts as that company, so the hint does not promise a new one
   useEffect(() => {
-    if (exactMatch && value?.id === null && sameName(value.name, exactMatch.name)) {
+    if (exactMatch && (value === null || value.id === null) && sameName(text, exactMatch.name)) {
       onChange({ id: exactMatch.id, name: exactMatch.name })
     }
-  }, [exactMatch, onChange, value])
+  }, [exactMatch, onChange, text, value])
 
   function choose(choice: CompanyChoice) {
     setText(choice.name)
@@ -118,6 +129,7 @@ export function CompanyCombobox({ label, value, onChange, required, autoFocus }:
           value={text}
           required={required}
           autoFocus={autoFocus}
+          disabled={disabled}
           autoComplete="off"
           maxLength={255}
           placeholder="Start typing a company name"
@@ -126,8 +138,9 @@ export function CompanyCombobox({ label, value, onChange, required, autoFocus }:
             setText(next)
             setOpen(true)
             setActiveIndex(-1)
-            // Until a suggestion is picked, the typed name is a new company (the server reuses an existing one)
-            onChange(next.trim() ? { id: null, name: next.trim() } : null)
+            // Until a suggestion is picked, the typed name is a new company (the server reuses an existing one);
+            // without allowCreate there is no company until one is picked
+            onChange(allowCreate && next.trim() ? { id: null, name: next.trim() } : null)
           }}
           onFocus={() => setOpen(true)}
           onBlur={() => {

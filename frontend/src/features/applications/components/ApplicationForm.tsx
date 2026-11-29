@@ -9,9 +9,10 @@ import {
   SENIORITY_LABELS,
   WORK_MODE_LABELS,
 } from '../../../shared/labels'
-import type { CompanyResponse } from '../../companies/companyTypes'
+import { CompanyCombobox, type CompanyChoice } from '../../companies/components/CompanyCombobox'
 import type {
-  ApplicationRequest,
+  ApplicationFormValues,
+  ApplicationPrefill,
   ApplicationResponse,
   EmploymentType,
   JobSource,
@@ -23,10 +24,11 @@ import type {
 
 interface ApplicationFormProps {
   application?: ApplicationResponse
-  companies: CompanyResponse[]
+  /** Starting values for a new application, e.g. from quick add's "More fields". */
+  prefill?: ApplicationPrefill
   submitting: boolean
   error: string
-  onSubmit: (request: ApplicationRequest) => Promise<void>
+  onSubmit: (values: ApplicationFormValues) => Promise<void>
   onCancel: () => void
   readOnly: boolean
 }
@@ -47,16 +49,21 @@ function toAmount(value: string): number | null {
 
 export function ApplicationForm({
   application,
-  companies,
+  prefill,
   submitting,
   error,
   onSubmit,
   onCancel,
   readOnly,
 }: ApplicationFormProps) {
-  const [companyId, setCompanyId] = useState(application?.companyId ?? companies[0]?.id ?? 0)
-  const [position, setPosition] = useState(application?.position ?? '')
-  const [offerUrl, setOfferUrl] = useState(application?.offerUrl ?? '')
+  const [company, setCompany] = useState<CompanyChoice | null>(() => {
+    if (application) return { id: application.companyId, name: application.companyName }
+    if (prefill?.companyName) return { id: prefill.companyId ?? null, name: prefill.companyName }
+    return null
+  })
+  const [companyError, setCompanyError] = useState('')
+  const [position, setPosition] = useState(application?.position ?? prefill?.position ?? '')
+  const [offerUrl, setOfferUrl] = useState(application?.offerUrl ?? prefill?.offerUrl ?? '')
   const [source, setSource] = useState<JobSource>(application?.source ?? 'OTHER')
   const [location, setLocation] = useState(application?.location ?? '')
   const [workMode, setWorkMode] = useState<WorkMode | ''>(application?.workMode ?? '')
@@ -76,7 +83,9 @@ export function ApplicationForm({
   const [salaryBasis, setSalaryBasis] = useState<SalaryBasis | ''>(
     application?.salary?.basis ?? '',
   )
-  const [rawDescription, setRawDescription] = useState(application?.rawDescription ?? '')
+  const [rawDescription, setRawDescription] = useState(
+    application?.rawDescription ?? prefill?.rawDescription ?? '',
+  )
   const [deadline, setDeadline] = useState(application?.deadline ?? '')
   const [dateFound, setDateFound] = useState(() => application?.dateFound ?? todayIso())
   const [dateApplied, setDateApplied] = useState(application?.dateApplied ?? '')
@@ -89,12 +98,19 @@ export function ApplicationForm({
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
+    // Editing keeps to existing companies (the update takes an id); a new one is only possible when adding
+    if (!company || (application && company.id === null)) {
+      setCompanyError(application ? 'Pick an existing company from the list.' : 'Pick a company or type a new name.')
+      return
+    }
+    setCompanyError('')
+
     const hasSalary = Boolean(
       salaryMin || salaryMax || currency || salaryPeriod || salaryBasis,
     )
 
     await onSubmit({
-      companyId,
+      ...(company.id !== null ? { companyId: company.id } : { companyName: company.name }),
       position: position.trim(),
       offerUrl: offerUrl.trim() || null,
       source,
@@ -127,19 +143,20 @@ export function ApplicationForm({
       {error && <p className="form-error" role="alert">{error}</p>}
 
       <div className="form-grid">
-        <label>
-          Company
-          <select
-            value={companyId}
-            onChange={(event) => setCompanyId(Number(event.target.value))}
+        <div>
+          <CompanyCombobox
+            label="Company"
+            value={company}
+            onChange={(value) => {
+              setCompany(value)
+              setCompanyError('')
+            }}
             required
+            allowCreate={!application}
             disabled={readOnly}
-          >
-            {companies.map((company) => (
-              <option key={company.id} value={company.id}>{company.name}</option>
-            ))}
-          </select>
-        </label>
+          />
+          {companyError && <p className="field-error" role="alert">{companyError}</p>}
+        </div>
 
         <label>
           Position

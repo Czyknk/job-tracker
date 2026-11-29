@@ -10,6 +10,7 @@ import { useAuth } from '../../auth/useAuth'
 import { listCompanies } from '../../companies/companyApi'
 import type { CompanyResponse } from '../../companies/companyTypes'
 import { listApplications, type ApplicationListParams } from '../applicationApi'
+import { useQuickAdd } from '../quickAdd/useQuickAdd'
 import type { ApplicationListItem, RecruitmentStatus } from '../applicationTypes'
 import { rowCues } from '../listCues'
 import {
@@ -47,6 +48,7 @@ const EMPTY_VIEW: Record<ListView, { title: string, message: string }> = {
 export function ApplicationsPage() {
   const { accessToken, canWrite } = useAuth()
   const settings = useSettings()
+  const { openQuickAdd } = useQuickAdd()
   const [searchParams, setSearchParams] = useSearchParams()
   const query = useMemo(() => parseListQuery(searchParams), [searchParams])
   // What the API is asked for; null while a quick filter waits for the thresholds. Without a quick filter the
@@ -139,9 +141,9 @@ export function ApplicationsPage() {
           <h1>Job applications</h1>
         </div>
         {canWrite && (
-          <Link className="button-primary" to="/applications/new">
+          <button type="button" className="button-primary" onClick={openQuickAdd}>
             Add application
-          </Link>
+          </button>
         )}
       </div>
 
@@ -249,7 +251,7 @@ export function ApplicationsPage() {
             title={EMPTY_VIEW[query.view].title}
             message={EMPTY_VIEW[query.view].message}
             action={canWrite && (query.view === 'active' || query.view === 'all') && (
-              <Link className="button-primary" to="/applications/new">Add application</Link>
+              <button type="button" className="button-primary" onClick={openQuickAdd}>Add application</button>
             )}
           />
         )

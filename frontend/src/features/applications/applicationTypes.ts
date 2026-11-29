@@ -15,6 +15,26 @@ export type SalaryRangeDto = Schemas['SalaryRangeDto']
 export type ApplicationRequest = Omit<Schemas['UpdateJobApplicationRequest'], 'version'> & {
   version?: number
 }
+// A new application; the company is given by companyId or by companyName (created when it does not exist)
+export type CreateApplicationRequest = Schemas['CreateJobApplicationRequest']
+
+/**
+ * What the full form submits: the update fields, with the company as companyId or (only when adding) as a new
+ * companyName.
+ */
+export type ApplicationFormValues = Omit<ApplicationRequest, 'companyId'> & {
+  companyId?: number
+  companyName?: string
+}
+
+/** What quick add hands over to the full form ("More fields"). */
+export interface ApplicationPrefill {
+  companyId?: number
+  companyName?: string
+  position?: string
+  offerUrl?: string
+  rawDescription?: string
+}
 
 export type RecruitmentStatus = ApplicationResponse['currentStatus']
 export type JobSource = ApplicationResponse['source']
