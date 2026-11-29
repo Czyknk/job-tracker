@@ -4,6 +4,9 @@ import { fromDateTimeLocal, toDateTimeLocal } from '../../../shared/dates'
 import { nextStatusOptions, STATUS_META, statusLabel } from '../../../shared/status/status'
 import { StatusBadge } from '../../../shared/status/StatusBadge'
 import type { ContactResponse } from '../../contacts/contactTypes'
+import { DocumentPicker } from '../../documents/components/DocumentPicker'
+import { newestActiveCv } from '../../documents/documentChoice'
+import type { DocumentResponse } from '../../documents/documentTypes'
 import type { ApplicationResponse, NextStepRequest, RecruitmentStatus } from '../applicationTypes'
 
 // Matches the backend limits (ChangeStatusRequest.note, NextStepRequest.nextStepNote)
@@ -17,6 +20,11 @@ export interface NextStepDecision {
   changedAt: string | null
   note: string | null
   contactIds: number[]
+  /**
+   * Set only when a FOUND application is marked as applied (saved through /apply): the documents sent with it,
+   * without the ones attached before.
+   */
+  documentIds: number[] | null
   /** The new planned next step, or null to leave it as it is. */
   nextStep: NextStepRequest | null
   archive: boolean
@@ -25,6 +33,12 @@ export interface NextStepDecision {
 interface NextStepDialogProps {
   application: ApplicationResponse
   contacts: ContactResponse[]
+  /** The active document library, offered when applying. */
+  documents: DocumentResponse[]
+  /** Documents already attached to the application. */
+  attachedDocumentIds: number[]
+  /** The status selected when the dialog opens, e.g. APPLIED for "Mark as applied". */
+  initialStatus?: RecruitmentStatus
   onSubmit: (decision: NextStepDecision) => Promise<void>
   onClose: () => void
 }
@@ -33,7 +47,15 @@ interface NextStepDialogProps {
  * Moves an application to its next status. Rendered only while open: every opening starts with fresh values.
  * A native modal <dialog> traps focus and closes on Escape.
  */
-export function NextStepDialog({ application, contacts, onSubmit, onClose }: NextStepDialogProps) {
+export function NextStepDialog({
+  application,
+  contacts,
+  documents,
+  attachedDocumentIds,
+  initialStatus,
+  onSubmit,
+  onClose,
+}: NextStepDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   const options = nextStatusOptions(application.currentStatus)
@@ -42,7 +64,14 @@ export function NextStepDialog({ application, contacts, onSubmit, onClose }: Nex
   const currentNextStepAt = application.nextStepAt ? toDateTimeLocal(application.nextStepAt) : ''
   const currentNextStepNote = application.nextStepNote ?? ''
 
-  const [status, setStatus] = useState<RecruitmentStatus>(options[0])
+  const [status, setStatus] = useState<RecruitmentStatus>(
+    initialStatus && options.includes(initialStatus) ? initialStatus : options[0],
+  )
+  // The newest active CV is preselected, unless it was attached already (then it is sent anyway)
+  const [documentIds, setDocumentIds] = useState<number[]>(() => {
+    const cv = newestActiveCv(documents)
+    return cv && !attachedDocumentIds.includes(cv.id) ? [cv.id] : []
+  })
   const [changedAt, setChangedAt] = useState(now)
   const [note, setNote] = useState('')
   const [contactIds, setContactIds] = useState<number[]>([])
@@ -55,6 +84,8 @@ export function NextStepDialog({ application, contacts, onSubmit, onClose }: Nex
   const [error, setError] = useState('')
 
   const endsProcess = STATUS_META[status].closed
+  // Applying from FOUND goes through /apply, which also records the documents that were sent
+  const applying = application.currentStatus === 'FOUND' && status === 'APPLIED'
   const hasNextStep = Boolean(application.nextStepAt || application.nextStepNote)
 
   useEffect(() => {
@@ -89,6 +120,7 @@ export function NextStepDialog({ application, contacts, onSubmit, onClose }: Nex
         changedAt: changedAt && changedAt !== now ? fromDateTimeLocal(changedAt) : null,
         note: note.trim() || null,
         contactIds,
+        documentIds: applying ? documentIds : null,
         nextStep: nextStepChange(),
         archive: endsProcess && archive && !application.archived,
       })
@@ -113,7 +145,7 @@ export function NextStepDialog({ application, contacts, onSubmit, onClose }: Nex
     >
       <form className="modal-body" onSubmit={handleSubmit}>
         <div className="modal-header">
-          <h2 id={titleId}>Next step</h2>
+          <h2 id={titleId}>{applying ? 'Mark as applied' : 'Next step'}</h2>
           <p className="section-hint">{application.position} · {application.companyName}</p>
         </div>
 
@@ -207,6 +239,16 @@ export function NextStepDialog({ application, contacts, onSubmit, onClose }: Nex
                   </label>
                 ))}
               </fieldset>
+            )}
+
+            {applying && (
+              <DocumentPicker
+                legend="Documents sent"
+                documents={documents}
+                attachedIds={attachedDocumentIds}
+                value={documentIds}
+                onChange={setDocumentIds}
+              />
             )}
 
             {!endsProcess && (
