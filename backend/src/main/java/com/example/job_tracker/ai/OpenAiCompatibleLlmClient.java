@@ -7,6 +7,7 @@ import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
@@ -45,18 +46,37 @@ public class OpenAiCompatibleLlmClient implements LlmClient {
             }
             log.info("Primary AI model {} failed with HTTP {}; trying fallback model {}",
                     properties.model(), status, properties.fallbackModel());
-            try {
-                return completeWithModel(properties.fallbackModel(), messages);
-            } catch (RestClientResponseException fallbackException) {
-                int fallbackStatus = fallbackException.getStatusCode().value();
-                log.warn("Fallback AI model {} responded with HTTP {}: {}",
-                        properties.fallbackModel(), fallbackStatus, fallbackException.getResponseBodyAsString());
-                throw upstreamException(fallbackStatus);
+        } catch (ResourceAccessException e) {
+            // A timeout (a slow answer, e.g. a model thinking for long) or no connection: the lighter fallback
+            // model usually answers in time
+            log.warn("AI model {} did not answer: {}", properties.model(), e.getMessage());
+            if (!hasFallback()) {
+                throw unreachable();
             }
+            log.info("Trying fallback model {} after a timeout or connection error", properties.fallbackModel());
         } catch (RestClientException e) {
             log.warn("AI provider call failed", e);
-            throw new UpstreamServiceException("AI provider is unreachable or timed out");
+            throw unreachable();
         }
+        return completeWithFallback(messages);
+    }
+
+    private LlmResponse completeWithFallback(List<ChatMessage> messages) {
+        try {
+            return completeWithModel(properties.fallbackModel(), messages);
+        } catch (RestClientResponseException e) {
+            int status = e.getStatusCode().value();
+            log.warn("Fallback AI model {} responded with HTTP {}: {}",
+                    properties.fallbackModel(), status, e.getResponseBodyAsString());
+            throw upstreamException(status);
+        } catch (RestClientException e) {
+            log.warn("Fallback AI model {} failed: {}", properties.fallbackModel(), e.getMessage());
+            throw unreachable();
+        }
+    }
+
+    private static UpstreamServiceException unreachable() {
+        return new UpstreamServiceException("AI provider is unreachable or timed out");
     }
 
     private LlmResponse completeWithModel(String model, List<ChatMessage> messages) {
