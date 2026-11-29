@@ -9,4 +9,8 @@ public interface OfferSummaryRepository extends JpaRepository<OfferSummary, Long
     List<OfferSummary> findByApplicationIdOrderByGeneratedAtDescIdDesc(Long applicationId);
 
     Optional<OfferSummary> findFirstByApplicationIdOrderByGeneratedAtDescIdDesc(Long applicationId);
+
+    Optional<OfferSummary> findByApplicationIdAndPinnedTrue(Long applicationId);
+
+    Optional<OfferSummary> findByIdAndApplicationId(Long id, Long applicationId);
 }

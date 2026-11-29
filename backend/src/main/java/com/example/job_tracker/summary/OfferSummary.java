@@ -14,8 +14,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 /**
- * Streszczenie oferty wygenerowane przez AI. Niezmienne: kolejne generowania dodają nowe wpisy,
- * a "aktualne" to najnowszy.
+ * One version of an AI summary of an application's posting. Every generation adds a version; the user may edit its
+ * text, pin one version as the current summary (at most one per application) and delete versions. Without a pinned
+ * one, the newest version is the current one.
  */
 @Entity
 @Table(name = "offer_summary")
@@ -36,10 +37,39 @@ public class OfferSummary extends BaseEntity {
     @Column(length = 100)
     private String modelUsed;
 
-    public OfferSummary(JobApplication application, String summaryText, Instant generatedAt, String modelUsed) {
+    /** BCP 47 tag of the language the summary is written in, e.g. "pl" or "en". */
+    @Column(nullable = false, length = 35)
+    private String language;
+
+    /** When the user last changed the text; null for an untouched AI output. */
+    private Instant editedAt;
+
+    @Column(nullable = false)
+    private boolean pinned;
+
+    public OfferSummary(JobApplication application, String summaryText, Instant generatedAt, String modelUsed,
+                        String language) {
         this.application = application;
         this.summaryText = summaryText;
         this.generatedAt = generatedAt;
         this.modelUsed = modelUsed;
+        this.language = language;
+    }
+
+    /** Replaces the text with the user's version; an unchanged text keeps the summary untouched. */
+    public void edit(String summaryText, Instant editedAt) {
+        if (summaryText.equals(this.summaryText)) {
+            return;
+        }
+        this.summaryText = summaryText;
+        this.editedAt = editedAt;
+    }
+
+    void pin() {
+        this.pinned = true;
+    }
+
+    void unpin() {
+        this.pinned = false;
     }
 }
