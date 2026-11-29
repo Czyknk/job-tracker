@@ -36,7 +36,7 @@ import type {
   RecruitmentStatus,
   StatusHistoryResponse,
 } from '../applicationTypes'
-import { formatDateTime } from '../../../shared/dates'
+import { formatDateTime, fromDateTimeLocal, toDateTimeLocal } from '../../../shared/dates'
 import {
   DOCUMENT_TYPE_LABELS,
   EMPLOYMENT_TYPE_LABELS,
@@ -163,7 +163,7 @@ export function ApplicationDetailsPage() {
     try {
       const entry = await changeApplicationStatus(application.id, {
         status: newStatus,
-        changedAt: changedAt ? new Date(changedAt).toISOString() : null,
+        changedAt: changedAt ? fromDateTimeLocal(changedAt) : null,
         note: statusNote.trim() || null,
         contactIds: selectedContactIds,
       }, accessToken)
@@ -266,7 +266,7 @@ export function ApplicationDetailsPage() {
   function startHistoryEdit(entry: StatusHistoryResponse) {
     setEditingHistoryId(entry.id)
     setEditingStatus(entry.status)
-    setEditingChangedAt(entry.changedAt.slice(0, 16))
+    setEditingChangedAt(toDateTimeLocal(entry.changedAt))
     setEditingNote(entry.note ?? '')
     setEditingContactIds(entry.contacts.map((contact) => contact.id))
   }
@@ -283,7 +283,7 @@ export function ApplicationDetailsPage() {
 
       await updateHistoryEntry(application.id, editingHistoryId, {
         status: editingStatus,
-        changedAt: new Date(editingChangedAt).toISOString(),
+        changedAt: fromDateTimeLocal(editingChangedAt),
         note: editingNote.trim() || null,
       }, accessToken)
 
