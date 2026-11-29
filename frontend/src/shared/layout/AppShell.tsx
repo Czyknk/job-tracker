@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../../features/auth/useAuth'
 import { SHELL_LABELS } from '../labels'
+import { ToastProvider } from '../ui/ToastProvider'
 import { NavIcon } from './NavIcon'
 import { PRIMARY_NAV, SECONDARY_NAV, type NavItem } from './navigation'
 
@@ -13,36 +14,38 @@ export function AppShell() {
   const { canWrite, isDemo, user } = useAuth()
 
   return (
-    <div className="shell">
-      <a className="skip-link" href="#main-content">{SHELL_LABELS.skipToContent}</a>
+    <ToastProvider>
+      <div className="shell">
+        <a className="skip-link" href="#main-content">{SHELL_LABELS.skipToContent}</a>
 
-      <aside className="shell-sidebar">
-        <Link className="shell-brand" to="/">{SHELL_LABELS.appName}</Link>
-        {canWrite && (
-          <Link className="button-primary shell-new" to="/applications/new">
-            <NavIcon name="plus" />
-            {SHELL_LABELS.newApplication}
-          </Link>
-        )}
-        <nav aria-label={SHELL_LABELS.mainNavigation}>
-          <ul className="sidebar-nav">
-            {[...PRIMARY_NAV, ...SECONDARY_NAV].map((item) => (
-              <li key={item.to}><ShellNavLink item={item} className="sidebar-link" /></li>
-            ))}
-          </ul>
-        </nav>
-        {user?.email && <p className="shell-user">{user.email}</p>}
-      </aside>
+        <aside className="shell-sidebar">
+          <Link className="shell-brand" to="/">{SHELL_LABELS.appName}</Link>
+          {canWrite && (
+            <Link className="button-primary shell-new" to="/applications/new">
+              <NavIcon name="plus" />
+              {SHELL_LABELS.newApplication}
+            </Link>
+          )}
+          <nav aria-label={SHELL_LABELS.mainNavigation}>
+            <ul className="sidebar-nav">
+              {[...PRIMARY_NAV, ...SECONDARY_NAV].map((item) => (
+                <li key={item.to}><ShellNavLink item={item} className="sidebar-link" /></li>
+              ))}
+            </ul>
+          </nav>
+          {user?.email && <p className="shell-user">{user.email}</p>}
+        </aside>
 
-      <div className="shell-body">
-        {isDemo && <p className="demo-banner" role="note">{SHELL_LABELS.demoBanner}</p>}
-        <main id="main-content" className="shell-main" tabIndex={-1}>
-          <Outlet />
-        </main>
+        <div className="shell-body">
+          {isDemo && <p className="demo-banner" role="note">{SHELL_LABELS.demoBanner}</p>}
+          <main id="main-content" className="shell-main" tabIndex={-1}>
+            <Outlet />
+          </main>
+        </div>
+
+        <BottomBar canWrite={canWrite} />
       </div>
-
-      <BottomBar canWrite={canWrite} />
-    </div>
+    </ToastProvider>
   )
 }
 

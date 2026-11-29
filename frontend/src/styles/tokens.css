@@ -45,6 +45,11 @@
   --muted-border: #e2e8f0;
   --muted-fg: #475569;
 
+  /* Toast: inverted against the page so it stands out */
+  --toast-bg: #172033;
+  --toast-fg: #f5f7fb;
+  --toast-action: #a5b4fc;
+
   /* Elevation */
   --shadow-md: 0 18px 50px rgba(23, 32, 51, 0.06);
   --shadow-lg: 0 18px 50px rgba(23, 32, 51, 0.08);
@@ -111,6 +116,10 @@
     --muted-bg: rgba(148, 163, 184, 0.12);
     --muted-border: rgba(148, 163, 184, 0.25);
     --muted-fg: #a8b1c2;
+
+    --toast-bg: #e6e9f0;
+    --toast-fg: #0f1420;
+    --toast-action: #4338ca;
 
     --shadow-md: 0 18px 50px rgba(0, 0, 0, 0.3);
     --shadow-lg: 0 18px 50px rgba(0, 0, 0, 0.4);
