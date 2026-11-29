@@ -155,7 +155,7 @@ class  JobApplicationServiceTest {
         when(applicationRepository.save(any(JobApplication.class))).thenAnswer(inv -> inv.getArgument(0));
 
         JobApplication created = service.create(new CreateJobApplicationRequest(
-                1L, "Junior Java Developer", null, null, null, null, null, null, null, null, null, null,
+                1L, null, "Junior Java Developer", null, null, null, null, null, null, null, null, null, null,
                 null, null, null, null));
 
         assertThat(created.getDateFound()).isEqualTo(LocalDate.of(2026, 10, 23));

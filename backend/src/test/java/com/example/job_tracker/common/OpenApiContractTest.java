@@ -73,9 +73,12 @@ class OpenApiContractTest {
     void optionalRequestFieldsAcceptNull() {
         String request = schema("CreateJobApplicationRequest");
         List<String> required = docs.read(request + ".required");
-        assertThat(required).containsExactlyInAnyOrder("companyId", "position");
+        // the company comes as companyId or companyName (checked by the service), so neither is required
+        assertThat(required).containsExactly("position");
+        assertThat(types(request + ".properties.position")).containsExactly("string");
         assertThat(types(request + ".properties.offerUrl")).containsExactlyInAnyOrder("string", "null");
-        assertThat(types(request + ".properties.companyId")).containsExactly("integer");
+        assertThat(types(request + ".properties.companyId")).containsExactlyInAnyOrder("integer", "null");
+        assertThat(types(request + ".properties.companyName")).containsExactlyInAnyOrder("string", "null");
     }
 
     private static String schema(String name) {

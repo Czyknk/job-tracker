@@ -7,14 +7,20 @@ import com.example.job_tracker.jobapplication.model.WorkMode;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.time.LocalDate;
 
+/**
+ * A new application. The company is given either by companyId (an existing company) or by companyName (an existing
+ * company with that name, case-insensitive, or a new one): exactly one of the two.
+ */
 public record CreateJobApplicationRequest(
-        @Schema(description = "Id of an existing company", example = "1")
-        @NotNull Long companyId,
+        @Schema(description = "Id of an existing company; give this or companyName", example = "1")
+        Long companyId,
+        @Schema(description = "Company name instead of companyId: an existing company with this name (ignoring case) "
+                + "is used, otherwise it is created together with the application", example = "Acme")
+        @Size(max = 255) String companyName,
         @Schema(example = "Junior Java Developer")
         @NotBlank @Size(max = 255) String position,
         @Size(max = 1000) String offerUrl,
