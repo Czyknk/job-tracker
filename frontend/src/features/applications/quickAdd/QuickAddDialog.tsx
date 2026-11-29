@@ -7,14 +7,10 @@ import { useAuth } from '../../auth/useAuth'
 import { CompanyCombobox, type CompanyChoice } from '../../companies/components/CompanyCombobox'
 import { createApplication, findDuplicates } from '../applicationApi'
 import type { ApplicationPrefill, DuplicateCandidate } from '../applicationTypes'
+import type { DetailsNavigationState } from '../navigationState'
 
 /** The duplicate check waits for a pause in typing. */
 const DUPLICATE_DELAY_MS = 400
-
-/** State the details page reads after quick add (see ApplicationDetailsPage). */
-export interface QuickAddNavigationState {
-  generateSummary?: boolean
-}
 
 /**
  * Adds an application with just company, position and URL (plus an optional pasted description). Rendered only
@@ -84,7 +80,7 @@ export function QuickAddDialog({ onClose }: { onClose: (restoreFocus: boolean) =
         rawDescription: rawDescription || null,
       }, accessToken)
       onClose(false)
-      const state: QuickAddNavigationState = { generateSummary: Boolean(rawDescription) && summarize }
+      const state: DetailsNavigationState = { generateSummary: Boolean(rawDescription) && summarize }
       navigate(`/applications/${created.id}`, { state })
       toast.show({ message: `Added ${created.position} at ${created.companyName}` })
     } catch (requestError) {
