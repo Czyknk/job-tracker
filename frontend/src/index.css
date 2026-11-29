@@ -748,10 +748,6 @@ input[type='file']::file-selector-button {
   font-size: var(--font-size-md);
 }
 
-.application-details dd {
-  white-space: pre-wrap;
-}
-
 .notes-editor {
   display: grid;
   gap: 10px;

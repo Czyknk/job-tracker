@@ -1,45 +1,136 @@
+import { useState, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import { useSettings } from '../../../shared/api/useSettings'
+import { daysAgo, formatDate } from '../../../shared/dates'
 import {
   EMPLOYMENT_TYPE_LABELS,
   JOB_SOURCE_LABELS,
-  labelOrDash,
-  SALARY_BASIS_LABELS,
-  SALARY_PERIOD_LABELS,
   SENIORITY_LABELS,
   WORK_MODE_LABELS,
 } from '../../../shared/labels'
+import { STATUS_META } from '../../../shared/status/status'
 import type { ApplicationResponse } from '../applicationTypes'
+import { formatSalary } from '../salary'
+import styles from './OverviewSection.module.css'
 
-/** The offer data. */
-export function OverviewSection({ application }: { application: ApplicationResponse }) {
+/** Longer descriptions start collapsed. */
+const LONG_DESCRIPTION = 600
+
+interface Fact {
+  label: string
+  value: ReactNode
+}
+
+/** "pracuj.pl" from a full offer URL; the whole URL if it cannot be read. */
+function hostOf(url: string): string {
+  try {
+    return new URL(url.includes('://') ? url : `https://${url}`).hostname.replace(/^www\./, '')
+  } catch {
+    return url
+  }
+}
+
+interface OverviewSectionProps {
+  application: ApplicationResponse
+  canWrite: boolean
+}
+
+/** The offer at a glance: the known facts, the link, the description, and which fields are still empty. */
+export function OverviewSection({ application, canWrite }: OverviewSectionProps) {
+  const settings = useSettings()
+  const [descriptionOpen, setDescriptionOpen] = useState(false)
+  const salary = formatSalary(application.salary)
+  const description = application.rawDescription?.trim() ?? ''
+  const longDescription = description.length > LONG_DESCRIPTION
+
+  const facts: Fact[] = []
+  const missing: string[] = []
+  function add(label: string, value: ReactNode | null | undefined) {
+    if (value === null || value === undefined || value === '') missing.push(label.toLowerCase())
+    else facts.push({ label, value })
+  }
+
+  add('Salary', salary)
+  add('Location', application.location)
+  add('Work mode', application.workMode && WORK_MODE_LABELS[application.workMode])
+  add('Employment', application.employmentType && EMPLOYMENT_TYPE_LABELS[application.employmentType])
+  add('Seniority', application.seniorityLevel && SENIORITY_LABELS[application.seniorityLevel])
+  add('Deadline', application.deadline && <Deadline application={application} deadlineDays={settings?.deadlineDays} />)
+  facts.push({ label: 'Found', value: formatDate(application.dateFound) })
+  if (application.dateApplied) facts.push({ label: 'Applied', value: formatDate(application.dateApplied) })
+  facts.push({ label: 'Source', value: JOB_SOURCE_LABELS[application.source] })
+
   return (
-    <>
-      <dl className="company-details application-details">
-        <div><dt>Source</dt><dd>{JOB_SOURCE_LABELS[application.source]}</dd></div>
-        <div><dt>Location</dt><dd>{application.location || '-'}</dd></div>
-        <div><dt>Work mode</dt><dd>{labelOrDash(WORK_MODE_LABELS, application.workMode)}</dd></div>
-        <div><dt>Employment</dt><dd>{labelOrDash(EMPLOYMENT_TYPE_LABELS, application.employmentType)}</dd></div>
-        <div><dt>Seniority</dt><dd>{labelOrDash(SENIORITY_LABELS, application.seniorityLevel)}</dd></div>
-        <div>
-          <dt>Offer URL</dt>
-          <dd>
-            {application.offerUrl
-              ? <a href={application.offerUrl} target="_blank" rel="noreferrer">{application.offerUrl}</a>
-              : '-'}
-          </dd>
-        </div>
-        <div><dt>Date found</dt><dd>{application.dateFound}</dd></div>
-        <div><dt>Date applied</dt><dd>{application.dateApplied || '-'}</dd></div>
-        <div><dt>Deadline</dt><dd>{application.deadline || '-'}</dd></div>
-        <div>
-          <dt>Salary</dt>
-          <dd>
-            {application.salary
-              ? `${application.salary.min ?? '-'} - ${application.salary.max ?? '-'} ${application.salary.currency ?? ''} ${application.salary.period ? SALARY_PERIOD_LABELS[application.salary.period] : ''} ${application.salary.basis ? SALARY_BASIS_LABELS[application.salary.basis] : ''}`
-              : '-'}
-          </dd>
-        </div>
-        <div><dt>Description</dt><dd>{application.rawDescription || '-'}</dd></div>
+    <section className={styles.overview} aria-label="Overview">
+      {application.offerUrl && (
+        <p className={styles.offer}>
+          <span className={styles.offerLabel}>Offer</span>
+          <a href={application.offerUrl} target="_blank" rel="noreferrer" title={application.offerUrl}>
+            {hostOf(application.offerUrl)} <span aria-hidden="true">↗</span>
+            <span className="visually-hidden"> (opens in a new tab)</span>
+          </a>
+        </p>
+      )}
+
+      <dl className={styles.facts}>
+        {facts.map((fact) => (
+          <div key={fact.label} className={styles.fact}>
+            <dt>{fact.label}</dt>
+            <dd>{fact.value}</dd>
+          </div>
+        ))}
       </dl>
-    </>
+
+      {missing.length > 0 && (
+        <p className={styles.missing}>
+          Not set: {missing.join(', ')}.{' '}
+          {canWrite && <Link to={`/applications/${application.id}/edit`}>Fill in</Link>}
+        </p>
+      )}
+
+      <div className={styles.description}>
+        <h2 className={styles.descriptionTitle}>Job description</h2>
+        {description ? (
+          <>
+            <p
+              id="job-description"
+              className={longDescription && !descriptionOpen ? `${styles.text} ${styles.clamped}` : styles.text}
+            >
+              {description}
+            </p>
+            {longDescription && (
+              <button
+                type="button"
+                className={`button-link ${styles.toggle}`}
+                aria-expanded={descriptionOpen}
+                aria-controls="job-description"
+                onClick={() => setDescriptionOpen((open) => !open)}
+              >
+                {descriptionOpen ? 'Show less' : 'Show full description'}
+              </button>
+            )}
+          </>
+        ) : (
+          <p className={styles.empty}>
+            No description yet. Paste the offer text to keep it after the posting disappears
+            {canWrite ? ' (Edit → Job description).' : '.'}
+          </p>
+        )}
+      </div>
+    </section>
+  )
+}
+
+/** The deadline with how far it is; a warning colour when it is close or passed and the process is still open. */
+function Deadline({ application, deadlineDays }: { application: ApplicationResponse, deadlineDays?: number }) {
+  if (!application.deadline) return null
+  const daysLeft = -daysAgo(application.deadline)
+  const open = !STATUS_META[application.currentStatus].closed && !application.archived
+  const urgent = open && (daysLeft < 0 || (deadlineDays !== undefined && daysLeft <= deadlineDays))
+  const relative = daysLeft < 0 ? 'passed' : daysLeft === 0 ? 'today' : daysLeft === 1 ? 'tomorrow' : `in ${daysLeft} days`
+  return (
+    <span className={urgent ? styles.urgent : undefined}>
+      {formatDate(application.deadline)} <span className={styles.relative}>({relative})</span>
+    </span>
   )
 }
