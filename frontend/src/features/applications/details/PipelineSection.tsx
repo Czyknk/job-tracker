@@ -101,9 +101,8 @@ export function PipelineSection({ application, history, contacts, canWrite, onCh
 
   async function deleteEntry(entry: StatusHistoryResponse) {
     if (!accessToken) return
-    if (!window.confirm(`Delete the "${statusLabel(entry.status)}" entry from ${formatDateTime(entry.changedAt)}?`)) {
-      return
-    }
+    const entryName = `${statusLabel(entry.status)} (${formatDateTime(entry.changedAt)})`
+    if (!window.confirm(`Remove the ${entryName} entry from the history? This cannot be undone.`)) return
     setError('')
     try {
       await deleteHistoryEntry(application.id, entry.id, accessToken)
