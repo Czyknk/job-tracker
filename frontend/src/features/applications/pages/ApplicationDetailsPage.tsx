@@ -110,7 +110,7 @@ export function ApplicationDetailsPage() {
 
   // The sections: tabs on a wide screen, stacked on a phone
   const sections: TabItem<DetailsTab>[] = application === null ? [] : [
-    { id: 'overview', label: 'Overview', content: <OverviewSection application={application} /> },
+    { id: 'overview', label: 'Overview', content: <OverviewSection application={application} canWrite={canWrite} /> },
     {
       id: 'pipeline',
       label: 'Pipeline',
