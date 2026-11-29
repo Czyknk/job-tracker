@@ -1,11 +1,16 @@
-import { useState, type Dispatch, type SetStateAction } from 'react'
+import { useId, useState, type Dispatch, type SetStateAction } from 'react'
 import { problemMessage } from '../../../shared/api/http'
-import { DOCUMENT_TYPE_LABELS } from '../../../shared/labels'
+import { DOCUMENT_TYPE_LABELS, optionsOf } from '../../../shared/labels'
+import type { MenuAction } from '../../../shared/ui/ActionMenu'
+import { useToast } from '../../../shared/ui/useToast'
 import { useAuth } from '../../auth/useAuth'
 import { attachDocument, detachDocument } from '../../documents/applicationDocumentApi'
+import { DocumentRow } from '../../documents/components/DocumentRow'
 import { downloadDocument } from '../../documents/documentApi'
+import { newestFirst } from '../../documents/documentChoice'
 import type { DocumentResponse } from '../../documents/documentTypes'
 import type { ApplicationResponse } from '../applicationTypes'
+import styles from './DocumentsSection.module.css'
 
 interface DocumentsSectionProps {
   application: ApplicationResponse
@@ -15,7 +20,7 @@ interface DocumentsSectionProps {
   canWrite: boolean
 }
 
-/** The documents attached to the application, with download, detach and attach from the library. */
+/** The documents sent with the application, with Download and Detach in "⋯", and attaching from the library. */
 export function DocumentsSection({
   application,
   applicationDocuments,
@@ -24,34 +29,67 @@ export function DocumentsSection({
   canWrite,
 }: DocumentsSectionProps) {
   const { accessToken } = useAuth()
+  const toast = useToast()
+  const selectId = useId()
   const [selectedDocumentId, setSelectedDocumentId] = useState<number | ''>('')
+  const [attaching, setAttaching] = useState(false)
   const [error, setError] = useState('')
 
-  async function attach() {
-    if (!accessToken || selectedDocumentId === '') return
+  // Active library documents not attached yet, by type (CVs first), newest first
+  const attachable = libraryDocuments
+    .filter((document) => !document.archived)
+    .filter((document) => !applicationDocuments.some((attached) => attached.id === document.id))
+    .sort(newestFirst)
+
+  async function attach(document: DocumentResponse, announce = true) {
+    if (!accessToken) return
+    setAttaching(true)
     setError('')
     try {
-      await attachDocument(application.id, selectedDocumentId, accessToken)
-      const attached = libraryDocuments.find((document) => document.id === selectedDocumentId)
-      if (attached) {
-        setApplicationDocuments((current) => [...current, attached])
-      }
+      await attachDocument(application.id, document.id, accessToken)
+      setApplicationDocuments((current) => [...current.filter((item) => item.id !== document.id), document])
       setSelectedDocumentId('')
+      if (announce) toast.show({ message: `Attached "${document.name}"` })
     } catch (requestError) {
       setError(problemMessage(requestError, 'Unable to attach the document.'))
+    } finally {
+      setAttaching(false)
     }
   }
 
-  async function detach(documentId: number) {
+  async function detach(document: DocumentResponse) {
     if (!accessToken) return
     setError('')
     try {
-      await detachDocument(application.id, documentId, accessToken)
-      setApplicationDocuments((current) => current.filter((document) => document.id !== documentId))
+      await detachDocument(application.id, document.id, accessToken)
+      setApplicationDocuments((current) => current.filter((item) => item.id !== document.id))
+      toast.show({
+        message: `Detached "${document.name}"`,
+        action: { label: 'Undo', onAction: () => void attach(document, false) },
+      })
     } catch (requestError) {
       setError(problemMessage(requestError, 'Unable to detach the document.'))
     }
   }
+
+  function actionsFor(document: DocumentResponse): MenuAction[] {
+    const actions: MenuAction[] = []
+    if (document.hasFile) {
+      actions.push({
+        label: 'Download',
+        onSelect: () => {
+          if (!accessToken) return
+          downloadDocument(document, accessToken).catch(() => {
+            toast.show({ message: `Unable to download "${document.name}".` })
+          })
+        },
+      })
+    }
+    if (canWrite) actions.push({ label: 'Detach', onSelect: () => void detach(document) })
+    return actions
+  }
+
+  const selected = attachable.find((document) => document.id === selectedDocumentId)
 
   return (
     <section className="pipeline-section" aria-labelledby="documents-title">
@@ -64,67 +102,49 @@ export function DocumentsSection({
 
       {error && <p className="form-error" role="alert">{error}</p>}
 
-      {applicationDocuments.length === 0
-        ? <p>No documents are attached to this application.</p>
-        : (
-          <div className="application-list">
-            {applicationDocuments.map((document) => (
-              <article className="document-row" key={document.id}>
-                <div>
-                  <strong>{document.name}</strong>
-                  <span>{DOCUMENT_TYPE_LABELS[document.type]}</span>
-                </div>
-                <div className="document-actions">
-                  {document.hasFile && (
-                    <button
-                      type="button"
-                      className="button-secondary"
-                      onClick={() => {
-                        if (accessToken) {
-                          void downloadDocument(document, accessToken)
-                        }
-                      }}
-                    >
-                      Download
-                    </button>
-                  )}
-                  {canWrite && (
-                    <button type="button" className="button-secondary" onClick={() => void detach(document.id)}>
-                      Detach
-                    </button>
-                  )}
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
+      {applicationDocuments.length === 0 ? (
+        <p className={styles.empty}>No documents are attached to this application.</p>
+      ) : (
+        <div className={styles.list}>
+          {applicationDocuments.map((document) => (
+            <DocumentRow key={document.id} document={document} actions={actionsFor(document)} />
+          ))}
+        </div>
+      )}
 
       {canWrite && (
-        <div className="attach-document">
-          <label>
-            Document
-            <select
-              value={selectedDocumentId}
-              onChange={(event) => setSelectedDocumentId(event.target.value ? Number(event.target.value) : '')}
-            >
-              <option value="">Select document</option>
-              {libraryDocuments
-                .filter((document) => !document.archived)
-                .filter((document) => !applicationDocuments.some((attached) => attached.id === document.id))
-                .map((document) => (
-                  <option key={document.id} value={document.id}>
-                    {document.name} ({DOCUMENT_TYPE_LABELS[document.type]})
-                  </option>
-                ))}
-            </select>
-          </label>
+        <div className={styles.attach}>
+          <label htmlFor={selectId}>Attach from the library</label>
+          <select
+            id={selectId}
+            value={selectedDocumentId}
+            onChange={(event) => setSelectedDocumentId(event.target.value ? Number(event.target.value) : '')}
+            disabled={attachable.length === 0}
+          >
+            <option value="">
+              {attachable.length === 0 ? 'Every active document is attached' : 'Select a document'}
+            </option>
+            {optionsOf(DOCUMENT_TYPE_LABELS).map((type) => {
+              const ofType = attachable.filter((document) => document.type === type)
+              if (ofType.length === 0) return null
+              return (
+                <optgroup key={type} label={DOCUMENT_TYPE_LABELS[type]}>
+                  {ofType.map((document) => (
+                    <option key={document.id} value={document.id}>{document.name}</option>
+                  ))}
+                </optgroup>
+              )
+            })}
+          </select>
           <button
             type="button"
             className="button-primary"
-            disabled={selectedDocumentId === ''}
-            onClick={() => void attach()}
+            disabled={!selected || attaching}
+            onClick={() => {
+              if (selected) void attach(selected)
+            }}
           >
-            Attach
+            {attaching ? 'Attaching...' : 'Attach'}
           </button>
         </div>
       )}

@@ -1,0 +1,25 @@
+.empty {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* Label above, then the select and the button side by side */
+.attach {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-1) var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.attach label {
+  grid-column: 1 / -1;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
