@@ -17,6 +17,7 @@ import { SummariesSection } from '../details/SummariesSection'
 import { useApplicationDetails } from '../details/useApplicationDetails'
 import { useStatusActions } from '../details/useStatusActions'
 import { SUMMARIES_TITLE_ID, useSummaryGeneration } from '../details/useSummaryGeneration'
+import { useSummaryVersions } from '../details/useSummaryVersions'
 import type { DetailsNavigationState } from '../navigationState'
 
 type DetailsTab = 'overview' | 'pipeline' | 'prepare' | 'documents'
@@ -42,6 +43,7 @@ export function ApplicationDetailsPage() {
   const details = useApplicationDetails(numericApplicationId, !invalidId)
   const statusActions = useStatusActions(details)
   const summaryGeneration = useSummaryGeneration(details, showSummaries)
+  const summaryVersions = useSummaryVersions(details)
   const { application, setApplication } = details
   // Requests from other pages (quick add: AI summary, Today: apply) are carried out once per arrival
   const navigationHandled = useRef(false)
@@ -138,7 +140,8 @@ export function ApplicationDetailsPage() {
             onSaved={setApplication}
           />
           <SummariesSection
-            summaries={details.summaries}
+            application={application}
+            versions={summaryVersions}
             generation={summaryGeneration}
             canWrite={canWrite}
           />

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { problemMessage } from '../../../shared/api/http'
+import { isAiUnavailable, problemMessage } from '../../../shared/api/http'
 import { useToast } from '../../../shared/ui/useToast'
 import { useAuth } from '../../auth/useAuth'
 import { generateOfferSummary } from '../../documents/summaryApi'
@@ -8,12 +8,18 @@ import type { ApplicationDetails } from './useApplicationDetails'
 /** The id of the summaries heading, which "Show" in the toast scrolls to. */
 export const SUMMARIES_TITLE_ID = 'summaries-title'
 
+/** Shown instead of an error when the server has no AI provider. */
+export const SUMMARIES_UNAVAILABLE_MESSAGE = 'AI summaries are not set up on this server.'
+
 export interface SummaryGeneration {
   generating: boolean
   error: string
+  /** The server has no AI provider: Generate stays off and a neutral note replaces the error. */
+  unavailable: boolean
   /**
-   * Generates an AI summary. With announce (after quick add) the progress and the result also come as toasts,
-   * because the summaries section is far down the page.
+   * Generates an AI summary. With announce (after quick add) the progress and errors also come as toasts,
+   * because the user did not press anything on this page. The result always does, since generating takes a
+   * while and the user may have moved on.
    */
   generate: (announce?: boolean) => Promise<void>
 }
@@ -27,7 +33,8 @@ export function useSummaryGeneration(details: ApplicationDetails, showSummaries:
   const toast = useToast()
   const [generating, setGenerating] = useState(false)
   const [error, setError] = useState('')
-  const { application, setSummaries } = details
+  const [unavailable, setUnavailable] = useState(false)
+  const { application, summaries, setSummaries } = details
 
   async function generate(announce = false) {
     if (!accessToken || !application) return
@@ -38,13 +45,19 @@ export function useSummaryGeneration(details: ApplicationDetails, showSummaries:
     try {
       const summary = await generateOfferSummary(application.id, accessToken)
       setSummaries((current) => [summary, ...current])
-      if (announce) {
-        toast.show({
-          message: 'AI summary ready',
-          action: { label: 'Show', onAction: showSummaries },
-        })
-      }
+      toast.show({
+        // A pinned summary stays current, so the new version lands under "Earlier versions"
+        message: summaries.some((existing) => existing.pinned)
+          ? 'New AI summary ready; your pinned summary stays current'
+          : 'AI summary ready',
+        action: { label: 'Show', onAction: showSummaries },
+      })
     } catch (requestError) {
+      if (isAiUnavailable(requestError)) {
+        setUnavailable(true)
+        if (announce) toast.show({ message: SUMMARIES_UNAVAILABLE_MESSAGE })
+        return
+      }
       const message = problemMessage(requestError, 'Unable to generate the summary.')
       setError(message)
       if (announce) toast.show({ message: `AI summary failed: ${message}` })
@@ -53,5 +66,5 @@ export function useSummaryGeneration(details: ApplicationDetails, showSummaries:
     }
   }
 
-  return { generating, error, generate }
+  return { generating, error, unavailable, generate }
 }

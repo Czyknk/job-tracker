@@ -1,0 +1,87 @@
+.empty {
+  margin: var(--space-3) 0 0;
+  color: var(--text-muted);
+}
+
+.note {
+  margin: var(--space-3) 0 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+  padding: var(--space-2) var(--space-3);
+}
+
+.card {
+  margin-top: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  padding: var(--space-4);
+}
+
+.card:focus-visible {
+  outline-offset: 2px;
+}
+
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-3);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  /* Centres the line against the 44px menu button */
+  min-height: var(--touch-target);
+  color: var(--text-subtle);
+  font-size: var(--font-size-sm);
+}
+
+.pinned {
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-weight: 700;
+  padding: 0 var(--space-2);
+}
+
+.text {
+  margin: var(--space-2) 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.editor {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.editor textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+.earlier {
+  margin-top: var(--space-4);
+}
+
+.earlier > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  color: var(--accent-strong);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.list .card {
+  background: var(--surface-muted);
+}
