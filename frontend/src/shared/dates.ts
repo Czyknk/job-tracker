@@ -14,6 +14,9 @@ const dateTimeFormat = new Intl.DateTimeFormat(LOCALE, {
   minute: '2-digit',
 })
 const relativeFormat = new Intl.RelativeTimeFormat('en', { numeric: 'auto' })
+const longDateFormat = new Intl.DateTimeFormat(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' })
+const dayFormat = new Intl.DateTimeFormat(LOCALE, { weekday: 'short', day: 'numeric', month: 'short' })
+const timeFormat = new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2-digit' })
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000
 
@@ -62,6 +65,33 @@ export function daysAgo(value: string, now: Date = new Date()): number {
   const startOfThen = Date.UTC(then.getFullYear(), then.getMonth(), then.getDate())
   const startOfToday = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
   return Math.round((startOfToday - startOfThen) / MS_PER_DAY)
+}
+
+/** "Sunday, 29 November" for a Date (the heading of the Today view). */
+export function formatLongDate(date: Date): string {
+  return longDateFormat.format(date)
+}
+
+/** "Today", "Tomorrow", or "Tue, 2 Dec": a day heading for an instant or a plain date. */
+export function formatDayHeading(value: string, now: Date = new Date()): string {
+  const offset = -daysAgo(value, now)
+  if (offset === 0) return 'Today'
+  if (offset === 1) return 'Tomorrow'
+  return dayFormat.format(parse(value))
+}
+
+/** "09:30" for an instant, in local time. */
+export function formatTime(value: string): string {
+  return timeFormat.format(parse(value))
+}
+
+/** "just now", "5 minutes ago", "2 hours ago", then calendar days ("yesterday", "3 days ago"). */
+export function relativeTime(value: string, now: Date = new Date()): string {
+  const minutes = Math.round((now.getTime() - parse(value).getTime()) / 60_000)
+  if (minutes < 1) return 'just now'
+  if (minutes < 60) return relativeFormat.format(-minutes, 'minute')
+  if (minutes < 12 * 60) return relativeFormat.format(-Math.round(minutes / 60), 'hour')
+  return relativeDays(value, now)
 }
 
 /** "today", "yesterday", "3 days ago", "in 2 days". */
