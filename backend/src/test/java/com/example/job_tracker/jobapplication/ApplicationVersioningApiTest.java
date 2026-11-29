@@ -34,6 +34,8 @@ class ApplicationVersioningApiTest {
     @Autowired
     private EntityManager entityManager;
 
+    private static final String STALE_VERSION_TYPE = "urn:job-tracker:problem:stale-version";
+
     private MockMvc mockMvc;
 
     @BeforeEach
@@ -73,7 +75,8 @@ class ApplicationVersioningApiTest {
         // the computer still holds version 0
         mockMvc.perform(put("/api/applications/{id}", id).contentType(MediaType.APPLICATION_JSON)
                         .content(updateBody(companyId, 0, "edited on the computer")))
-                .andExpect(status().isConflict());
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.type").value(STALE_VERSION_TYPE));
 
         mockMvc.perform(get("/api/applications/{id}", id))
                 .andExpect(jsonPath("$.version").value(1))
@@ -82,6 +85,22 @@ class ApplicationVersioningApiTest {
                         .content(updateBody(companyId, 1, "merged by hand")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.version").value(2));
+    }
+
+    @Test
+    void aBusinessRuleConflictIsNotAStaleVersion() throws Exception {
+        long id = createApplication(createCompany("Rule Co"));
+        mockMvc.perform(post("/api/applications/{id}/status", id).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":\"HR_SCREEN\",\"changedAt\":\"2025-01-02T10:00:00Z\"}"))
+                .andExpect(status().isCreated());
+
+        // a final status dated before the latest stage breaks a rule; reloading would not help
+        mockMvc.perform(post("/api/applications/{id}/status", id).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":\"REJECTED\",\"changedAt\":\"2025-01-01T10:00:00Z\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.title").value("Conflict"))
+                // the default type (about:blank) is left out of the JSON
+                .andExpect(jsonPath("$.type").doesNotExist());
     }
 
     @Test

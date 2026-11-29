@@ -3,6 +3,7 @@ package com.example.job_tracker.jobapplication;
 import com.example.job_tracker.common.exceptions.BadRequestException;
 import com.example.job_tracker.common.exceptions.ConflictException;
 import com.example.job_tracker.common.exceptions.ResourceNotFoundException;
+import com.example.job_tracker.common.exceptions.StaleVersionException;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -207,7 +208,7 @@ public class JobApplicationService {
     public JobApplication update(Long id, UpdateJobApplicationRequest request) {
         JobApplication application = get(id);
         if (!application.getVersion().equals(request.version())) {
-            throw new ConflictException("The application was modified in the meantime; reload it and try again");
+            throw new StaleVersionException("The application was modified in the meantime; reload it and try again");
         }
         if (request.dateApplied() != null && request.dateApplied().isBefore(request.dateFound())) {
             throw new BadRequestException("dateApplied cannot be before dateFound");
