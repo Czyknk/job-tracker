@@ -91,7 +91,7 @@ Full request/response details are in Swagger UI.
 | Applications | `POST/GET /applications` (POST takes `companyId` or `companyName`, creating the company if needed), `GET /applications/duplicates?offerUrl=…&companyId=…&position=…` (hint for quick add), `GET/PUT/DELETE /applications/{id}`, `POST /applications/{id}/status`, `POST /applications/{id}/apply`, `GET /applications/{id}/history`, `PUT /applications/{id}/notes`, `PUT /applications/{id}/next-step`, `POST /applications/{id}/archive`, `POST /applications/{id}/unarchive` |
 | Contacts | `POST/GET /contacts`, `GET/PUT/DELETE /contacts/{id}`, `PUT/DELETE /applications/{id}/history/{entryId}/contacts/{contactId}` |
 | Status history corrections | `PUT/DELETE /applications/{id}/history/{entryId}` |
-| Documents | `POST/GET /documents`, `POST /documents/upload`, `GET/PUT/DELETE /documents/{id}`, `GET /documents/{id}/file` |
+| Documents | `POST/GET /documents`, `POST /documents/upload`, `GET/PUT/DELETE /documents/{id}`, `GET /documents/{id}/file`, `GET /documents/{id}/applications` (where it was used) |
 | Application documents | `GET /applications/{id}/documents`, `PUT/DELETE /applications/{id}/documents/{documentId}` |
 | AI summaries | `POST/GET /applications/{id}/summaries`, `GET /applications/{id}/summaries/latest`, `PUT/DELETE /applications/{id}/summaries/{summaryId}`, `PUT/DELETE /applications/{id}/summaries/{summaryId}/pin` |
 

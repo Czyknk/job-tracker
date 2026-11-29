@@ -1,9 +1,13 @@
 package com.example.job_tracker.jobapplication.documents;
 
+import com.example.job_tracker.document.Document;
+import com.example.job_tracker.document.DocumentService;
+import com.example.job_tracker.document.DocumentUsage;
 import com.example.job_tracker.document.dto.DocumentResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -21,11 +25,17 @@ import org.springframework.web.bind.annotation.RestController;
 public class ApplicationDocumentController {
 
     private final ApplicationDocumentService service;
+    private final DocumentService documentService;
 
     @GetMapping
     @Operation(summary = "List documents attached to an application (CVs first, then by name)")
     public List<DocumentResponse> list(@PathVariable Long applicationId) {
-        return service.list(applicationId).stream().map(DocumentResponse::from).toList();
+        List<Document> documents = service.list(applicationId);
+        Map<Long, DocumentUsage> usage = documentService.usageOf(documents);
+        return documents.stream()
+                .map(document -> DocumentResponse.from(
+                        document, usage.getOrDefault(document.getId(), DocumentUsage.NONE)))
+                .toList();
     }
 
     @PutMapping("/{documentId}")

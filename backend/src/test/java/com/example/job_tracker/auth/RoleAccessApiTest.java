@@ -67,6 +67,9 @@ class RoleAccessApiTest {
         mockMvc.perform(get("/api/applications/duplicates").header(HttpHeaders.AUTHORIZATION, token)
                         .param("position", "Dev"))
                 .andExpect(status().isOk());
+        // 404 for a missing document means the request got past authorization
+        mockMvc.perform(get("/api/documents/999999/applications").header(HttpHeaders.AUTHORIZATION, token))
+                .andExpect(status().isNotFound());
     }
 
     @Test
