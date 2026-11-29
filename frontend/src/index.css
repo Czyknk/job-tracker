@@ -896,6 +896,34 @@ select,
   margin-top: var(--space-5);
 }
 
+.conflict-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  border: 1px solid var(--warning-border);
+  border-radius: var(--radius-md);
+  background: var(--warning-bg);
+  color: var(--warning-fg);
+  padding: var(--space-4);
+}
+
+.conflict-notice p {
+  margin: 0;
+}
+
+.conflict-notice .state-title {
+  color: var(--warning-fg);
+  font-weight: 700;
+}
+
+.conflict-notice .state-message {
+  max-width: 60ch;
+  margin-top: var(--space-1);
+}
+
 /* App shell: mobile bottom bar by default, sidebar from 900px (shared/layout/AppShell) */
 .shell {
   min-height: 100vh;

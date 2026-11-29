@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ApiError, problemMessage } from '../../../shared/api/http'
+import { isStaleVersion, problemMessage } from '../../../shared/api/http'
+import { ConflictNotice } from '../../../shared/ui/ConflictNotice'
 import { useAuth } from '../../auth/useAuth'
 import { listCompanies } from '../../companies/companyApi'
 import type { CompanyResponse } from '../../companies/companyTypes'
@@ -24,6 +25,10 @@ export function ApplicationFormPage() {
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
+  const [conflict, setConflict] = useState(false)
+  const [reloading, setReloading] = useState(false)
+  // Part of the form's key: "Reload" always remounts the form, even if the version did not change
+  const [formRevision, setFormRevision] = useState(0)
 
   useEffect(() => {
     if (!accessToken || invalidId) return
@@ -58,6 +63,7 @@ export function ApplicationFormPage() {
 
     setSubmitting(true)
     setError('')
+    setConflict(false)
 
     try {
       const saved = isEdit
@@ -65,19 +71,29 @@ export function ApplicationFormPage() {
         : await createApplication(request, accessToken)
       navigate(`/applications/${saved.id}`)
     } catch (requestError) {
-      if (requestError instanceof ApiError && requestError.status === 409) {
-        try {
-          const refreshed = await getApplication(numericApplicationId, accessToken)
-          setApplication(refreshed)
-          setError('This application was changed elsewhere. It has been reloaded.')
-        } catch {
-          setError('This application was changed elsewhere, reload it before saving.')
-        }
+      // Only an outdated version is solved by reloading; other conflicts (business rules) keep the edits
+      if (isStaleVersion(requestError)) {
+        setConflict(true)
       } else {
         setError(problemMessage(requestError, 'Unable to save the application.'))
       }
     } finally {
       setSubmitting(false)
+    }
+  }
+
+  async function handleReload() {
+    if (!accessToken) return
+    setReloading(true)
+    try {
+      setApplication(await getApplication(numericApplicationId, accessToken))
+      setFormRevision((current) => current + 1)
+      setConflict(false)
+      setError('')
+    } catch (requestError) {
+      setError(problemMessage(requestError, 'Unable to reload the application.'))
+    } finally {
+      setReloading(false)
     }
   }
 
@@ -106,6 +122,10 @@ export function ApplicationFormPage() {
       <p className="eyebrow">Applications</p>
       <h1>{isEdit ? 'Edit application' : 'Add application'}</h1>
 
+      {conflict && (
+        <ConflictNotice subject="This application" reloading={reloading} onReload={() => void handleReload()} />
+      )}
+
       {loading
         ? <p>Loading form...</p>
         : companies.length === 0
@@ -118,7 +138,7 @@ export function ApplicationFormPage() {
           )
           : (
             <ApplicationForm
-              key={application ? `${application.id}-${application.version}` : 'new'}
+              key={application ? `${application.id}-${application.version}-${formRevision}` : 'new'}
               application={application}
               companies={companies}
               submitting={submitting}

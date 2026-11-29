@@ -99,3 +99,11 @@ export function problemMessage(error: unknown, fallback: string): string {
 export function isNotFound(error: unknown): boolean {
   return error instanceof ApiError && error.status === 404
 }
+
+/** ProblemDetail type the backend uses for an outdated version (optimistic locking). */
+const STALE_VERSION_TYPE = 'urn:job-tracker:problem:stale-version'
+
+/** The save was rejected because someone changed the resource since it was read; reloading helps. */
+export function isStaleVersion(error: unknown): boolean {
+  return error instanceof ApiError && error.problem.type === STALE_VERSION_TYPE
+}
