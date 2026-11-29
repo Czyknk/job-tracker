@@ -36,7 +36,7 @@ import type {
   RecruitmentStatus,
   StatusHistoryResponse,
 } from '../applicationTypes'
-import { formatDateTime, fromDateTimeLocal, toDateTimeLocal } from '../../../shared/dates'
+import { formatDateTime, fromDateTimeLocal, relativeDays, toDateTimeLocal } from '../../../shared/dates'
 import {
   DOCUMENT_TYPE_LABELS,
   EMPLOYMENT_TYPE_LABELS,
@@ -386,6 +386,23 @@ export function ApplicationDetailsPage() {
           {application.archived && (
             <span className="status-badge status-archived">ARCHIVED</span>
           )}
+
+          <p className="next-step-summary">
+            <strong>Next step:</strong>
+            {application.nextStepAt || application.nextStepNote ? (
+              <>
+                {application.nextStepNote && <span>{application.nextStepNote}</span>}
+                {application.nextStepAt && (
+                  <time dateTime={application.nextStepAt}>
+                    {formatDateTime(application.nextStepAt)}{' '}
+                    <span className="muted">({relativeDays(application.nextStepAt)})</span>
+                  </time>
+                )}
+              </>
+            ) : (
+              <span className="muted">None planned</span>
+            )}
+          </p>
 
           <dl className="company-details application-details">
             <div><dt>Source</dt><dd>{JOB_SOURCE_LABELS[application.source]}</dd></div>
