@@ -186,7 +186,7 @@ public class DemoDataSeeder {
                                        Instant nextStepAt, String nextStepNote) {
         LocalDate today = LocalDate.now(clock);
         return applicationService.create(new CreateJobApplicationRequest(
-                company.getId(), position,
+                company.getId(), null, position,
                 "https://careers." + company.getName().toLowerCase().replace(' ', '-') + ".example/jobs",
                 source, location, workMode, employmentType, seniority, salary, description,
                 deadlineInDays == null ? null : today.plusDays(deadlineInDays),

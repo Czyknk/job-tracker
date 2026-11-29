@@ -182,8 +182,12 @@ public class JobApplicationService {
 
     @Transactional
     public JobApplication create(CreateJobApplicationRequest request) {
-        Company company = companyRepository.findById(request.companyId())
-                .orElseThrow(() -> new ResourceNotFoundException("Company", request.companyId()));
+        LocalDate dateFound = request.dateFound() != null ? request.dateFound() : LocalDate.now(clock);
+        // Checked before the company is resolved, so an invalid request never creates a company
+        if (request.dateApplied() != null && request.dateApplied().isBefore(dateFound)) {
+            throw new BadRequestException("dateApplied cannot be before dateFound");
+        }
+        Company company = resolveCompany(request.companyId(), request.companyName());
         JobApplication application = new JobApplication(company, request.position());
         application.setOfferUrl(request.offerUrl());
         if (request.source() != null) {
@@ -199,15 +203,30 @@ public class JobApplicationService {
         application.setRawDescription(request.rawDescription());
         application.setDeadline(request.deadline());
         application.setNotes(blankToNull(request.notes()));
-        application.setDateFound(request.dateFound() != null ? request.dateFound() : LocalDate.now(clock));
-        if (request.dateApplied() != null
-                && request.dateApplied().isBefore(application.getDateFound())) {
-            throw new BadRequestException("dateApplied cannot be before dateFound");
-        }
+        application.setDateFound(dateFound);
         application.setDateApplied(request.dateApplied());
         application.setNextStepAt(request.nextStepAt());
         application.setNextStepNote(blankToNull(request.nextStepNote()));
         return create(application);
+    }
+
+    /**
+     * The company of a new application: by id, or by name (an existing one, ignoring case and surrounding spaces,
+     * otherwise a new one). Creating it here keeps it in the application's transaction: if saving the
+     * application fails, no company is left behind.
+     */
+    private Company resolveCompany(Long companyId, String companyName) {
+        boolean byName = companyName != null && !companyName.isBlank();
+        if ((companyId == null) == !byName) {
+            throw new BadRequestException("Give either companyId or companyName");
+        }
+        if (companyId != null) {
+            return companyRepository.findById(companyId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Company", companyId));
+        }
+        String name = companyName.trim();
+        return companyRepository.findFirstByNameIgnoreCase(name)
+                .orElseGet(() -> companyRepository.save(new Company(name)));
     }
 
     @Transactional(readOnly = true)

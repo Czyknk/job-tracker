@@ -839,10 +839,15 @@ export interface components {
         CreateJobApplicationRequest: {
             /**
              * Format: int64
-             * @description Id of an existing company
+             * @description Id of an existing company; give this or companyName
              * @example 1
              */
-            companyId: number;
+            companyId?: number | null;
+            /**
+             * @description Company name instead of companyId: an existing company with this name (ignoring case) is used, otherwise it is created together with the application
+             * @example Acme
+             */
+            companyName?: string | null;
             /** @example Junior Java Developer */
             position: string;
             offerUrl?: string | null;

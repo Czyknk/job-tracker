@@ -111,9 +111,8 @@ class JobApplicationApiTest {
     void returnsValidationErrorsForInvalidRequest() throws Exception {
         mockMvc.perform(post("/api/applications")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"position\":\"\"}"))
+                        .content("{\"companyId\":1,\"position\":\"\"}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors.companyId").exists())
                 .andExpect(jsonPath("$.errors.position").exists());
     }
 
