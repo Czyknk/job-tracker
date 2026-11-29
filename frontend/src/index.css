@@ -48,6 +48,69 @@ select,
   min-height: 100vh;
 }
 
+/* Form controls: one base style for every text-like field, so no form is left with browser defaults */
+input:not([type='checkbox'], [type='radio'], [type='file']),
+select,
+textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+/* Single-line controls share one height, date and date-time pickers included */
+input:not([type='checkbox'], [type='radio'], [type='file']),
+select {
+  height: var(--touch-target);
+  padding: 0 12px;
+}
+
+textarea {
+  padding: 10px 12px;
+  resize: vertical;
+}
+
+input[type='file'] {
+  width: 100%;
+  min-height: var(--touch-target);
+  color: var(--text-muted);
+  font: inherit;
+}
+
+input[type='file']::file-selector-button {
+  min-height: var(--touch-target);
+  margin-right: var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  padding: 0 14px;
+}
+
+/* A label above its field; start-aligned so fields in one grid row line up, shrinkable inside grids */
+.login-card label,
+.company-form label,
+.application-filters label,
+.application-form label,
+.status-form label,
+.attach-document label,
+.modal-body label,
+.stack-form label {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
+
 .centered-page {
   min-height: 100vh;
   display: grid;
@@ -78,24 +141,6 @@ select,
 .login-card h1 {
   margin: 0;
   line-height: 1.1;
-}
-
-.login-card label {
-  display: grid;
-  gap: 6px;
-  color: var(--text-secondary);
-  font-size: var(--font-size-md);
-  font-weight: 600;
-}
-
-.login-card input {
-  width: 100%;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  padding: 11px 12px;
 }
 
 .login-card button {
@@ -267,6 +312,8 @@ select,
   color: var(--on-accent);
 }
 
+.button-primary:disabled,
+.button-secondary:disabled,
 .button-danger:disabled {
   cursor: wait;
   opacity: 0.65;
@@ -340,29 +387,6 @@ select,
   margin-top: 24px;
 }
 
-.company-form label {
-  display: grid;
-  gap: 6px;
-  color: var(--text-secondary);
-  font-size: var(--font-size-md);
-  font-weight: 600;
-}
-
-.company-form input,
-.company-form textarea {
-  width: 100%;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  padding: 11px 12px;
-}
-
-.company-form textarea {
-  resize: vertical;
-}
-
 .form-actions {
   display: flex;
   justify-content: flex-end;
@@ -374,32 +398,6 @@ select,
   grid-template-columns: repeat(2, minmax(0, 220px));
   gap: 12px;
   margin-bottom: 24px;
-}
-
-.application-filters label,
-.application-form label {
-  display: grid;
-  gap: 6px;
-  color: var(--text-secondary);
-  font-size: var(--font-size-md);
-  font-weight: 600;
-}
-
-.application-filters select,
-.application-form input,
-.application-form select,
-.application-form textarea {
-  width: 100%;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  padding: 10px 12px;
-}
-
-.application-form textarea {
-  resize: vertical;
 }
 
 .application-form {
@@ -547,17 +545,6 @@ select,
   gap: 10px;
 }
 
-.notes-editor textarea {
-  width: 100%;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  padding: 10px 12px;
-  resize: vertical;
-}
-
 .notes-editor .button-primary {
   justify-self: start;
 }
@@ -667,32 +654,6 @@ select,
   padding: 18px;
 }
 
-.status-form label,
-.status-form textarea,
-.status-form select,
-.status-form input {
-  width: 100%;
-}
-
-.status-form label {
-  display: grid;
-  gap: 6px;
-  color: var(--text-secondary);
-  font-size: var(--font-size-md);
-  font-weight: 600;
-}
-
-.status-form input,
-.status-form select,
-.status-form textarea {
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  padding: 10px 12px;
-}
-
 .contact-selection {
   display: flex;
   flex-wrap: wrap;
@@ -766,24 +727,6 @@ select,
   align-items: end;
   gap: 12px;
   margin-top: 20px;
-}
-
-.attach-document label {
-  display: grid;
-  gap: 6px;
-  color: var(--text-secondary);
-  font-size: var(--font-size-md);
-  font-weight: 600;
-}
-
-.attach-document select {
-  width: 100%;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  padding: 10px 12px;
 }
 
 .summary-list {
@@ -1160,29 +1103,6 @@ select,
   padding: var(--space-5);
 }
 
-.modal-body label {
-  display: grid;
-  gap: 6px;
-  color: var(--text-secondary);
-  font-size: var(--font-size-md);
-  font-weight: 600;
-}
-
-.modal-body input:not([type='checkbox'], [type='radio']),
-.modal-body textarea {
-  width: 100%;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  padding: 10px 12px;
-}
-
-.modal-body textarea {
-  resize: vertical;
-}
-
 .modal-header h2 {
   margin: 0;
 }
@@ -1356,26 +1276,14 @@ select,
   max-width: 420px;
 }
 
-.stack-form label {
-  display: grid;
-  gap: 6px;
-  color: var(--text-secondary);
-  font-size: var(--font-size-md);
-  font-weight: 600;
-}
-
-.stack-form input {
-  width: 100%;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  padding: 10px 12px;
-}
-
 .stack-form button {
   justify-self: start;
+}
+
+@media (max-width: 560px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 640px) {

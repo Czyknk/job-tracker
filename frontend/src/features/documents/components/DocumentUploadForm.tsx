@@ -83,7 +83,7 @@ export function DocumentUploadForm({
         <button type="button" className="button-secondary" onClick={onCancel}>
           Cancel
         </button>
-        <button type="submit" disabled={submitting}>
+        <button type="submit" className="button-primary" disabled={submitting}>
           {submitting ? 'Uploading...' : 'Upload document'}
         </button>
       </div>
