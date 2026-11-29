@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { isNotFound, problemMessage } from '../../../shared/api/http'
 import { ErrorState, LoadingState } from '../../../shared/ui/PageStates'
@@ -25,6 +25,7 @@ import {
   getApplicationHistory,
   deleteHistoryEntry,
   updateHistoryEntry,
+  updateApplicationNextStep,
   updateApplicationNotes,
   archiveApplication,
   unarchiveApplication,
@@ -47,8 +48,15 @@ import {
   SENIORITY_LABELS,
   WORK_MODE_LABELS,
 } from '../../../shared/labels'
-import { isFinalStatus, RECRUITMENT_STATUSES, statusLabel } from '../../../shared/status/status'
+import {
+  isFinalStatus,
+  nextStatusOptions,
+  RECRUITMENT_STATUSES,
+  statusLabel,
+} from '../../../shared/status/status'
 import { StatusBadge } from '../../../shared/status/StatusBadge'
+import { useToast } from '../../../shared/ui/useToast'
+import { NextStepDialog, type NextStepDecision } from '../components/NextStepDialog'
 
 export function ApplicationDetailsPage() {
   const { applicationId } = useParams()
@@ -65,12 +73,9 @@ export function ApplicationDetailsPage() {
   const [reloadKey, setReloadKey] = useState(0)
   const [history, setHistory] = useState<StatusHistoryResponse[]>([])
   const [contacts, setContacts] = useState<ContactResponse[]>([])
-  const [newStatus, setNewStatus] = useState<RecruitmentStatus>('APPLIED')
-  const [changedAt, setChangedAt] = useState('')
-  const [statusNote, setStatusNote] = useState('')
-  const [selectedContactIds, setSelectedContactIds] = useState<number[]>([])
-  const [statusSubmitting, setStatusSubmitting] = useState(false)
-  const [statusError, setStatusError] = useState('')
+  const [nextStepOpen, setNextStepOpen] = useState(false)
+  const nextStepButtonRef = useRef<HTMLButtonElement>(null)
+  const toast = useToast()
   const [applicationDocuments, setApplicationDocuments] = useState<DocumentResponse[]>([])
   const [libraryDocuments, setLibraryDocuments] = useState<DocumentResponse[]>([])
   const [selectedDocumentId, setSelectedDocumentId] = useState<number | ''>('')
@@ -113,7 +118,6 @@ export function ApplicationDetailsPage() {
         setApplicationDocuments(applicationDocumentsResult)
         setLibraryDocuments(libraryDocumentsResult)
         setSummaries(summariesResult)
-        setNewStatus(applicationResult.currentStatus)
         const contactResult = await listContacts(accessToken, applicationResult.companyId)
         if (active) setContacts(contactResult)
       })
@@ -153,30 +157,64 @@ export function ApplicationDetailsPage() {
     }
   }
 
-  async function handleStatusSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
+  function closeNextStep() {
+    setNextStepOpen(false)
+    // The dialog is unmounted, so bring focus back to the button that opened it
+    requestAnimationFrame(() => nextStepButtonRef.current?.focus())
+  }
+
+  /** Runs the dialog's decision; throws if the status change fails, so the dialog can show why. */
+  async function handleNextStep(decision: NextStepDecision) {
     if (!accessToken || !application) return
+    const applicationId = application.id
+    const previousNextStep = { nextStepAt: application.nextStepAt, nextStepNote: application.nextStepNote }
 
-    setStatusSubmitting(true)
-    setStatusError('')
+    const entry = await changeApplicationStatus(applicationId, {
+      status: decision.status,
+      changedAt: decision.changedAt,
+      note: decision.note,
+      contactIds: decision.contactIds,
+    }, accessToken)
 
+    // The status is saved; the follow-ups are best effort and reported, but no longer block
+    let followUpError = ''
+    let nextStepChanged = false
+    let archived = false
     try {
-      const entry = await changeApplicationStatus(application.id, {
-        status: newStatus,
-        changedAt: changedAt ? fromDateTimeLocal(changedAt) : null,
-        note: statusNote.trim() || null,
-        contactIds: selectedContactIds,
-      }, accessToken)
-      void entry
-      await reloadApplicationAndHistory()
-      setStatusNote('')
-      setChangedAt('')
-      setSelectedContactIds([])
+      if (decision.nextStep) {
+        await updateApplicationNextStep(applicationId, decision.nextStep, accessToken)
+        nextStepChanged = true
+      }
+      if (decision.archive) {
+        await archiveApplication(applicationId, accessToken)
+        archived = true
+      }
     } catch (requestError) {
-      setStatusError(problemMessage(requestError, 'Unable to change the status.'))
-    } finally {
-      setStatusSubmitting(false)
+      followUpError = problemMessage(requestError, 'Some changes were not saved.')
     }
+
+    await reloadApplicationAndHistory().catch(() => undefined)
+    closeNextStep()
+
+    async function undo() {
+      if (!accessToken) return
+      try {
+        await deleteHistoryEntry(applicationId, entry.id, accessToken)
+        if (nextStepChanged) await updateApplicationNextStep(applicationId, previousNextStep, accessToken)
+        if (archived) await unarchiveApplication(applicationId, accessToken)
+        toast.show({ message: 'Status change undone' })
+      } catch (requestError) {
+        toast.show({ message: problemMessage(requestError, 'Unable to undo the status change.') })
+      } finally {
+        await reloadApplicationAndHistory().catch(() => undefined)
+      }
+    }
+
+    const moved = `Moved to ${statusLabel(decision.status)}${archived ? ' and archived' : ''}`
+    toast.show({
+      message: followUpError ? `${moved}. ${followUpError}` : moved,
+      action: { label: 'Undo', onAction: () => void undo() },
+    })
   }
 
   async function handleAttachDocument() {
@@ -373,14 +411,32 @@ export function ApplicationDetailsPage() {
               <h1>{application.position}</h1>
             </div>
             {canWrite && (
-              <Link
-                className="button-primary"
-                to={`/applications/${application.id}/edit`}
-              >
-                Edit
-              </Link>
+              <div className="header-actions">
+                <Link className="button-secondary" to={`/applications/${application.id}/edit`}>
+                  Edit
+                </Link>
+                {nextStatusOptions(application.currentStatus).length > 0 && (
+                  <button
+                    ref={nextStepButtonRef}
+                    type="button"
+                    className="button-primary"
+                    onClick={() => setNextStepOpen(true)}
+                  >
+                    Next step
+                  </button>
+                )}
+              </div>
             )}
           </div>
+
+          {nextStepOpen && (
+            <NextStepDialog
+              application={application}
+              contacts={contacts}
+              onSubmit={handleNextStep}
+              onClose={closeNextStep}
+            />
+          )}
 
           <StatusBadge status={application.currentStatus} />
           {application.archived && (
@@ -613,77 +669,11 @@ export function ApplicationDetailsPage() {
               </form>
             )}
 
-            {isFinalStatus(application.currentStatus) ? (
+            {isFinalStatus(application.currentStatus) && (
               <p className="terminal-status-message">
                 This application has a final status and cannot be changed further.
               </p>
-            ) : canWrite ? (
-              <form className="status-form" onSubmit={handleStatusSubmit}>
-                <h3>Change status</h3>
-                {statusError && <p className="form-error" role="alert">{statusError}</p>}
-
-                <div className="form-grid">
-                  <label>
-                    Status
-                    <select
-                      value={newStatus}
-                      onChange={(event) =>
-                        setNewStatus(event.target.value as RecruitmentStatus)}
-                    >
-                      {RECRUITMENT_STATUSES.map((status) => (
-                        <option key={status} value={status}>{statusLabel(status)}</option>
-                      ))}
-                    </select>
-                  </label>
-
-                  <label>
-                    Changed at
-                    <input
-                      type="datetime-local"
-                      value={changedAt}
-                      onChange={(event) => setChangedAt(event.target.value)}
-                    />
-                  </label>
-                </div>
-
-                <label>
-                  Note
-                  <textarea
-                    value={statusNote}
-                    onChange={(event) => setStatusNote(event.target.value)}
-                    rows={3}
-                    maxLength={2000}
-                  />
-                </label>
-
-                {contacts.length > 0 && (
-                  <fieldset className="contact-selection">
-                    <legend>Contacts involved</legend>
-                    {contacts.map((contact) => (
-                      <label key={contact.id} className="contact-checkbox">
-                        <input
-                          type="checkbox"
-                          checked={selectedContactIds.includes(contact.id)}
-                          onChange={(event) => {
-                            setSelectedContactIds((current) => event.target.checked
-                              ? [...current, contact.id]
-                              : current.filter((id) => id !== contact.id))
-                          }}
-                        />
-                        {contact.firstName} {contact.lastName ?? ''}
-                        {contact.position ? ` — ${contact.position}` : ''}
-                      </label>
-                    ))}
-                  </fieldset>
-                )}
-
-                <div className="form-actions">
-                  <button type="submit" disabled={statusSubmitting}>
-                    {statusSubmitting ? 'Saving...' : 'Change status'}
-                  </button>
-                </div>
-              </form>
-            ) : null}
+            )}
           </section>
 
           <section className="pipeline-section" aria-labelledby="documents-title">

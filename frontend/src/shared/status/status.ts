@@ -47,3 +47,20 @@ export function statusLabel(status: RecruitmentStatus): string {
 export function isFinalStatus(status: RecruitmentStatus): boolean {
   return STATUS_META[status].final
 }
+
+/**
+ * Statuses the "Next step" action offers after the current one: the later stages of the pipeline (skipping is
+ * allowed), then the end states. Going backwards is a history correction, not a next step. GHOSTED can resume at
+ * any stage (they may reply after all); a final status offers nothing. The first option is the natural default.
+ */
+export function nextStatusOptions(current: RecruitmentStatus): RecruitmentStatus[] {
+  if (STATUS_META[current].final) return []
+
+  const position = RECRUITMENT_STATUSES.indexOf(current)
+  const stages = RECRUITMENT_STATUSES.filter((status) => status !== 'FOUND' && !STATUS_META[status].closed)
+  const laterStages = current === 'GHOSTED'
+    ? stages
+    : stages.filter((status) => RECRUITMENT_STATUSES.indexOf(status) > position)
+  const endStates = RECRUITMENT_STATUSES.filter((status) => STATUS_META[status].closed && status !== current)
+  return [...laterStages, ...endStates]
+}
