@@ -1,5 +1,6 @@
 import { apiFetch } from '../../shared/api/http'
 import type {
+  DocumentApplicationItem,
   DocumentResponse,
   DocumentType,
   UpdateDocumentRequest,
@@ -25,23 +26,30 @@ export function getDocument(
   return apiFetch<DocumentResponse>(`/documents/${documentId}`, {}, accessToken)
 }
 
+/** The server dates the document today (in its time zone). */
 export function uploadDocument(
   file: File,
   name: string,
   type: DocumentType,
-  uploadDate: string,
   accessToken: string,
 ): Promise<DocumentResponse> {
   const formData = new FormData()
   formData.set('file', file)
   if (name) formData.set('name', name)
   formData.set('type', type)
-  if (uploadDate) formData.set('uploadDate', uploadDate)
 
   return apiFetch<DocumentResponse>('/documents/upload', {
     method: 'POST',
     body: formData,
   }, accessToken)
+}
+
+/** The applications the document is attached to: sent ones first, the latest first. */
+export function listDocumentApplications(
+  documentId: number,
+  accessToken: string,
+): Promise<DocumentApplicationItem[]> {
+  return apiFetch<DocumentApplicationItem[]>(`/documents/${documentId}/applications`, {}, accessToken)
 }
 
 export function updateDocument(

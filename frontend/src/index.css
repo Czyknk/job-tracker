@@ -805,21 +805,6 @@ input[type='file']::file-selector-button {
   font-weight: 500;
 }
 
-.document-filters {
-  align-items: end;
-}
-
-.archive-filter {
-  display: flex !important;
-  align-items: center;
-  gap: 8px !important;
-  min-height: var(--touch-target);
-}
-
-.archive-filter input {
-  width: auto;
-}
-
 .document-row {
   display: flex;
   align-items: center;

@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react'
 import { problemMessage } from '../../../shared/api/http'
-import { EmptyState, ErrorState, LoadingState } from '../../../shared/ui/PageStates'
 import { DOCUMENT_TYPE_LABELS, optionsOf } from '../../../shared/labels'
+import { EmptyState, ErrorState, LoadingState } from '../../../shared/ui/PageStates'
+import { useToast } from '../../../shared/ui/useToast'
 import { useAuth } from '../../auth/useAuth'
+import { DocumentLibraryItem } from '../components/DocumentLibraryItem'
+import { DocumentUploadForm } from '../components/DocumentUploadForm'
 import {
   deleteDocument,
   downloadDocument,
@@ -10,20 +13,22 @@ import {
   updateDocument,
   uploadDocument,
 } from '../documentApi'
+import { newestFirst } from '../documentChoice'
 import type { DocumentResponse, DocumentType } from '../documentTypes'
-import { DocumentUploadForm } from '../components/DocumentUploadForm'
+import styles from './DocumentsPage.module.css'
 
 export function DocumentsPage() {
   const { accessToken, canWrite } = useAuth()
+  const toast = useToast()
   const [documents, setDocuments] = useState<DocumentResponse[]>([])
   const [type, setType] = useState<DocumentType | ''>('')
   const [includeArchived, setIncludeArchived] = useState(false)
   const [showUpload, setShowUpload] = useState(false)
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
-  // loadError: the list could not be loaded; error: an upload, archive or delete failed
+  // loadError: the list could not be loaded; uploadError: the upload form failed
   const [loadError, setLoadError] = useState('')
-  const [error, setError] = useState('')
+  const [uploadError, setUploadError] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
@@ -55,56 +60,80 @@ export function DocumentsPage() {
     setReloadKey((current) => current + 1)
   }
 
-  async function handleUpload(
-    file: globalThis.File,
-    name: string,
-    documentType: DocumentType,
-    uploadDate: string,
-  ) {
+  /** Puts a changed document in the list, or takes it out when the filters no longer show it. */
+  function applyUpdate(updated: DocumentResponse) {
+    const visible = (includeArchived || !updated.archived) && (!type || updated.type === type)
+    setDocuments((current) => {
+      const rest = current.filter((item) => item.id !== updated.id)
+      if (!visible) return rest
+      return current.some((item) => item.id === updated.id)
+        ? current.map((item) => (item.id === updated.id ? updated : item))
+        : [...rest, updated].sort(newestFirst)
+    })
+  }
+
+  async function handleUpload(file: globalThis.File, name: string, documentType: DocumentType) {
     if (!accessToken) return
     setSubmitting(true)
-    setError('')
+    setUploadError('')
 
     try {
-      await uploadDocument(file, name, documentType, uploadDate, accessToken)
+      const uploaded = await uploadDocument(file, name, documentType, accessToken)
       setShowUpload(false)
+      toast.show({ message: `Uploaded "${uploaded.name}"` })
       reload()
     } catch (requestError) {
-      setError(problemMessage(requestError, 'Unable to upload the document.'))
+      setUploadError(problemMessage(requestError, 'Unable to upload the document.'))
     } finally {
       setSubmitting(false)
     }
   }
 
-  async function handleArchive(document: DocumentResponse) {
+  function handleDownload(document: DocumentResponse) {
     if (!accessToken) return
-    setError('')
+    downloadDocument(document, accessToken).catch(() => {
+      toast.show({ message: `Unable to download "${document.name}".` })
+    })
+  }
 
+  async function handleRename(document: DocumentResponse, name: string, documentType: DocumentType) {
+    if (!accessToken) return
+    const request = { name, type: documentType, archived: document.archived }
+    applyUpdate(await updateDocument(document.id, request, accessToken))
+    toast.show({ message: 'Document saved' })
+  }
+
+  async function handleArchive(document: DocumentResponse, archived: boolean, offerUndo = true) {
+    if (!accessToken) return
     try {
       const updated = await updateDocument(document.id, {
         name: document.name,
         type: document.type,
-        archived: !document.archived,
+        archived,
       }, accessToken)
-      setDocuments((current) => includeArchived
-        ? current.map((item) => item.id === updated.id ? updated : item)
-        : current.filter((item) => item.id !== updated.id),
-      )
+      applyUpdate(updated)
+      if (!offerUndo) return
+      toast.show(archived
+        ? {
+            message: `Archived "${updated.name}"; it is no longer offered for new applications`,
+            action: { label: 'Undo', onAction: () => void handleArchive(updated, false, false) },
+          }
+        : { message: `Restored "${updated.name}"` })
     } catch (requestError) {
-      setError(problemMessage(requestError, 'Unable to update the document.'))
+      toast.show({ message: problemMessage(requestError, 'Unable to update the document.') })
     }
   }
 
   async function handleDelete(document: DocumentResponse) {
     if (!accessToken) return
-    if (!window.confirm(`Delete "${document.name}"?`)) return
-    setError('')
+    if (!window.confirm(`Delete "${document.name}"? This cannot be undone.`)) return
 
     try {
       await deleteDocument(document.id, accessToken)
       setDocuments((current) => current.filter((item) => item.id !== document.id))
+      toast.show({ message: `Deleted "${document.name}"` })
     } catch (requestError) {
-      setError(problemMessage(requestError, 'Unable to delete the document.'))
+      toast.show({ message: problemMessage(requestError, 'Unable to delete the document.') })
     }
   }
 
@@ -118,7 +147,8 @@ export function DocumentsPage() {
         {canWrite && (
           <button
             type="button"
-            className="button-primary"
+            className={showUpload ? 'button-secondary' : 'button-primary'}
+            aria-expanded={showUpload}
             onClick={() => setShowUpload((current) => !current)}
           >
             {showUpload ? 'Close upload' : 'Upload document'}
@@ -129,19 +159,16 @@ export function DocumentsPage() {
       {showUpload && canWrite && (
         <DocumentUploadForm
           submitting={submitting}
-          error={error}
+          error={uploadError}
           onSubmit={handleUpload}
           onCancel={() => setShowUpload(false)}
         />
       )}
 
-      <div className="application-filters document-filters">
-        <label>
+      <div className={styles.filters}>
+        <label className={styles.typeFilter}>
           Type
-          <select
-            value={type}
-            onChange={(event) => setType(event.target.value as DocumentType | '')}
-          >
+          <select value={type} onChange={(event) => setType(event.target.value as DocumentType | '')}>
             <option value="">All types</option>
             {optionsOf(DOCUMENT_TYPE_LABELS).map((item) => (
               <option key={item} value={item}>{DOCUMENT_TYPE_LABELS[item]}</option>
@@ -149,7 +176,7 @@ export function DocumentsPage() {
           </select>
         </label>
 
-        <label className="archive-filter">
+        <label className={styles.archivedFilter}>
           <input
             type="checkbox"
             checked={includeArchived}
@@ -158,8 +185,6 @@ export function DocumentsPage() {
           Include archived
         </label>
       </div>
-
-      {error && !showUpload && <p className="form-error" role="alert">{error}</p>}
 
       {loading ? (
         <LoadingState label="Loading documents" />
@@ -194,48 +219,17 @@ export function DocumentsPage() {
           />
         )
       ) : (
-        <div className="application-list">
+        <div className={styles.list}>
           {documents.map((document) => (
-            <article className="document-row" key={document.id}>
-              <div>
-                <strong>{document.name}</strong>
-                <span>{DOCUMENT_TYPE_LABELS[document.type]}{document.archived ? ' · Archived' : ''}</span>
-              </div>
-
-              <div className="document-actions">
-                {document.hasFile && (
-                  <button
-                    type="button"
-                    className="button-secondary"
-                    onClick={() => {
-                      if (accessToken) {
-                        void downloadDocument(document, accessToken)
-                      }
-                    }}
-                  >
-                    Download
-                  </button>
-                )}
-                {canWrite && (
-                  <>
-                    <button
-                      type="button"
-                      className="button-secondary"
-                      onClick={() => void handleArchive(document)}
-                    >
-                      {document.archived ? 'Restore' : 'Archive'}
-                    </button>
-                    <button
-                      type="button"
-                      className="button-danger"
-                      onClick={() => void handleDelete(document)}
-                    >
-                      Delete
-                    </button>
-                  </>
-                )}
-              </div>
-            </article>
+            <DocumentLibraryItem
+              key={document.id}
+              document={document}
+              canWrite={canWrite}
+              onDownload={handleDownload}
+              onRename={handleRename}
+              onArchive={(item, archived) => void handleArchive(item, archived)}
+              onDelete={(item) => void handleDelete(item)}
+            />
           ))}
         </div>
       )}

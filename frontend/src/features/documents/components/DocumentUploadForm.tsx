@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from 'react'
-import { todayIso } from '../../../shared/dates'
 import { DOCUMENT_TYPE_LABELS, optionsOf } from '../../../shared/labels'
 import type { DocumentType } from '../documentTypes'
 
@@ -10,12 +9,11 @@ interface DocumentUploadFormProps {
     file: File,
     name: string,
     type: DocumentType,
-    uploadDate: string,
   ) => Promise<void>
   onCancel: () => void
 }
 
-
+/** Uploads a file to the library; the server dates it today. Without a name, the file name is used. */
 export function DocumentUploadForm({
   submitting,
   error,
@@ -25,12 +23,11 @@ export function DocumentUploadForm({
   const [file, setFile] = useState<File | null>(null)
   const [name, setName] = useState('')
   const [type, setType] = useState<DocumentType>('CV')
-  const [uploadDate, setUploadDate] = useState(todayIso)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!file) return
-    await onSubmit(file, name.trim(), type, uploadDate)
+    await onSubmit(file, name.trim(), type)
   }
 
   return (
@@ -53,7 +50,7 @@ export function DocumentUploadForm({
             value={name}
             onChange={(event) => setName(event.target.value)}
             maxLength={255}
-            placeholder="Optional"
+            placeholder="The file name when empty"
           />
         </label>
 
@@ -67,15 +64,6 @@ export function DocumentUploadForm({
               <option key={item} value={item}>{DOCUMENT_TYPE_LABELS[item]}</option>
             ))}
           </select>
-        </label>
-
-        <label>
-          Upload date
-          <input
-            type="date"
-            value={uploadDate}
-            onChange={(event) => setUploadDate(event.target.value)}
-          />
         </label>
       </div>
 

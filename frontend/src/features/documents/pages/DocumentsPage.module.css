@@ -1,0 +1,44 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3) var(--space-5);
+  margin-bottom: var(--space-4);
+}
+
+.typeFilter {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 12rem;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+
+.typeFilter select {
+  font-weight: 400;
+}
+
+.archivedFilter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.archivedFilter input {
+  width: auto;
+}
+
+.list {
+  display: grid;
+  gap: var(--space-3);
+}
+
+@media (max-width: 520px) {
+  .typeFilter {
+    flex: 1 1 100%;
+  }
+}
