@@ -437,6 +437,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Thresholds for the UI cues ("no response", "deadline soon"), from app.dashboard (read-only, available to every role) */
+        get: operations["get_4"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/documents/{id}/file": {
         parameters: {
             query?: never;
@@ -462,7 +479,7 @@ export interface paths {
             cookie?: never;
         };
         /** Data for the "Today" view: active counts, applications needing attention, upcoming next steps and recent activity (read-only, available to every role) */
-        get: operations["get_4"];
+        get: operations["get_5"];
         put?: never;
         post?: never;
         delete?: never;
@@ -881,6 +898,20 @@ export interface components {
             /** Format: date-time */
             generatedAt: string;
             modelUsed: string;
+        };
+        SettingsResponse: {
+            /**
+             * Format: int32
+             * @description An application waiting this many days since its last status change has had "no response" (same as the list filter staleDays and the dashboard)
+             * @example 14
+             */
+            staleDays: number;
+            /**
+             * Format: int32
+             * @description A deadline within this many days from today is "soon"
+             * @example 7
+             */
+            deadlineDays: number;
         };
         AttentionItem: {
             /** @enum {string} */
@@ -1904,6 +1935,26 @@ export interface operations {
             };
         };
     };
+    get_4: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SettingsResponse"];
+                };
+            };
+        };
+    };
     download: {
         parameters: {
             query?: never;
@@ -1926,7 +1977,7 @@ export interface operations {
             };
         };
     };
-    get_4: {
+    get_5: {
         parameters: {
             query?: never;
             header?: never;
