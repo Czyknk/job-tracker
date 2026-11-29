@@ -211,6 +211,6 @@ public class DemoDataSeeder {
     }
 
     private void summary(JobApplication application, String text) {
-        summaryRepository.save(new OfferSummary(application, text, clock.instant(), SAMPLE_MODEL));
+        summaryRepository.save(new OfferSummary(application, text, clock.instant(), SAMPLE_MODEL, "pl"));
     }
 }

@@ -93,7 +93,7 @@ Full request/response details are in Swagger UI.
 | Status history corrections | `PUT/DELETE /applications/{id}/history/{entryId}` |
 | Documents | `POST/GET /documents`, `POST /documents/upload`, `GET/PUT/DELETE /documents/{id}`, `GET /documents/{id}/file` |
 | Application documents | `GET /applications/{id}/documents`, `PUT/DELETE /applications/{id}/documents/{documentId}` |
-| AI summaries | `POST/GET /applications/{id}/summaries`, `GET /applications/{id}/summaries/latest` |
+| AI summaries | `POST/GET /applications/{id}/summaries`, `GET /applications/{id}/summaries/latest`, `PUT/DELETE /applications/{id}/summaries/{summaryId}`, `PUT/DELETE /applications/{id}/summaries/{summaryId}/pin` |
 
 The application list (`GET /applications`) combines its filters with AND: free-text `q`, `companyId`, `status`
 (repeatable), `active`, `archived`, `staleDays`, `deadlineWithinDays` and more, and it can be sorted by
@@ -182,7 +182,8 @@ When running from an IDE, set `JWT_SECRET`, `APP_ADMIN_EMAIL` and `APP_ADMIN_PAS
 
 Integration tests run against a throwaway PostgreSQL container (Testcontainers), never against the development
 database, with their own test configuration (no secrets needed). No AI key is configured there, so the Gemini API
-is never called; the AI summary endpoints are covered only by the access-control tests.
+is never called: summary generation is covered by the access-control and "AI unavailable" tests, and the version
+endpoints (edit, pin, delete) by tests on stored summaries.
 
 ## CI/CD
 
