@@ -1417,6 +1417,54 @@ input[type='file']::file-selector-button {
   font-weight: 500;
 }
 
+/* Documents sent with an application (features/documents/components/DocumentPicker) */
+.document-picker {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+}
+
+.document-picker legend {
+  color: var(--text-secondary);
+  font-size: var(--font-size-md);
+  font-weight: 700;
+  padding: 0 var(--space-2);
+}
+
+.document-picker .section-hint {
+  margin: 0;
+}
+
+.document-picker-group {
+  display: grid;
+}
+
+.document-picker-type {
+  margin: 0;
+  color: var(--text-subtle);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.document-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  color: var(--text);
+  font-weight: 500;
+}
+
+.document-option .muted {
+  color: var(--text-subtle);
+  font-size: var(--font-size-sm);
+}
+
 /* Quick add dialog */
 .duplicate-hint {
   border: 1px solid var(--warning-border);
