@@ -104,7 +104,15 @@ export function ApplicationDetailsPage() {
 
       {application && (
         <>
-          <DetailsHeader application={application} canWrite={canWrite} onNextStep={statusActions.openNextStep} />
+          <DetailsHeader
+            application={application}
+            history={details.history}
+            canWrite={canWrite}
+            deleting={deleting}
+            onNextStep={statusActions.openNextStep}
+            onToggleArchive={() => void handleArchive()}
+            onDelete={() => void handleDelete()}
+          />
 
           {statusActions.nextStepOpen && (
             <NextStepDialog
@@ -140,7 +148,6 @@ export function ApplicationDetailsPage() {
             application={application}
             canWrite={canWrite}
             onSaved={setApplication}
-            onToggleArchive={() => void handleArchive()}
           />
 
           <PipelineSection
@@ -160,17 +167,6 @@ export function ApplicationDetailsPage() {
           />
 
           <SummariesSection summaries={details.summaries} generation={summaryGeneration} canWrite={canWrite} />
-
-          {canWrite && (
-            <button
-              type="button"
-              className="button-danger"
-              onClick={() => void handleDelete()}
-              disabled={deleting}
-            >
-              {deleting ? 'Deleting...' : 'Delete application'}
-            </button>
-          )}
         </>
       )}
     </section>
