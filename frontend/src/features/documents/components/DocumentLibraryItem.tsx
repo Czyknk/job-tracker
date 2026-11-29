@@ -11,50 +11,57 @@ interface DocumentLibraryItemProps {
   document: DocumentResponse
   canWrite: boolean
   onDownload: (document: DocumentResponse) => void
-  /** Saves a new name and type; rejects with the API error, which the editor shows. */
-  onRename: (document: DocumentResponse, name: string, type: DocumentType) => Promise<void>
+  /** Saves a new name or type; rejects with the API error, which the editor shows. */
+  onSave: (document: DocumentResponse, name: string, type: DocumentType) => Promise<void>
   onArchive: (document: DocumentResponse, archived: boolean) => void
   onDelete: (document: DocumentResponse) => void
 }
 
-/** A library document: its usage, the "⋯" actions, and renaming in place. */
+/** What the editor in place changes; each has its own menu item, so neither hides inside the other. */
+type EditMode = 'name' | 'type'
+
+/** A library document: its usage, the "⋯" actions, and renaming or changing the type in place. */
 export function DocumentLibraryItem({
   document,
   canWrite,
   onDownload,
-  onRename,
+  onSave,
   onArchive,
   onDelete,
 }: DocumentLibraryItemProps) {
-  const [editing, setEditing] = useState(false)
+  const [mode, setMode] = useState<EditMode | null>(null)
+  const editing = mode !== null
   const [name, setName] = useState('')
   const [type, setType] = useState<DocumentType>(document.type)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const rowRef = useRef<HTMLElement>(null)
   const nameRef = useRef<HTMLInputElement>(null)
+  const typeRef = useRef<HTMLSelectElement>(null)
   // Set when the editor closes: the menu button is hidden while editing, so focus goes back to the row
   const restoreFocus = useRef(false)
 
   useEffect(() => {
-    if (editing) {
+    if (mode === 'name') {
       nameRef.current?.select()
+    } else if (mode === 'type') {
+      typeRef.current?.focus()
     } else if (restoreFocus.current) {
       restoreFocus.current = false
       rowRef.current?.focus()
     }
-  }, [editing])
+  }, [mode])
 
-  function startEdit() {
+  function startEdit(next: EditMode) {
     setName(document.name)
     setType(document.type)
     setError('')
-    setEditing(true)
+    setMode(next)
   }
 
   function stopEdit() {
     restoreFocus.current = true
-    setEditing(false)
+    setMode(null)
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -62,10 +69,10 @@ export function DocumentLibraryItem({
     setSaving(true)
     setError('')
     try {
-      await onRename(document, name.trim(), type)
+      await onSave(document, name.trim(), type)
       stopEdit()
     } catch (requestError) {
-      setError(problemMessage(requestError, 'Unable to rename the document.'))
+      setError(problemMessage(requestError, 'Unable to save the document.'))
     } finally {
       setSaving(false)
     }
@@ -75,7 +82,8 @@ export function DocumentLibraryItem({
   if (document.hasFile) actions.push({ label: 'Download', onSelect: () => onDownload(document) })
   if (canWrite) {
     actions.push(
-      { label: 'Rename…', onSelect: startEdit },
+      { label: 'Rename…', onSelect: () => startEdit('name') },
+      { label: 'Change type…', onSelect: () => startEdit('type') },
       document.archived
         ? { label: 'Restore', onSelect: () => onArchive(document, false) }
         : { label: 'Archive', onSelect: () => onArchive(document, true) },
@@ -98,11 +106,11 @@ export function DocumentLibraryItem({
               stopEdit()
             }
           }}
-          aria-label={`Rename ${document.name}`}
+          aria-label={mode === 'name' ? `Rename ${document.name}` : `Change the type of ${document.name}`}
         >
           {error && <p className="form-error" role="alert">{error}</p>}
-          <div className={styles.editorFields}>
-            <label>
+          {mode === 'name' ? (
+            <label className={styles.editorField}>
               Name
               <input
                 ref={nameRef}
@@ -112,20 +120,29 @@ export function DocumentLibraryItem({
                 required
               />
             </label>
-            <label>
-              Type
-              <select value={type} onChange={(event) => setType(event.target.value as DocumentType)}>
+          ) : (
+            <label className={styles.editorField}>
+              Type of “{document.name}”
+              <select
+                ref={typeRef}
+                value={type}
+                onChange={(event) => setType(event.target.value as DocumentType)}
+              >
                 {optionsOf(DOCUMENT_TYPE_LABELS).map((item) => (
                   <option key={item} value={item}>{DOCUMENT_TYPE_LABELS[item]}</option>
                 ))}
               </select>
             </label>
-          </div>
+          )}
           <div className="form-actions">
             <button type="button" className="button-secondary" onClick={stopEdit} disabled={saving}>
               Cancel
             </button>
-            <button type="submit" className="button-primary" disabled={saving || !name.trim()}>
+            <button
+              type="submit"
+              className="button-primary"
+              disabled={saving || !name.trim() || (name.trim() === document.name && type === document.type)}
+            >
               {saving ? 'Saving...' : 'Save'}
             </button>
           </div>

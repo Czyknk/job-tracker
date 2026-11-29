@@ -129,33 +129,23 @@
   justify-self: end;
 }
 
-/* Renaming in place */
+/* Renaming or changing the type in place */
 .editor {
   display: grid;
   gap: var(--space-3);
 }
 
-.editorFields {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  gap: var(--space-3);
-}
-
-.editorFields label {
+.editorField {
   display: grid;
   gap: var(--space-1);
+  max-width: 32rem;
   color: var(--text-secondary);
   font-size: var(--font-size-sm);
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
-.editorFields input,
-.editorFields select {
+.editorField input,
+.editorField select {
   font-weight: 400;
-}
-
-@media (max-width: 520px) {
-  .editorFields {
-    grid-template-columns: 1fr;
-  }
 }

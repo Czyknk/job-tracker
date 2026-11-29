@@ -96,11 +96,16 @@ export function DocumentsPage() {
     })
   }
 
-  async function handleRename(document: DocumentResponse, name: string, documentType: DocumentType) {
+  async function handleSave(document: DocumentResponse, name: string, documentType: DocumentType) {
     if (!accessToken) return
     const request = { name, type: documentType, archived: document.archived }
-    applyUpdate(await updateDocument(document.id, request, accessToken))
-    toast.show({ message: 'Document saved' })
+    const updated = await updateDocument(document.id, request, accessToken)
+    applyUpdate(updated)
+    toast.show({
+      message: updated.type !== document.type
+        ? `Changed the type of "${updated.name}" to ${DOCUMENT_TYPE_LABELS[updated.type]}`
+        : `Renamed to "${updated.name}"`,
+    })
   }
 
   async function handleArchive(document: DocumentResponse, archived: boolean, offerUndo = true) {
@@ -226,7 +231,7 @@ export function DocumentsPage() {
               document={document}
               canWrite={canWrite}
               onDownload={handleDownload}
-              onRename={handleRename}
+              onSave={handleSave}
               onArchive={(item, archived) => void handleArchive(item, archived)}
               onDelete={(item) => void handleDelete(item)}
             />
