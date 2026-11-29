@@ -3,6 +3,7 @@ import { isAiUnavailable, problemMessage } from '../../../shared/api/http'
 import { useToast } from '../../../shared/ui/useToast'
 import { useAuth } from '../../auth/useAuth'
 import { generateOfferSummary } from '../../documents/summaryApi'
+import { readSavedSummaryLanguage, saveSummaryLanguage } from './summaryLanguages'
 import type { ApplicationDetails } from './useApplicationDetails'
 
 /** The id of the summaries heading, which "Show" in the toast scrolls to. */
@@ -16,6 +17,9 @@ export interface SummaryGeneration {
   error: string
   /** The server has no AI provider: Generate stays off and a neutral note replaces the error. */
   unavailable: boolean
+  /** BCP 47 tag the next summary is written in; remembered on this device, quick add uses it too. */
+  language: string
+  setLanguage: (tag: string) => void
   /**
    * Generates an AI summary. With announce (after quick add) the progress and errors also come as toasts,
    * because the user did not press anything on this page. The result always does, since generating takes a
@@ -34,6 +38,7 @@ export function useSummaryGeneration(details: ApplicationDetails, showSummaries:
   const [generating, setGenerating] = useState(false)
   const [error, setError] = useState('')
   const [unavailable, setUnavailable] = useState(false)
+  const [language, setLanguageState] = useState(readSavedSummaryLanguage)
   const { application, summaries, setSummaries } = details
 
   async function generate(announce = false) {
@@ -43,7 +48,7 @@ export function useSummaryGeneration(details: ApplicationDetails, showSummaries:
     if (announce) toast.show({ message: 'Generating an AI summary of the description...' })
 
     try {
-      const summary = await generateOfferSummary(application.id, accessToken)
+      const summary = await generateOfferSummary(application.id, accessToken, language)
       setSummaries((current) => [summary, ...current])
       toast.show({
         // A pinned summary stays current, so the new version lands under "Earlier versions"
@@ -66,5 +71,10 @@ export function useSummaryGeneration(details: ApplicationDetails, showSummaries:
     }
   }
 
-  return { generating, error, unavailable, generate }
+  function setLanguage(tag: string) {
+    setLanguageState(tag)
+    saveSummaryLanguage(tag)
+  }
+
+  return { generating, error, unavailable, language, setLanguage, generate }
 }

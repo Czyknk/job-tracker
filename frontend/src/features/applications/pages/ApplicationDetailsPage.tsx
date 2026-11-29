@@ -112,7 +112,20 @@ export function ApplicationDetailsPage() {
 
   // The sections: tabs on a wide screen, stacked on a phone
   const sections: TabItem<DetailsTab>[] = application === null ? [] : [
-    { id: 'overview', label: 'Overview', content: <OverviewSection application={application} canWrite={canWrite} /> },
+    {
+      id: 'overview',
+      label: 'Overview',
+      content: (
+        <OverviewSection
+          application={application}
+          summary={summaryVersions.current}
+          // Stacked on a phone, there is no Prepare tab to name
+          openSummaryLabel={wide ? 'Open in Prepare' : 'All summary versions'}
+          onOpenSummary={showSummaries}
+          canWrite={canWrite}
+        />
+      ),
+    },
     {
       id: 'pipeline',
       label: 'Pipeline',

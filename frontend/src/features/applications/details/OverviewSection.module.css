@@ -83,6 +83,28 @@
   padding-top: var(--space-4);
 }
 
+/* The first lines of the current AI summary; all versions are in the summaries section */
+.summary {
+  display: grid;
+  gap: var(--space-2);
+  border-top: 1px solid var(--border-subtle);
+  padding-top: var(--space-4);
+}
+
+.summaryMeta {
+  margin: 0;
+  color: var(--text-subtle);
+  font-size: var(--font-size-sm);
+}
+
+.teaser {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+
 .descriptionTitle {
   margin: 0;
   font-size: var(--font-size-lg);

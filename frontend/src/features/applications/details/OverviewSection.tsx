@@ -10,8 +10,10 @@ import {
 } from '../../../shared/labels'
 import { STATUS_META } from '../../../shared/status/status'
 import type { ApplicationResponse } from '../applicationTypes'
+import type { OfferSummaryResponse } from '../../documents/summaryTypes'
 import { formatSalary } from '../salary'
 import styles from './OverviewSection.module.css'
+import { languageName } from './summaryLanguages'
 
 /** Longer descriptions start collapsed. */
 const LONG_DESCRIPTION = 600
@@ -32,11 +34,22 @@ function hostOf(url: string): string {
 
 interface OverviewSectionProps {
   application: ApplicationResponse
+  /** The current AI summary (pinned, otherwise newest); its first lines are shown as a teaser. */
+  summary: OfferSummaryResponse | null
+  /** Label of the link to all summary versions, e.g. "Open in Prepare" when Prepare is a tab. */
+  openSummaryLabel: string
+  onOpenSummary: () => void
   canWrite: boolean
 }
 
 /** The offer at a glance: the known facts, the link, the description, and which fields are still empty. */
-export function OverviewSection({ application, canWrite }: OverviewSectionProps) {
+export function OverviewSection({
+  application,
+  summary,
+  openSummaryLabel,
+  onOpenSummary,
+  canWrite,
+}: OverviewSectionProps) {
   const settings = useSettings()
   const [descriptionOpen, setDescriptionOpen] = useState(false)
   const salary = formatSalary(application.salary)
@@ -86,6 +99,20 @@ export function OverviewSection({ application, canWrite }: OverviewSectionProps)
           Not set: {missing.join(', ')}.{' '}
           {canWrite && <Link to={`/applications/${application.id}/edit`}>Fill in</Link>}
         </p>
+      )}
+
+      {summary && (
+        <div className={styles.summary}>
+          <h2 className={styles.descriptionTitle}>AI summary</h2>
+          <p className={styles.summaryMeta}>
+            {summary.pinned && 'Pinned · '}
+            {languageName(summary.language)} · <time dateTime={summary.generatedAt}>{formatDate(summary.generatedAt)}</time>
+          </p>
+          <p className={`${styles.text} ${styles.teaser}`}>{summary.summaryText}</p>
+          <button type="button" className={`button-link ${styles.toggle}`} onClick={onOpenSummary}>
+            {openSummaryLabel}
+          </button>
+        </div>
       )}
 
       <div className={styles.description}>
