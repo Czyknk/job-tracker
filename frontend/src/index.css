@@ -1,5 +1,5 @@
 :root {
-  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: var(--font-sans);
   color: var(--text);
   background: var(--color-bg);
   line-height: 1.5;
@@ -12,6 +12,26 @@
 
 * {
   box-sizing: border-box;
+}
+
+/* Headings: one family, weight and tight leading set the hierarchy; sizes come from the type scale */
+h1,
+h2,
+h3 {
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--font-size-xl);
+  letter-spacing: -0.01em;
+}
+
+/* Dates, times and counts line up in columns */
+time,
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 body {
@@ -117,12 +137,10 @@ input[type='file']::file-selector-button {
 }
 
 .eyebrow {
-  margin: 0 0 8px;
-  color: var(--accent);
+  margin: 0 0 var(--space-1);
+  color: var(--text-muted);
   font-size: var(--font-size-md);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: var(--font-weight-medium);
 }
 
 .login-card {
@@ -468,7 +486,7 @@ input[type='file']::file-selector-button {
 
 .segment[aria-current='page'] {
   background: var(--surface);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  box-shadow: var(--shadow-sm);
   color: var(--accent-strong);
 }
 
@@ -705,7 +723,7 @@ input[type='file']::file-selector-button {
   background: var(--accent-soft);
   color: var(--accent-strong);
   font-size: var(--font-size-xs);
-  font-weight: 800;
+  font-weight: 700;
   padding: 3px 8px;
 }
 
@@ -1095,7 +1113,7 @@ input[type='file']::file-selector-button {
 .shell-brand {
   color: var(--text);
   font-size: var(--font-size-lg);
-  font-weight: 800;
+  font-weight: 700;
   text-decoration: none;
   padding: 0 var(--space-3);
 }
@@ -1168,7 +1186,7 @@ input[type='file']::file-selector-button {
 }
 
 .modal::backdrop {
-  background: rgba(15, 20, 32, 0.55);
+  background: var(--backdrop);
 }
 
 .modal-body {
