@@ -3,11 +3,18 @@ import { Link } from 'react-router-dom'
 import { problemMessage } from '../../../shared/api/http'
 import { PageHeader } from '../../../shared/layout/PageHeader'
 import { EmptyState, ErrorState, LoadingState } from '../../../shared/ui/PageStates'
+import list from '../../../shared/ui/RowList.module.css'
 import { useAuth } from '../../auth/useAuth'
 import { listCompanies } from '../../companies/companyApi'
 import type { CompanyResponse } from '../../companies/companyTypes'
 import { listContacts } from '../contactApi'
 import type { ContactResponse } from '../contactTypes'
+import styles from './ContactsPage.module.css'
+
+/** "AN" for Anna Nowak: a quiet mark in front of each person. */
+function initials(contact: ContactResponse): string {
+  return `${contact.firstName[0] ?? ''}${contact.lastName?.[0] ?? ''}`.toUpperCase()
+}
 
 export function ContactsPage() {
   const { accessToken, canWrite } = useAuth()
@@ -61,7 +68,7 @@ export function ContactsPage() {
         )}
       />
 
-      <div className="application-filters">
+      <div className={styles.filters}>
         <label>
           Company
           <select
@@ -98,20 +105,25 @@ export function ContactsPage() {
           />
         )
       ) : (
-        <div className="application-list">
+        <ul className={list.list}>
           {contacts.map((contact) => (
-            <Link key={contact.id} className="application-row" to={`/contacts/${contact.id}`}>
-              <div>
-                <strong>{contact.firstName} {contact.lastName ?? ''}</strong>
-                <span>{contact.position || contact.companyName}</span>
-              </div>
-              <div className="application-row-meta">
-                <span>{contact.companyName}</span>
-                {contact.email && <span>{contact.email}</span>}
-              </div>
-            </Link>
+            <li key={contact.id}>
+              <Link className={list.row} to={`/contacts/${contact.id}`}>
+                <span className={list.mark} aria-hidden="true">{initials(contact)}</span>
+                <div className={list.main}>
+                  <span className={list.title}>{contact.firstName} {contact.lastName ?? ''}</span>
+                  <p className={list.meta}>
+                    {contact.position && <span>{contact.position}</span>}
+                    <span>{contact.companyName}</span>
+                  </p>
+                </div>
+                {(contact.email || contact.phone) && (
+                  <span className={list.side}>{contact.email || contact.phone}</span>
+                )}
+              </Link>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </section>
   )

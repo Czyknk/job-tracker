@@ -2,6 +2,7 @@ import { useEffect, useId, useState, type KeyboardEvent } from 'react'
 import { useAuth } from '../../auth/useAuth'
 import { lookupCompanies } from '../companyApi'
 import type { CompanyOption } from '../companyTypes'
+import styles from './CompanyCombobox.module.css'
 
 /** The chosen company: an existing one (id) or a new name the server will create (id null). */
 export interface CompanyChoice {
@@ -116,7 +117,7 @@ export function CompanyCombobox({
   const isNew = value !== null && value.id === null && value.name !== ''
 
   return (
-    <div className="combobox">
+    <div className={styles.combobox}>
       <label>
         {label}
         <input
@@ -152,14 +153,14 @@ export function CompanyCombobox({
       </label>
 
       {open && rows.length > 0 && (
-        <ul id={listId} role="listbox" className="combobox-list" aria-label={`${label} suggestions`}>
+        <ul id={listId} role="listbox" className={styles.list} aria-label={`${label} suggestions`}>
           {rows.map((row, index) => (
             <li
               key={row.id ?? 'create'}
               id={`${baseId}-option-${index}`}
               role="option"
               aria-selected={index === activeIndex}
-              className={row.id === null ? 'combobox-option is-create' : 'combobox-option'}
+              className={row.id === null ? `${styles.option} ${styles.create}` : styles.option}
               // mousedown would blur the input first and close the list before the click lands
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => choose(row)}
@@ -171,7 +172,7 @@ export function CompanyCombobox({
       )}
 
       {isNew && !open && (
-        <p id={hintId} className="field-hint combobox-hint">New company “{value.name}” will be created.</p>
+        <p id={hintId} className={`field-hint ${styles.hint}`}>New company “{value.name}” will be created.</p>
       )}
     </div>
   )

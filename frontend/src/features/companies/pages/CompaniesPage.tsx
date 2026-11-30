@@ -3,9 +3,19 @@ import { Link } from 'react-router-dom'
 import { problemMessage } from '../../../shared/api/http'
 import { PageHeader } from '../../../shared/layout/PageHeader'
 import { EmptyState, ErrorState, LoadingState } from '../../../shared/ui/PageStates'
+import list from '../../../shared/ui/RowList.module.css'
 import { useAuth } from '../../auth/useAuth'
 import { listCompanies } from '../companyApi'
 import type { CompanyResponse } from '../companyTypes'
+
+/** "acme.com" from a full website address; the address itself if it cannot be read. */
+function hostOf(url: string): string {
+  try {
+    return new URL(url.includes('://') ? url : `https://${url}`).hostname.replace(/^www\./, '')
+  } catch {
+    return url
+  }
+}
 
 export function CompaniesPage() {
   const { accessToken, canWrite } = useAuth()
@@ -65,21 +75,19 @@ export function CompaniesPage() {
           action={canWrite && <Link className="button-primary" to="/companies/new">Add company</Link>}
         />
       ) : (
-        <div className="company-list">
+        <ul className={list.list}>
           {companies.map((company) => (
-            <Link
-              className="company-row"
-              key={company.id}
-              to={`/companies/${company.id}`}
-            >
-              <div>
-                <strong>{company.name}</strong>
-                {company.industry && <span>{company.industry}</span>}
-              </div>
-              <span aria-hidden="true">View</span>
-            </Link>
+            <li key={company.id}>
+              <Link className={`${list.row} ${list.plain}`} to={`/companies/${company.id}`}>
+                <div className={list.main}>
+                  <span className={list.title}>{company.name}</span>
+                  {company.industry && <p className={list.meta}>{company.industry}</p>}
+                </div>
+                {company.website && <span className={list.side}>{hostOf(company.website)}</span>}
+              </Link>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </section>
   )

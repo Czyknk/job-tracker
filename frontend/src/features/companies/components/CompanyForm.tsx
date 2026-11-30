@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import type { CompanyRequest, CompanyResponse } from '../companyTypes'
+import styles from './CompanyForm.module.css'
 
 interface CompanyFormProps {
   company?: CompanyResponse
@@ -35,7 +36,7 @@ export function CompanyForm({
   }
 
   return (
-    <form className="company-form" onSubmit={handleSubmit}>
+    <form className={styles.form} onSubmit={handleSubmit}>
       {error && <p className="form-error" role="alert">{error}</p>}
 
       <label>

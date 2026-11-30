@@ -1,0 +1,101 @@
+/*
+ * A directory list (companies, contacts): one bordered block, rows divided by hairlines, the same pattern as the
+ * application list.
+ */
+.list {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  list-style: none;
+  padding: 0;
+}
+
+.list > li + li {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  color: var(--text);
+  text-decoration: none;
+  padding: var(--space-3) var(--space-4);
+}
+
+.row:hover {
+  background: var(--accent-hover-bg);
+}
+
+/* A row without a leading mark (companies) */
+.row.plain {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+/* Initials as a quiet mark in front of a person */
+.mark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title {
+  font-weight: var(--font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.row:hover .title {
+  color: var(--accent);
+}
+
+.meta {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* A separator between meta facts that screen readers skip */
+.meta > span + span::before {
+  content: '·';
+  margin: 0 var(--space-2);
+  color: var(--text-subtle);
+}
+
+.side {
+  max-width: 260px;
+  overflow: hidden;
+  color: var(--text-subtle);
+  font-size: var(--font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* On a phone the side detail goes under the text */
+@media (max-width: 560px) {
+  .row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .row.plain {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .side {
+    grid-column: -2 / -1;
+    max-width: none;
+  }
+}

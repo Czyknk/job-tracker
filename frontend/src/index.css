@@ -117,8 +117,7 @@ input[type='file']::file-selector-button {
  * Form base: a label inside a form puts its caption above the field; start-aligned so fields in one grid row line
  * up, shrinkable inside grids. Checkbox and option labels override it with their own class.
  */
-form label,
-.application-filters label {
+form label {
   display: grid;
   align-content: start;
   gap: 6px;
@@ -204,149 +203,15 @@ form label,
   opacity: 0.65;
 }
 
-.company-list {
-  display: grid;
-  gap: 10px;
-}
-
-.company-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  color: var(--text);
-  text-decoration: none;
-  padding: 16px;
-}
-
-.company-row:hover {
-  border-color: var(--accent-hover-border);
-  background: var(--accent-hover-bg);
-}
-
-.company-row div {
-  display: grid;
-  gap: 2px;
-}
-
-.company-row div span {
-  color: var(--text-subtle);
-  font-size: var(--font-size-md);
-}
-
 .back-link {
   color: var(--accent);
   text-decoration: none;
-}
-
-.company-details {
-  display: grid;
-  gap: 16px;
-  margin: 24px 0;
-}
-
-.company-details div {
-  display: grid;
-  grid-template-columns: 140px 1fr;
-  gap: 16px;
-  border-bottom: 1px solid var(--border-subtle);
-  padding-bottom: 12px;
-}
-
-.company-details dt {
-  color: var(--text-subtle);
-  font-weight: 700;
-}
-
-.company-details dd {
-  margin: 0;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-}
-
-.company-form {
-  display: grid;
-  gap: 18px;
-  max-width: 620px;
-  margin-top: 24px;
 }
 
 .form-actions {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
-}
-
-.application-filters {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 220px));
-  gap: 12px;
-  margin-bottom: 24px;
-}
-
-/* Company combobox (features/companies/components/CompanyCombobox) */
-.combobox {
-  position: relative;
-}
-
-.combobox > label {
-  display: grid;
-  align-content: start;
-  gap: 6px;
-  min-width: 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-md);
-  font-weight: 600;
-}
-
-.combobox-list {
-  position: absolute;
-  top: calc(100% + 4px);
-  right: 0;
-  left: 0;
-  z-index: 10;
-  max-height: 280px;
-  overflow-y: auto;
-  margin: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  box-shadow: var(--shadow-lg);
-  list-style: none;
-  padding: var(--space-1);
-}
-
-.combobox-option {
-  display: flex;
-  align-items: center;
-  min-height: var(--touch-target);
-  border-radius: var(--radius-sm);
-  color: var(--text);
-  cursor: pointer;
-  padding: 0 var(--space-3);
-}
-
-.combobox-option:hover,
-.combobox-option[aria-selected='true'] {
-  background: var(--accent-soft);
-  color: var(--accent-strong);
-}
-
-.combobox-option.is-create {
-  border-top: 1px solid var(--border-subtle);
-  color: var(--accent);
-}
-
-.combobox-hint {
-  display: block;
-  margin: var(--space-1) 0 0;
-  text-align: left;
-}
-
-.application-row-meta time {
-  color: var(--text-subtle);
-  font-size: var(--font-size-sm);
 }
 
 .application-form {
@@ -408,43 +273,6 @@ form label,
 
 .archived-bar strong {
   color: var(--text);
-}
-
-.application-list {
-  display: grid;
-  gap: 10px;
-}
-
-.application-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  color: var(--text);
-  text-decoration: none;
-  padding: 16px;
-}
-
-.application-row:hover {
-  border-color: var(--accent-hover-border);
-  background: var(--accent-hover-bg);
-}
-
-.application-row > div {
-  display: grid;
-  gap: 3px;
-}
-
-.application-row > div span {
-  color: var(--text-subtle);
-  font-size: var(--font-size-md);
-}
-
-.application-row-meta {
-  justify-items: end;
-  flex-shrink: 0;
 }
 
 /* A plain chip (e.g. "Archived"); status chips are shared/status/StatusBadge */
@@ -814,10 +642,5 @@ form label,
 
   .page-header > :is(a, button) {
     white-space: nowrap;
-  }
-
-  .company-details div {
-    grid-template-columns: 1fr;
-    gap: 4px;
   }
 }

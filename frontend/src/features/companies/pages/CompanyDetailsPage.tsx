@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { isNotFound, problemMessage } from '../../../shared/api/http'
 import { PageHeader } from '../../../shared/layout/PageHeader'
 import { ErrorState, LoadingState } from '../../../shared/ui/PageStates'
+import facts from '../../../shared/ui/DetailList.module.css'
 import { useAuth } from '../../auth/useAuth'
 import { deleteCompany, getCompany } from '../companyApi'
 import type { CompanyResponse } from '../companyTypes'
@@ -94,7 +95,7 @@ export function CompanyDetailsPage() {
             )}
           />
 
-          <dl className="company-details">
+          <dl className={facts.details}>
             <div>
               <dt>Industry</dt>
               <dd>{company.industry || '-'}</dd>

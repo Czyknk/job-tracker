@@ -1,0 +1,48 @@
+/* Company autocomplete: suggestions below the field, the last option creates a new company */
+.combobox {
+  position: relative;
+}
+
+.list {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  left: 0;
+  z-index: 10;
+  max-height: 280px;
+  overflow-y: auto;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  list-style: none;
+  padding: var(--space-1);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  cursor: pointer;
+  padding: 0 var(--space-3);
+}
+
+.option:hover,
+.option[aria-selected='true'] {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.create {
+  border-top: 1px solid var(--border-subtle);
+  color: var(--accent);
+}
+
+.hint {
+  display: block;
+  margin: var(--space-1) 0 0;
+  text-align: left;
+}
