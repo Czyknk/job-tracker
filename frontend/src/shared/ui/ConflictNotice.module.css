@@ -1,0 +1,28 @@
+/* Someone changed the record meanwhile: what happened and a way to reload */
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  border: 1px solid var(--warning-border);
+  border-radius: var(--radius-md);
+  background: var(--warning-bg);
+  color: var(--warning-fg);
+  padding: var(--space-4);
+}
+
+.notice p {
+  margin: 0;
+}
+
+.title {
+  color: var(--warning-fg);
+  font-weight: 700;
+}
+
+.message {
+  max-width: 60ch;
+  margin-top: var(--space-1);
+}

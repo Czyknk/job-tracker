@@ -1,0 +1,22 @@
+/* An archived application says so above its details, with a way back */
+.archivedBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+  border: 1px dashed var(--muted-border);
+  border-radius: var(--radius-md);
+  background: var(--muted-bg);
+  color: var(--muted-fg);
+  padding: var(--space-3) var(--space-4);
+}
+
+.archivedBar p {
+  margin: 0;
+}
+
+.archivedBar strong {
+  color: var(--text);
+}

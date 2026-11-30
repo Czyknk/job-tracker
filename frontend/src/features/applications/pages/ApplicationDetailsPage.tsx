@@ -19,6 +19,7 @@ import { useStatusActions } from '../details/useStatusActions'
 import { SUMMARIES_TITLE_ID, useSummaryGeneration } from '../details/useSummaryGeneration'
 import { useSummaryVersions } from '../details/useSummaryVersions'
 import type { DetailsNavigationState } from '../navigationState'
+import styles from './ApplicationDetailsPage.module.css'
 
 type DetailsTab = 'overview' | 'pipeline' | 'prepare' | 'documents'
 
@@ -236,7 +237,7 @@ export function ApplicationDetailsPage() {
           )}
 
           {application.archived && (
-            <div className="archived-bar" role="note">
+            <div className={styles.archivedBar} role="note">
               <p>
                 <strong>This application is archived.</strong>{' '}
                 It is hidden from the Active list; you can still read and change it.

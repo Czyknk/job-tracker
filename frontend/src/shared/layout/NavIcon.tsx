@@ -62,7 +62,7 @@ const SHAPES: Record<NavIconName, ReactNode> = {
 export function NavIcon({ name }: { name: NavIconName }) {
   return (
     <svg
-      className="nav-icon"
+      style={{ flexShrink: 0 }}
       viewBox="0 0 24 24"
       width="20"
       height="20"
