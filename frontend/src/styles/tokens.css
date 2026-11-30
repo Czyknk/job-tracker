@@ -66,10 +66,15 @@
   --phase-offer-bg: #fef6e7;
   --phase-offer-border: #f5d9a8;
   --phase-offer-fg: #92400e;
-  --phase-closed-solid: #8a938d;
+  --phase-closed-solid: #6b736e;
   --phase-closed-bg: var(--muted-bg);
   --phase-closed-border: var(--muted-border);
   --phase-closed-fg: var(--muted-fg);
+  /* How a process ended, when it closed with an outcome */
+  --phase-accepted-solid: #15803d;
+  --phase-rejected-solid: #b42318;
+  /* Text or icons on a -solid phase colour */
+  --on-phase: #ffffff;
 
   /* Toast: inverted against the page so it stands out */
   --toast-bg: #1a221e;
@@ -166,7 +171,10 @@
     --phase-offer-bg: rgba(245, 158, 11, 0.14);
     --phase-offer-border: rgba(245, 158, 11, 0.35);
     --phase-offer-fg: #fcd34d;
-    --phase-closed-solid: #6f7a74;
+    --phase-closed-solid: #8a948e;
+    --phase-accepted-solid: #4ade80;
+    --phase-rejected-solid: #f87171;
+    --on-phase: #121614;
 
     --toast-bg: #e3e8e4;
     --toast-fg: #121614;
@@ -177,4 +185,58 @@
     --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.5);
     --backdrop: rgba(0, 0, 0, 0.6);
   }
+}
+
+/*
+ * The colour of a status, set with data-status-color (see colorOf in shared/status/status.ts): the phase while a
+ * process is open, the outcome once it is closed. Components read --status-solid, --status-bg, --status-border and
+ * --status-fg, so every chip, marker and edge maps status to colour the same way.
+ */
+[data-status-color='found'] {
+  --status-solid: var(--phase-found-solid);
+  --status-bg: var(--phase-found-bg);
+  --status-border: var(--phase-found-border);
+  --status-fg: var(--phase-found-fg);
+}
+
+[data-status-color='applied'] {
+  --status-solid: var(--phase-applied-solid);
+  --status-bg: var(--phase-applied-bg);
+  --status-border: var(--phase-applied-border);
+  --status-fg: var(--phase-applied-fg);
+}
+
+[data-status-color='interviewing'] {
+  --status-solid: var(--phase-interviewing-solid);
+  --status-bg: var(--phase-interviewing-bg);
+  --status-border: var(--phase-interviewing-border);
+  --status-fg: var(--phase-interviewing-fg);
+}
+
+[data-status-color='offer'] {
+  --status-solid: var(--phase-offer-solid);
+  --status-bg: var(--phase-offer-bg);
+  --status-border: var(--phase-offer-border);
+  --status-fg: var(--phase-offer-fg);
+}
+
+[data-status-color='accepted'] {
+  --status-solid: var(--phase-accepted-solid);
+  --status-bg: var(--success-bg);
+  --status-border: var(--success-border);
+  --status-fg: var(--success-fg);
+}
+
+[data-status-color='rejected'] {
+  --status-solid: var(--phase-rejected-solid);
+  --status-bg: var(--danger-bg);
+  --status-border: var(--danger-border);
+  --status-fg: var(--danger-fg);
+}
+
+[data-status-color='ended'] {
+  --status-solid: var(--phase-closed-solid);
+  --status-bg: var(--phase-closed-bg);
+  --status-border: var(--phase-closed-border);
+  --status-fg: var(--phase-closed-fg);
 }

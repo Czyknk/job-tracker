@@ -37,7 +37,7 @@
 
 .phase.done::before,
 .phase.current::before {
-  background: var(--accent);
+  background: var(--status-solid);
 }
 
 .phase.skipped::before {
@@ -65,9 +65,9 @@
 }
 
 .done .marker {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent-strong);
+  border-color: var(--status-solid);
+  background: var(--status-bg);
+  color: var(--status-fg);
 }
 
 .done .label {
@@ -75,10 +75,10 @@
 }
 
 .current .marker {
-  border-color: var(--accent-solid);
-  background: var(--accent-solid);
-  color: var(--on-accent);
-  box-shadow: 0 0 0 4px var(--focus-ring);
+  border-color: var(--status-solid);
+  background: var(--status-solid);
+  color: var(--on-phase);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--status-solid) 22%, transparent);
 }
 
 .current .label {
@@ -111,6 +111,9 @@
 }
 
 .stage {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
   color: var(--text-secondary);
@@ -118,10 +121,10 @@
 }
 
 .stageNow {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent-strong);
-  font-weight: 700;
+  border-color: var(--status-border);
+  background: var(--status-bg);
+  color: var(--status-fg);
+  font-weight: var(--font-weight-semibold);
 }
 
 .count {

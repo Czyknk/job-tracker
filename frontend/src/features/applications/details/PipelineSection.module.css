@@ -44,29 +44,8 @@
   margin-top: 6px;
   border: 3px solid var(--surface);
   border-radius: 50%;
-  background: var(--accent-solid);
-  box-shadow: 0 0 0 1px var(--accent);
-}
-
-/* The marker follows the status tone, like the chip next to it */
-.entry[data-tone='neutral'] .marker {
-  background: var(--border-strong);
-  box-shadow: 0 0 0 1px var(--border-strong);
-}
-
-.entry[data-tone='success'] .marker {
-  background: var(--success-fg);
-  box-shadow: 0 0 0 1px var(--success-border);
-}
-
-.entry[data-tone='danger'] .marker {
-  background: var(--danger-fg);
-  box-shadow: 0 0 0 1px var(--danger-border);
-}
-
-.entry[data-tone='muted'] .marker {
-  background: var(--muted-fg);
-  box-shadow: 0 0 0 1px var(--muted-border);
+  background: var(--status-solid);
+  box-shadow: 0 0 0 1px var(--status-border);
 }
 
 .body {

@@ -714,7 +714,7 @@ input[type='file']::file-selector-button {
   flex-shrink: 0;
 }
 
-/* Chip colours come from the tone (data-tone, set by StatusBadge), not from individual statuses */
+/* A plain chip (e.g. "Archived"); status chips are shared/status/StatusBadge */
 .status-badge {
   display: inline-flex;
   width: fit-content;
@@ -725,30 +725,6 @@ input[type='file']::file-selector-button {
   font-size: var(--font-size-xs);
   font-weight: 700;
   padding: 3px 8px;
-}
-
-.status-badge[data-tone='neutral'] {
-  border-color: var(--border-strong);
-  background: var(--surface);
-  color: var(--text-secondary);
-}
-
-.status-badge[data-tone='success'] {
-  border-color: var(--success-border);
-  background: var(--success-bg);
-  color: var(--success-fg);
-}
-
-.status-badge[data-tone='danger'] {
-  border-color: var(--danger-border);
-  background: var(--danger-bg);
-  color: var(--danger-fg);
-}
-
-.status-badge[data-tone='muted'] {
-  border-color: var(--muted-border);
-  background: var(--muted-bg);
-  color: var(--muted-fg);
 }
 
 .pagination {

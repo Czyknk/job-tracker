@@ -145,7 +145,7 @@ export function PipelineSection({ application, history, contacts, canWrite, onCh
       ) : (
         <ol className={styles.timeline}>
           {newestFirst.map((entry) => (
-            <li key={entry.id} className={styles.entry} data-tone={STATUS_META[entry.status].tone}>
+            <li key={entry.id} className={styles.entry} data-status-color={STATUS_META[entry.status].color}>
               <span className={styles.marker} aria-hidden="true" />
               <div className={styles.body}>
                 <div className={styles.head}>
