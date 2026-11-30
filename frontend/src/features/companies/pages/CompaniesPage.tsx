@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { problemMessage } from '../../../shared/api/http'
+import { PageHeader } from '../../../shared/layout/PageHeader'
 import { EmptyState, ErrorState, LoadingState } from '../../../shared/ui/PageStates'
 import { useAuth } from '../../auth/useAuth'
 import { listCompanies } from '../companyApi'
@@ -44,17 +45,14 @@ export function CompaniesPage() {
 
   return (
     <section className="content-card">
-      <div className="page-header">
-        <div>
-          <p className="eyebrow">Companies</p>
-          <h1>Company directory</h1>
-        </div>
-        {canWrite && (
+      <PageHeader
+        title="Companies"
+        actions={canWrite && (
           <Link className="button-primary" to="/companies/new">
             Add company
           </Link>
         )}
-      </div>
+      />
 
       {loading ? (
         <LoadingState label="Loading companies" />

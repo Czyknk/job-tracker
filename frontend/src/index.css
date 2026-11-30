@@ -234,9 +234,8 @@ input[type='file']::file-selector-button {
 
 .session-details dt {
   color: var(--text-subtle);
-  font-size: var(--font-size-xs);
-  font-weight: 700;
-  text-transform: uppercase;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
 }
 
 .session-details dd {
@@ -265,10 +264,6 @@ input[type='file']::file-selector-button {
   justify-content: space-between;
   gap: 16px;
   margin-bottom: 24px;
-}
-
-.detail-header {
-  margin-top: 20px;
 }
 
 .button-primary,
@@ -912,67 +907,6 @@ input[type='file']::file-selector-button {
   margin-top: var(--space-1);
 }
 
-/* App shell: mobile bottom bar by default, sidebar from 900px (shared/layout/AppShell) */
-.shell {
-  min-height: 100vh;
-}
-
-.skip-link {
-  position: absolute;
-  top: -100px;
-  left: var(--space-2);
-  z-index: 50;
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  box-shadow: var(--shadow-lg);
-  color: var(--accent);
-  font-weight: 700;
-  padding: var(--space-2) var(--space-3);
-}
-
-.skip-link:focus {
-  top: var(--space-2);
-}
-
-.shell-sidebar {
-  display: none;
-}
-
-.shell-main {
-  width: min(920px, calc(100% - 32px));
-  margin: var(--space-4) auto;
-  /* Room for the fixed bottom bar */
-  padding-bottom: calc(80px + env(safe-area-inset-bottom));
-}
-
-.shell-main:focus {
-  outline: none;
-}
-
-.demo-banner {
-  margin: 0;
-  border-bottom: 1px solid var(--warning-border);
-  background: var(--warning-bg);
-  color: var(--warning-fg);
-  font-size: var(--font-size-md);
-  font-weight: 600;
-  text-align: center;
-  padding: var(--space-2) var(--space-4);
-}
-
-/* Stays a full touch target, so the banner grows a little rather than the button shrinking */
-.demo-banner-action {
-  display: inline-flex;
-  align-items: center;
-  border: 0;
-  background: none;
-  color: inherit;
-  cursor: pointer;
-  font: inherit;
-  padding: 0;
-  text-decoration: underline;
-}
-
 .login-demo-hint {
   margin: 0;
   border: 1px solid var(--accent-border);
@@ -985,162 +919,6 @@ input[type='file']::file-selector-button {
 
 .nav-icon {
   flex-shrink: 0;
-}
-
-.bottom-bar {
-  position: fixed;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 20;
-  display: flex;
-  align-items: stretch;
-  border-top: 1px solid var(--border);
-  background: var(--surface);
-  padding: var(--space-1) var(--space-1) calc(var(--space-1) + env(safe-area-inset-bottom));
-}
-
-.bottom-link {
-  flex: 1;
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 2px;
-  min-height: 52px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: none;
-  color: var(--text-muted);
-  cursor: pointer;
-  font: inherit;
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-  text-decoration: none;
-  padding: 6px 4px;
-}
-
-.bottom-link.active {
-  color: var(--accent);
-}
-
-.bottom-add {
-  align-self: center;
-  display: inline-grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  margin: -24px var(--space-2) 0;
-  border-radius: 50%;
-  background: var(--accent-solid);
-  box-shadow: var(--shadow-lg);
-  color: var(--on-accent);
-}
-
-.bottom-add .nav-icon {
-  width: 26px;
-  height: 26px;
-}
-
-.bottom-more {
-  position: relative;
-  flex: 1;
-  display: flex;
-}
-
-.more-menu {
-  position: absolute;
-  right: 0;
-  bottom: calc(100% + var(--space-2));
-  min-width: 200px;
-  margin: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  box-shadow: var(--shadow-lg);
-  list-style: none;
-  padding: var(--space-1);
-}
-
-.more-link,
-.sidebar-link {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: var(--touch-target);
-  border-radius: var(--radius-sm);
-  color: var(--text-secondary);
-  font-weight: 600;
-  text-decoration: none;
-  padding: 0 var(--space-3);
-}
-
-.more-link:hover,
-.sidebar-link:hover {
-  background: var(--surface-muted);
-  color: var(--text);
-}
-
-.more-link.active,
-.sidebar-link.active {
-  background: var(--accent-soft);
-  color: var(--accent-strong);
-}
-
-.shell-brand {
-  color: var(--text);
-  font-size: var(--font-size-lg);
-  font-weight: 700;
-  text-decoration: none;
-  padding: 0 var(--space-3);
-}
-
-.shell-new {
-  gap: var(--space-2);
-}
-
-.sidebar-nav {
-  display: grid;
-  gap: 2px;
-  margin: 0;
-  list-style: none;
-  padding: 0;
-}
-
-.shell-user {
-  margin: auto 0 0;
-  color: var(--text-subtle);
-  font-size: var(--font-size-sm);
-  overflow-wrap: anywhere;
-  padding: 0 var(--space-3);
-}
-
-@media (min-width: 900px) {
-  .shell {
-    display: grid;
-    grid-template-columns: 240px minmax(0, 1fr);
-  }
-
-  .shell-sidebar {
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    overflow-y: auto;
-    border-right: 1px solid var(--border);
-    background: var(--surface);
-    padding: var(--space-5) var(--space-4);
-  }
-
-  .bottom-bar {
-    display: none;
-  }
-
-  .shell-main {
-    margin: var(--space-6) auto;
-    padding-bottom: 0;
-  }
 }
 
 .header-actions {
@@ -1267,10 +1045,8 @@ input[type='file']::file-selector-button {
 .document-picker-type {
   margin: 0;
   color: var(--text-subtle);
-  font-size: var(--font-size-xs);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
 }
 
 .document-option {
@@ -1441,10 +1217,6 @@ input[type='file']::file-selector-button {
 .today {
   display: grid;
   gap: var(--space-4);
-}
-
-.today-header {
-  margin-bottom: 0;
 }
 
 .today-grid,
@@ -1647,11 +1419,6 @@ input[type='file']::file-selector-button {
 }
 
 @media (max-width: 640px) {
-  .shell-main {
-    width: calc(100% - 24px);
-    margin-top: var(--space-3);
-  }
-
   .content-card {
     border-radius: var(--radius-md);
     padding: var(--space-5) var(--space-4);

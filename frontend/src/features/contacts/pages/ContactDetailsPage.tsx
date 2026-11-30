@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { isNotFound, problemMessage } from '../../../shared/api/http'
+import { PageHeader } from '../../../shared/layout/PageHeader'
 import { ErrorState, LoadingState } from '../../../shared/ui/PageStates'
 import { useAuth } from '../../auth/useAuth'
 import { deleteContact, getContact } from '../contactApi'
@@ -85,15 +86,13 @@ export function ContactDetailsPage() {
       {error && <p className="form-error" role="alert">{error}</p>}
       {contact && (
         <>
-          <div className="page-header detail-header">
-            <div>
-              <p className="eyebrow">{contact.companyName}</p>
-              <h1>{contact.firstName} {contact.lastName ?? ''}</h1>
-            </div>
-            {canWrite && (
+          <PageHeader
+            title={`${contact.firstName} ${contact.lastName ?? ''}`.trim()}
+            description={contact.companyName}
+            actions={canWrite && (
               <Link className="button-primary" to={`/contacts/${contact.id}/edit`}>Edit</Link>
             )}
-          </div>
+          />
 
           <dl className="company-details application-details">
             <div><dt>Position</dt><dd>{contact.position || '-'}</dd></div>

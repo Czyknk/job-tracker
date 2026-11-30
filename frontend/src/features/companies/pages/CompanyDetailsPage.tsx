@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { isNotFound, problemMessage } from '../../../shared/api/http'
+import { PageHeader } from '../../../shared/layout/PageHeader'
 import { ErrorState, LoadingState } from '../../../shared/ui/PageStates'
 import { useAuth } from '../../auth/useAuth'
 import { deleteCompany, getCompany } from '../companyApi'
@@ -81,12 +82,9 @@ export function CompanyDetailsPage() {
 
       {company && (
         <>
-          <div className="page-header detail-header">
-            <div>
-              <p className="eyebrow">Company</p>
-              <h1>{company.name}</h1>
-            </div>
-            {canWrite && (
+          <PageHeader
+            title={company.name}
+            actions={canWrite && (
               <Link
                 className="button-primary"
                 to={`/companies/${company.id}/edit`}
@@ -94,7 +92,7 @@ export function CompanyDetailsPage() {
                 Edit
               </Link>
             )}
-          </div>
+          />
 
           <dl className="company-details">
             <div>

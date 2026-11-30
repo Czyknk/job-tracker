@@ -19,11 +19,9 @@
 .company {
   width: fit-content;
   color: var(--accent);
-  font-size: var(--font-size-md);
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
   text-decoration: none;
-  text-transform: uppercase;
 }
 
 .company:hover {

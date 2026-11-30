@@ -6,6 +6,7 @@ import { IS_STATIC_DEMO, resetDemoData } from '../../demo/demoMode'
 import { useAuth } from '../../features/auth/useAuth'
 import { SHELL_LABELS } from '../labels'
 import { ToastProvider } from '../ui/ToastProvider'
+import styles from './AppShell.module.css'
 import { NavIcon } from './NavIcon'
 import { PRIMARY_NAV, SECONDARY_NAV, type NavItem } from './navigation'
 
@@ -29,38 +30,38 @@ function ShellLayout() {
 
   return (
     <>
-      <div className="shell">
-        <a className="skip-link" href="#main-content">{SHELL_LABELS.skipToContent}</a>
+      <div className={styles.shell}>
+        <a className={styles.skipLink} href="#main-content">{SHELL_LABELS.skipToContent}</a>
 
-        <aside className="shell-sidebar">
-          <Link className="shell-brand" to="/">{SHELL_LABELS.appName}</Link>
+        <aside className={styles.sidebar}>
+          <Link className={styles.brand} to="/">{SHELL_LABELS.appName}</Link>
           {canWrite && (
-            <button type="button" className="button-primary shell-new" onClick={openQuickAdd}>
+            <button type="button" className={`button-primary ${styles.newButton}`} onClick={openQuickAdd}>
               <NavIcon name="plus" />
               {SHELL_LABELS.newApplication}
             </button>
           )}
           <nav aria-label={SHELL_LABELS.mainNavigation}>
-            <ul className="sidebar-nav">
+            <ul className={styles.nav}>
               {[...PRIMARY_NAV, ...SECONDARY_NAV].map((item) => (
-                <li key={item.to}><ShellNavLink item={item} className="sidebar-link" /></li>
+                <li key={item.to}><ShellNavLink item={item} className={styles.link} /></li>
               ))}
             </ul>
           </nav>
-          {user?.email && <p className="shell-user">{user.email}</p>}
+          {user?.email && <p className={styles.user}>{user.email}</p>}
         </aside>
 
-        <div className="shell-body">
-          {isDemo && <p className="demo-banner" role="note">{SHELL_LABELS.demoBanner}</p>}
+        <div>
+          {isDemo && <p className={styles.banner} role="note">{SHELL_LABELS.demoBanner}</p>}
           {IS_STATIC_DEMO && (
-            <p className="demo-banner" role="note">
+            <p className={styles.banner} role="note">
               {SHELL_LABELS.staticDemoBanner}{' '}
-              <button type="button" className="demo-banner-action" onClick={resetDemoData}>
+              <button type="button" className={styles.bannerAction} onClick={resetDemoData}>
                 {SHELL_LABELS.resetDemo}
               </button>
             </p>
           )}
-          <main id="main-content" className="shell-main" tabIndex={-1}>
+          <main id="main-content" className={styles.main} tabIndex={-1}>
             <Outlet />
           </main>
         </div>
@@ -73,7 +74,12 @@ function ShellLayout() {
 
 function ShellNavLink({ item, className, onClick }: { item: NavItem, className: string, onClick?: () => void }) {
   return (
-    <NavLink className={className} to={item.to} end={item.end} onClick={onClick}>
+    <NavLink
+      className={({ isActive }) => (isActive ? `${className} ${styles.active}` : className)}
+      to={item.to}
+      end={item.end}
+      onClick={onClick}
+    >
       <NavIcon name={item.icon} />
       <span>{item.label}</span>
     </NavLink>
@@ -113,21 +119,21 @@ function BottomBar({ canWrite, onAdd }: { canWrite: boolean, onAdd: () => void }
   const [first, second, third] = PRIMARY_NAV
 
   return (
-    <nav className="bottom-bar" aria-label={SHELL_LABELS.mainNavigation}>
-      <ShellNavLink item={first} className="bottom-link" />
-      <ShellNavLink item={second} className="bottom-link" />
+    <nav className={styles.bottomBar} aria-label={SHELL_LABELS.mainNavigation}>
+      <ShellNavLink item={first} className={styles.bottomLink} />
+      <ShellNavLink item={second} className={styles.bottomLink} />
       {canWrite && (
-        <button type="button" className="bottom-add" onClick={onAdd} aria-label={SHELL_LABELS.newApplication}>
+        <button type="button" className={styles.add} onClick={onAdd} aria-label={SHELL_LABELS.newApplication}>
           <NavIcon name="plus" />
         </button>
       )}
-      <ShellNavLink item={third} className="bottom-link" />
+      <ShellNavLink item={third} className={styles.bottomLink} />
 
-      <div className="bottom-more" ref={containerRef}>
+      <div className={styles.more} ref={containerRef}>
         <button
           ref={buttonRef}
           type="button"
-          className={`bottom-link${moreActive ? ' active' : ''}`}
+          className={moreActive ? `${styles.bottomLink} ${styles.active}` : styles.bottomLink}
           aria-expanded={moreOpen}
           aria-controls={menuId}
           onClick={() => setMoreOpen((open) => !open)}
@@ -135,10 +141,10 @@ function BottomBar({ canWrite, onAdd }: { canWrite: boolean, onAdd: () => void }
           <NavIcon name="more" />
           <span>{SHELL_LABELS.more}</span>
         </button>
-        <ul id={menuId} className="more-menu" hidden={!moreOpen}>
+        <ul id={menuId} className={styles.moreMenu} hidden={!moreOpen}>
           {SECONDARY_NAV.map((item) => (
             <li key={item.to}>
-              <ShellNavLink item={item} className="more-link" onClick={() => setMoreOpen(false)} />
+              <ShellNavLink item={item} className={styles.link} onClick={() => setMoreOpen(false)} />
             </li>
           ))}
         </ul>

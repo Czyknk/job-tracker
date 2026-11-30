@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { problemMessage } from '../../../shared/api/http'
+import { PageHeader } from '../../../shared/layout/PageHeader'
 import { useAuth } from '../../auth/useAuth'
 import { listCompanies } from '../../companies/companyApi'
 import type { CompanyResponse } from '../../companies/companyTypes'
@@ -68,8 +69,7 @@ export function ContactFormPage() {
   if (!canWrite) {
     return (
       <section className="content-card">
-        <p className="eyebrow">Read-only demo</p>
-        <h1>Editing is unavailable</h1>
+        <PageHeader title="Editing is unavailable" />
         <Link className="button-secondary" to="/contacts">Back to contacts</Link>
       </section>
     )
@@ -86,8 +86,7 @@ export function ContactFormPage() {
 
   return (
     <section className="content-card">
-      <p className="eyebrow">Contacts</p>
-      <h1>{isEdit ? 'Edit contact' : 'Add contact'}</h1>
+      <PageHeader title={isEdit ? 'Edit contact' : 'Add contact'} />
       {loading
         ? <p>Loading form...</p>
         : companies.length === 0

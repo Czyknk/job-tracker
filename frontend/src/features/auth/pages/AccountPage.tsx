@@ -1,3 +1,4 @@
+import { PageHeader } from '../../../shared/layout/PageHeader'
 import { ThemeSwitch } from '../../../shared/theme/ThemeSwitch'
 import { ChangePasswordForm } from '../components/ChangePasswordForm'
 import { useAuth } from '../useAuth'
@@ -7,15 +8,14 @@ export function AccountPage() {
 
   return (
     <section className="content-card">
-      <div className="page-header">
-        <div>
-          <p className="eyebrow">Account</p>
-          <h1>Your account</h1>
-        </div>
-        <button type="button" className="button-secondary" onClick={() => void logout()}>
-          Sign out
-        </button>
-      </div>
+      <PageHeader
+        title="Account"
+        actions={(
+          <button type="button" className="button-secondary" onClick={() => void logout()}>
+            Sign out
+          </button>
+        )}
+      />
 
       <dl className="session-details">
         <div>

@@ -25,7 +25,6 @@ export function SummariesSection({ application, versions, generation, canWrite }
     <section className="pipeline-section" aria-labelledby={SUMMARIES_TITLE_ID}>
       <div className="page-header">
         <div>
-          <p className="eyebrow">AI</p>
           <h2 id={SUMMARIES_TITLE_ID}>Offer summary</h2>
         </div>
       </div>

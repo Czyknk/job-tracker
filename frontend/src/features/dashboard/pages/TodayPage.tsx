@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { problemMessage } from '../../../shared/api/http'
 import { formatDayHeading, formatLongDate, formatTime, relativeTime, toIsoDate } from '../../../shared/dates'
-import { SHELL_LABELS } from '../../../shared/labels'
+import { PageHeader } from '../../../shared/layout/PageHeader'
 import { OPEN_STATUSES, statusLabel } from '../../../shared/status/status'
 import { StatusBadge } from '../../../shared/status/StatusBadge'
 import { ErrorState, LoadingState } from '../../../shared/ui/PageStates'
@@ -10,7 +10,6 @@ import { useToast } from '../../../shared/ui/useToast'
 import { changeApplicationStatus, deleteHistoryEntry } from '../../applications/applicationApi'
 import type { ApplicationListItem } from '../../applications/applicationTypes'
 import type { DetailsNavigationState } from '../../applications/navigationState'
-import { useQuickAdd } from '../../applications/quickAdd/useQuickAdd'
 import { useAuth } from '../../auth/useAuth'
 import { getDashboard } from '../dashboardApi'
 import type { AttentionReason, DashboardResponse } from '../dashboardTypes'
@@ -25,7 +24,6 @@ const ATTENTION_GROUPS: { reason: AttentionReason, title: string, seeAll: string
 
 export function TodayPage() {
   const { accessToken, canWrite } = useAuth()
-  const { openQuickAdd } = useQuickAdd()
   const [dashboard, setDashboard] = useState<DashboardResponse | null>(null)
   const [error, setError] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
@@ -62,17 +60,7 @@ export function TodayPage() {
 
   return (
     <div className="today">
-      <div className="page-header today-header">
-        <div>
-          <p className="eyebrow">{SHELL_LABELS.today}</p>
-          <h1>{formatLongDate(today)}</h1>
-        </div>
-        {canWrite && (
-          <button type="button" className="button-primary" onClick={openQuickAdd}>
-            {SHELL_LABELS.newApplication}
-          </button>
-        )}
-      </div>
+      <PageHeader title="Today" description={formatLongDate(today)} />
 
       {error ? (
         <section className="content-card"><ErrorState message={error} onRetry={retry} /></section>

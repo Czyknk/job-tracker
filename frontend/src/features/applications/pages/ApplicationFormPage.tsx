@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { isStaleVersion, problemMessage } from '../../../shared/api/http'
+import { PageHeader } from '../../../shared/layout/PageHeader'
 import { ConflictNotice } from '../../../shared/ui/ConflictNotice'
 import { useAuth } from '../../auth/useAuth'
 import {
@@ -99,8 +100,7 @@ export function ApplicationFormPage() {
   if (!canWrite) {
     return (
       <section className="content-card">
-        <p className="eyebrow">Read-only demo</p>
-        <h1>Editing is unavailable</h1>
+        <PageHeader title="Editing is unavailable" />
         <p>DEMO accounts can view applications but cannot create or modify them.</p>
         <Link className="button-secondary" to="/applications">Back to applications</Link>
       </section>
@@ -118,8 +118,7 @@ export function ApplicationFormPage() {
 
   return (
     <section className="content-card">
-      <p className="eyebrow">Applications</p>
-      <h1>{isEdit ? 'Edit application' : 'Add application'}</h1>
+      <PageHeader title={isEdit ? 'Edit application' : 'Add application'} />
 
       {conflict && (
         <ConflictNotice subject="This application" reloading={reloading} onReload={() => void handleReload()} />
