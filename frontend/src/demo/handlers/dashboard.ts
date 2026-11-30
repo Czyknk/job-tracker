@@ -37,7 +37,9 @@ export const dashboardHandlers = [
     }
 
     const needsAttention = [
-      ...attention('DEADLINE_SOON', { deadlineWithinDays: String(SETTINGS.deadlineDays) }, ['deadline', 'dateFound']),
+      // Only offers not applied to yet: a deadline is the last day to apply
+      ...attention('DEADLINE_SOON', { deadlineWithinDays: String(SETTINGS.deadlineDays), status: 'FOUND' },
+        ['deadline', 'dateFound']),
       ...attention('NO_RESPONSE', { staleDays: String(SETTINGS.staleDays) }, ['lastStatusChangedAt', 'dateFound']),
       ...attention('NOT_APPLIED_YET', { status: 'FOUND' }, ['dateFound', 'createdAt']),
     ]

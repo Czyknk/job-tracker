@@ -87,7 +87,8 @@ export function toApiParams(query: ListQuery, settings: Settings | null): Applic
     ...LIST_VIEWS[query.view].params,
     staleDays: query.cue === 'stale' ? settings?.staleDays : undefined,
     deadlineWithinDays: query.cue === 'deadline' ? settings?.deadlineDays : undefined,
-    status: query.status ? [query.status] : undefined,
+    // "Deadline soon" is about offers not applied to yet; a status picked by hand still wins
+    status: query.status ? [query.status] : query.cue === 'deadline' ? ['FOUND'] : undefined,
     companyId: query.companyId,
     q: query.q.trim() || undefined,
     sort: [LIST_SORTS[query.sort].param],

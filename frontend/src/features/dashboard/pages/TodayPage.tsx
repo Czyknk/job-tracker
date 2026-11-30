@@ -245,7 +245,7 @@ function NeedsAttention({ dashboard, canWrite, onChanged }: {
                       Mark as ghosted
                     </button>
                   )}
-                  {canWrite && group.reason === 'NOT_APPLIED_YET' && (
+                  {canWrite && (group.reason === 'NOT_APPLIED_YET' || group.reason === 'DEADLINE_SOON') && (
                     <button
                       type="button"
                       className={`button-secondary ${styles.smallButton}`}
