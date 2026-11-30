@@ -1,0 +1,18 @@
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 260px);
+  margin-bottom: var(--space-4);
+}
+
+.filters label {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.filters select {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-regular);
+}

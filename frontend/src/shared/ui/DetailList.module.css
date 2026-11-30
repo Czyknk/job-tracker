@@ -1,0 +1,31 @@
+/* Labelled facts on a details page (company, contact): the label in a narrow column, the value beside it */
+.details {
+  display: grid;
+  margin: 0 0 var(--space-5);
+}
+
+.details > div {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: var(--space-4);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: var(--space-3) 0;
+}
+
+.details dt {
+  color: var(--text-subtle);
+  font-weight: var(--font-weight-medium);
+}
+
+.details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 640px) {
+  .details > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+}

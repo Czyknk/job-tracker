@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { isNotFound, problemMessage } from '../../../shared/api/http'
 import { PageHeader } from '../../../shared/layout/PageHeader'
 import { ErrorState, LoadingState } from '../../../shared/ui/PageStates'
+import facts from '../../../shared/ui/DetailList.module.css'
 import { useAuth } from '../../auth/useAuth'
 import { deleteContact, getContact } from '../contactApi'
 import type { ContactResponse } from '../contactTypes'
@@ -94,7 +95,7 @@ export function ContactDetailsPage() {
             )}
           />
 
-          <dl className="company-details application-details">
+          <dl className={facts.details}>
             <div><dt>Position</dt><dd>{contact.position || '-'}</dd></div>
             <div><dt>Email</dt><dd>{contact.email || '-'}</dd></div>
             <div><dt>Phone</dt><dd>{contact.phone || '-'}</dd></div>
