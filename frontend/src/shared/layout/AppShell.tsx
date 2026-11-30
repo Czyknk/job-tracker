@@ -25,7 +25,8 @@ export function AppShell() {
 }
 
 function ShellLayout() {
-  const { canWrite, isDemo, user } = useAuth()
+  const { canWrite, isDemo, user, logout } = useAuth()
+  const signOut = () => void logout()
   const { openQuickAdd } = useQuickAdd()
 
   return (
@@ -48,7 +49,10 @@ function ShellLayout() {
               ))}
             </ul>
           </nav>
-          {user?.email && <p className={styles.user}>{user.email}</p>}
+          <div className={styles.account}>
+            {user?.email && <p className={styles.user}>{user.email}</p>}
+            <SignOutButton className={styles.link} onSignOut={signOut} />
+          </div>
         </aside>
 
         <div>
@@ -66,7 +70,7 @@ function ShellLayout() {
           </main>
         </div>
 
-        <BottomBar canWrite={canWrite} onAdd={openQuickAdd} />
+        <BottomBar canWrite={canWrite} onAdd={openQuickAdd} onSignOut={signOut} />
       </div>
     </>
   )
@@ -86,7 +90,17 @@ function ShellNavLink({ item, className, onClick }: { item: NavItem, className: 
   )
 }
 
-function BottomBar({ canWrite, onAdd }: { canWrite: boolean, onAdd: () => void }) {
+/** Ends the session; ProtectedRoute then shows the sign-in page. Styled like a navigation link. */
+function SignOutButton({ className, onSignOut }: { className: string, onSignOut: () => void }) {
+  return (
+    <button type="button" className={`${className} ${styles.signOut}`} onClick={onSignOut}>
+      <NavIcon name="signOut" />
+      <span>{SHELL_LABELS.signOut}</span>
+    </button>
+  )
+}
+
+function BottomBar({ canWrite, onAdd, onSignOut }: { canWrite: boolean, onAdd: () => void, onSignOut: () => void }) {
   const [moreOpen, setMoreOpen] = useState(false)
   const menuId = useId()
   const containerRef = useRef<HTMLDivElement>(null)
@@ -147,6 +161,9 @@ function BottomBar({ canWrite, onAdd }: { canWrite: boolean, onAdd: () => void }
               <ShellNavLink item={item} className={styles.link} onClick={() => setMoreOpen(false)} />
             </li>
           ))}
+          <li className={styles.menuSeparator}>
+            <SignOutButton className={styles.link} onSignOut={onSignOut} />
+          </li>
         </ul>
       </div>
     </nav>

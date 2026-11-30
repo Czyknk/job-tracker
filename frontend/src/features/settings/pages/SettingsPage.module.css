@@ -1,8 +1,9 @@
+/* Who is signed in */
 .details {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3);
-  margin: 0;
+  margin: var(--space-3) 0 0;
 }
 
 .details div {
@@ -24,7 +25,8 @@
   overflow-wrap: anywhere;
 }
 
-.section {
+/* Account, Appearance, Change password, Developer: one section each, divided from the one before */
+.section + .section {
   margin-top: var(--space-6);
   border-top: 1px solid var(--border-subtle);
   padding-top: var(--space-5);

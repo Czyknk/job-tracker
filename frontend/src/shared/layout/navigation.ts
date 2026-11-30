@@ -20,5 +20,5 @@ export const PRIMARY_NAV: NavItem[] = [
 export const SECONDARY_NAV: NavItem[] = [
   { to: '/companies', label: SHELL_LABELS.companies, icon: 'companies' },
   { to: '/contacts', label: SHELL_LABELS.contacts, icon: 'contacts' },
-  { to: '/account', label: SHELL_LABELS.account, icon: 'account' },
+  { to: '/settings', label: SHELL_LABELS.settings, icon: 'settings' },
 ]
