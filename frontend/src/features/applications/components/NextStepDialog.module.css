@@ -1,0 +1,55 @@
+/* The new status as a row of selectable chips */
+.statusOptions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.statusOptions legend {
+  width: 100%;
+  margin-bottom: var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+}
+
+.statusOption {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  padding: 0 var(--space-3) 0 var(--space-2);
+}
+
+.statusOption:hover {
+  border-color: var(--border-strong);
+}
+
+.statusOption:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* Confirming a status that closes the process */
+.confirm {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.confirm p {
+  margin: 0;
+}
+
+.warning {
+  margin: 0;
+  border-left: 3px solid var(--warning-border);
+  color: var(--warning-fg);
+  font-size: var(--font-size-sm);
+  padding-left: var(--space-2);
+}

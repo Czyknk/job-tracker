@@ -13,6 +13,7 @@ import type {
   RecruitmentStatus,
   StatusHistoryResponse,
 } from '../applicationTypes'
+import styles from './NextStepDialog.module.css'
 
 // Matches the backend limits (ChangeStatusRequest.note, NextStepRequest.nextStepNote)
 const NOTE_MAX = 2000
@@ -170,7 +171,7 @@ export function NextStepDialog({
         {error && <p className="form-error" role="alert">{error}</p>}
 
         {confirming ? (
-          <div className="modal-confirm">
+          <div className={styles.confirm}>
             <p>
               Mark this application as <StatusBadge status={status} />?
               {STATUS_META[status].final
@@ -200,10 +201,10 @@ export function NextStepDialog({
           </div>
         ) : (
           <>
-            <fieldset className="status-options">
+            <fieldset className={styles.statusOptions}>
               <legend>New status</legend>
               {options.map((option) => (
-                <label key={option} className="status-option">
+                <label key={option} className={styles.statusOption}>
                   <input
                     type="radio"
                     name="next-status"
@@ -229,7 +230,7 @@ export function NextStepDialog({
               </label>
             </div>
             {beforeLatest && latestStage && (
-              <p id={warningId} className="field-warning" role="status">
+              <p id={warningId} className={styles.warning} role="status">
                 This is before the latest stage ({statusLabel(latestStage.status)},{' '}
                 {formatDateTime(latestStage.changedAt)}).{' '}
                 {STATUS_META[status].final

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { problemMessage } from '../../../shared/api/http'
 import { useAuth } from '../useAuth'
+import styles from './ChangePasswordForm.module.css'
 
 /** Changing the password ends every session, so after success the user is sent to the login page. */
 export function ChangePasswordForm() {
@@ -35,7 +36,7 @@ export function ChangePasswordForm() {
   }
 
   return (
-    <form className="stack-form" onSubmit={handleSubmit}>
+    <form className={styles.form} onSubmit={handleSubmit}>
       {error && <p className="form-error" role="alert">{error}</p>}
 
       <label>

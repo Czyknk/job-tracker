@@ -8,6 +8,7 @@ import { CompanyCombobox, type CompanyChoice } from '../../companies/components/
 import { createApplication, findDuplicates } from '../applicationApi'
 import type { ApplicationPrefill, DuplicateCandidate } from '../applicationTypes'
 import type { DetailsNavigationState } from '../navigationState'
+import styles from './QuickAddDialog.module.css'
 
 /** The duplicate check waits for a pause in typing. */
 const DUPLICATE_DELAY_MS = 400
@@ -146,16 +147,16 @@ export function QuickAddDialog({ onClose }: { onClose: (restoreFocus: boolean) =
         </label>
 
         {visibleDuplicates.length > 0 && (
-          <div className="duplicate-hint" role="status">
-            <p className="state-title">Possibly added already</p>
+          <div className={styles.duplicates} role="status">
+            <p className={styles.duplicatesTitle}>Possibly added already</p>
             <ul>
               {visibleDuplicates.map((candidate) => (
                 <li key={candidate.id}>
                   {/* A new tab keeps this dialog and what is typed in it */}
-                  <a href={`/applications/${candidate.id}`} target="_blank" rel="noreferrer">
+                  <a href={`${import.meta.env.BASE_URL}applications/${candidate.id}`} target="_blank" rel="noreferrer">
                     {candidate.position} · {candidate.companyName}
                   </a>{' '}
-                  <span className="muted">
+                  <span className={styles.muted}>
                     {statusLabel(candidate.currentStatus)}
                     {candidate.archived ? ', archived' : ''}
                     {candidate.reason === 'SAME_URL' ? ' · same link' : ' · same position'}
@@ -163,11 +164,11 @@ export function QuickAddDialog({ onClose }: { onClose: (restoreFocus: boolean) =
                 </li>
               ))}
             </ul>
-            <p className="muted">You can still add it.</p>
+            <p className={styles.muted}>You can still add it.</p>
           </div>
         )}
 
-        <details className="quick-add-more">
+        <details className={styles.more}>
           <summary>Job description</summary>
           <label>
             Paste the offer text
@@ -189,7 +190,7 @@ export function QuickAddDialog({ onClose }: { onClose: (restoreFocus: boolean) =
           )}
         </details>
 
-        <div className="form-actions quick-add-actions">
+        <div className={`form-actions ${styles.actions}`}>
           <button type="button" className="button-link" onClick={openFullForm} disabled={submitting}>
             More fields
           </button>
