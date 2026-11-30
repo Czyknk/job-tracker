@@ -1,0 +1,61 @@
+# Development
+
+[Back to the README](../README.md)
+
+## Backend
+
+Requires Java 25 and Docker (for the database, the storage and the tests).
+
+```bash
+docker compose up -d db minio     # PostgreSQL and S3-compatible storage only
+cd backend
+./mvnw spring-boot:run            # http://localhost:8080; on Windows .\mvnw.cmd
+./mvnw verify                     # full build and tests (what CI runs); Docker must be running
+./mvnw test -Dtest=RefreshTokenServiceTest
+```
+
+`.env` is read by Docker Compose only. When running from a terminal or an IDE, set `JWT_SECRET` (at least 32 bytes),
+`APP_ADMIN_EMAIL` and `APP_ADMIN_PASSWORD` (at least 12 characters) as environment variables. The refresh cookie is
+`Secure` by default; Compose turns that off with `COOKIE_SECURE`, and outside Compose the variable is
+`APP_SECURITY_REFRESH_COOKIE_SECURE`.
+
+Flyway migrations run automatically on startup. A schema change is always a new `V<n>__*.sql`; committed migrations
+are never edited.
+
+## Frontend
+
+Requires Node 24 (the version CI uses).
+
+```bash
+cd frontend
+npm ci
+npm run dev                       # http://localhost:5173, proxies /api to localhost:8080
+npm run dev:demo                  # the GitHub Pages demo, API mocked in the browser, no backend needed
+npm run lint                      # oxlint
+npm run check:contrast            # WCAG contrast of the colour tokens in both themes
+npm run build                     # type check and production build
+npm run api:generate              # regenerate src/shared/api/schema.d.ts from a running backend
+```
+
+More in [frontend/README.md](../frontend/README.md).
+
+## Tests
+
+- `*ServiceTest` are mostly Mockito unit tests of the business rules.
+- `*ApiTest` are `@SpringBootTest` integration tests through MockMvc against a throwaway PostgreSQL container
+  (Testcontainers), never against the development database, with their own configuration (no secrets needed).
+- No AI key is configured in tests, so the Gemini API is never called: summary generation is covered by the
+  access-control and "AI unavailable" tests, and the version endpoints (edit, pin, delete) by tests on stored
+  summaries.
+- The frontend has no test runner yet; CI runs lint, the contrast check and both builds.
+
+## CI/CD
+
+GitHub Actions runs on every push to `main` and every pull request:
+
+- **Build and test**: `./mvnw verify` for the backend.
+- **Frontend lint and build**: lint, contrast check, the production build and the demo build.
+- **Docker image**: builds the backend image and publishes it to GitHub Container Registry on `main`.
+
+A separate workflow publishes the demo to GitHub Pages when the frontend changes on `main`. Dependabot proposes
+weekly updates of Maven dependencies, GitHub Actions and Docker images.

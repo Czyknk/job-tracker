@@ -1,32 +1,66 @@
-# React + TypeScript + Vite
+# Job Tracker: frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+[Back to the main README](../README.md)
 
-Currently, two official plugins are available:
+React 19 + TypeScript single-page app for the Job Tracker API, built with Vite. It runs against the Spring Boot
+backend, or, in demo mode, entirely in the browser (that is what GitHub Pages serves).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Scripts
 
-## React Compiler
+Requires Node 24 (the version CI uses).
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm ci
+npm run dev                # http://localhost:5173, proxies /api to the backend on localhost:8080
+npm run dev:demo           # the demo at http://localhost:5173/job-tracker/, no backend needed
+npm run lint               # oxlint
+npm run check:contrast     # WCAG contrast of the colour tokens in both themes
+npm run build              # type check (tsc -b) and production build
+npm run build:demo         # the GitHub Pages build
+npm run api:generate       # regenerate src/shared/api/schema.d.ts from a running backend
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+CI runs lint, the contrast check and both builds on every push and pull request.
+
+## Structure
+
+```
+src/
+  features/          one folder per area: applications, dashboard (Today), documents, companies, contacts,
+                     auth, settings; each with its pages, components, API calls and types
+  shared/
+    api/             fetch wrapper, RFC 9457 error messages, generated OpenAPI types
+    layout/          app shell (sidebar, phone bottom bar), page header, navigation
+    status/          recruitment statuses: labels, phase colours, icons, chips
+    theme/           light / dark / system preference
+    ui/              page states, toasts, tabs, action menu, conflict notice, shared list styles
+  styles/tokens.css  design tokens for both themes
+  demo/              the in-browser API of the demo
+```
+
+Pages fetch what they show through small hooks and the typed API functions of their feature; there is no global
+state library. Authentication lives in `features/auth`: the access token is kept in memory only, and a `401` renews
+the session once through the httpOnly refresh cookie before the request is retried.
+
+## Styling
+
+- **Tokens** in `src/styles/tokens.css` define every colour with `light-dark()`, so both themes live side by side
+  and `color-scheme` picks one (the system setting, or the choice in Settings).
+- **Components** use CSS Modules next to the component; `src/index.css` keeps only the base layer (type, form
+  controls, buttons, focus, dialogs).
+- **Phase colours**: each pipeline phase has one colour, set with `data-status-color`, and every chip, dot, stepper
+  marker and list edge reads it from the same variables.
+- **Accessibility**: visible keyboard focus, 44 px touch targets, and `scripts/check-contrast.mjs` measuring the
+  WCAG contrast of the token pairs in use (text 4.5:1, meaningful UI edges 3:1) in both themes.
+
+## Demo mode
+
+`vite --mode demo` builds the same app under `/job-tracker/` with an API that answers in the browser:
+
+- `src/demo/startDemoApi.ts` wraps `window.fetch` and hands every `/api` request to
+  [MSW](https://mswjs.io/) handlers (`getResponse`), so no service worker is needed;
+- the handlers follow the backend's rules (status history, validation, problem responses) over a store seeded
+  relative to today, saved in `localStorage`;
+- "Reset demo data" in the banner brings the sample back.
+
+The demo code is loaded only in demo builds; the production bundle does not contain it.

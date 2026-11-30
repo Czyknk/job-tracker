@@ -1,0 +1,35 @@
+# Configuration
+
+[Back to the README](../README.md)
+
+Defaults work with the provided `docker-compose.yml`; override them with environment variables or `.env` (which
+Docker Compose reads; Spring does not).
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `APP_TIMEZONE` | `Europe/Warsaw` | Time zone for dates and "today" (ISO 8601 zone id) |
+| `JWT_SECRET` | none (required) | Signing key for access tokens, at least 32 bytes |
+| `APP_ADMIN_EMAIL`, `APP_ADMIN_PASSWORD` | none | Owner account created when the user table is empty (password at least 12 characters) |
+| `APP_ADMIN_RESET_PASSWORD` | `false` | Account recovery: if `true`, the password of `APP_ADMIN_EMAIL` is reset to `APP_ADMIN_PASSWORD` on start; remove it again after signing in |
+| `COOKIE_SECURE` | `false` in Compose | Set to `true` behind HTTPS so the refresh cookie is sent only over TLS (outside Compose: `APP_SECURITY_REFRESH_COOKIE_SECURE`, `true` by default) |
+| `APP_DEMO_ENABLED` | `false` | Read-only demo instance (see below) |
+| `DB_URL`, `DB_USER`, `DB_PASSWORD` | `localhost`, `jobtracker`, `jobtracker` | PostgreSQL connection |
+| `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_BUCKET`, `S3_REGION` | local storage defaults | S3-compatible storage |
+| `GEMINI_API_KEY` | none | AI provider key; without it everything works except the AI summaries (`503`) |
+| `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL` | see `application.yml` | Primary model and fallback for 429/5xx, timeouts and connection errors |
+| `APP_AI_TIMEOUT` | `60s` | How long to wait for an AI answer; the fallback model gets the same time again |
+| `APP_AI_DEFAULT_LANGUAGE` | `pl` | Language of AI summaries (BCP 47 tag) when the request does not choose one |
+| `APP_DASHBOARD_STALE_DAYS`, `APP_DASHBOARD_DEADLINE_DAYS`, `APP_DASHBOARD_LIMIT` | `14`, `7`, `10` | Thresholds of the dashboard and the list cues (also served by `GET /api/settings`): days without response, days until a deadline, items per list |
+
+## Read-only demo instance
+
+Besides the browser-only demo on GitHub Pages, the backend has a demo mode of its own: a dedicated, read-only instance
+with fictional sample data and a public demo account (no owner account, no AI key).
+
+```bash
+docker compose -p jobtracker-demo -f docker-compose.yml -f docker-compose.demo.yml up --build
+```
+
+Log in with `demo@job-tracker.example` / `demo-readonly-pass`. The `DEMO` role can read everything and modify nothing.
+Demo mode refuses to start next to an owner account, because the application has no per-user data isolation and the
+demo user would see the owner's data.
