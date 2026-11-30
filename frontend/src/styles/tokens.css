@@ -1,6 +1,10 @@
 /*
  * Design tokens. Components use these semantic names, never raw colours, so the dark palette below only has to
  * redefine the values. Dark mode follows the system setting (prefers-color-scheme); there is no toggle.
+ *
+ * Palette: warm, slightly green neutrals with a forest-sage accent. The pipeline phases (found, applied,
+ * interviewing, offer, closed) each have their own colour; they are the one strong colour signal in the interface.
+ * Every text pair below meets WCAG AA (4.5:1) in both themes.
  */
 
 :root {
@@ -8,51 +12,76 @@
   color-scheme: light dark;
 
   /* Base */
-  --color-bg: #f5f7fb;
+  --color-bg: #f3f4f1;
   --surface: #ffffff;
-  --surface-muted: #f8fafc;
-  --border-subtle: #edf0f5;
-  --border: #dde3ed;
-  --border-strong: #cbd3e1;
-  --text: #172033;
-  --text-secondary: #394258;
-  --text-muted: #5e687c;
-  --text-subtle: #6b7280;
+  --surface-muted: #f7f8f5;
+  --border-subtle: #e8ebe5;
+  --border: #dadfd7;
+  --border-strong: #c4cbc1;
+  --text: #1a221e;
+  --text-secondary: #36403a;
+  --text-muted: #59645d;
+  --text-subtle: #66716a;
 
   /* Accent: --accent for text, links and borders; --accent-solid behind --on-accent text */
-  --accent: #4f46e5;
-  --accent-solid: #4f46e5;
-  --accent-strong: #3730a3;
-  --accent-soft: #eef2ff;
-  --accent-border: #c7d2fe;
-  --accent-hover-bg: #f8f7ff;
-  --accent-hover-border: #a5b4fc;
+  --accent: #3b6b52;
+  --accent-solid: #3b6b52;
+  --accent-strong: #2c5240;
+  --accent-soft: #eaf1ec;
+  --accent-border: #bfd4c6;
+  --accent-hover-bg: #f2f7f3;
+  --accent-hover-border: #8db09a;
   --on-accent: #ffffff;
-  --focus-ring: rgba(79, 70, 229, 0.12);
+  --focus-ring: rgba(59, 107, 82, 0.2);
 
-  /* Tones: messages, alerts and status chips */
-  --success-bg: #f0fdf4;
-  --success-border: #bbf7d0;
+  /* Tones: messages, alerts and outcomes */
+  --success-bg: #effaf2;
+  --success-border: #b9e5c5;
   --success-fg: #166534;
-  --danger-bg: #fef2f2;
-  --danger-border: #fecaca;
-  --danger-fg: #991b1b;
-  --danger-solid: #b91c1c;
-  --warning-bg: #fffbeb;
-  --warning-border: #fde68a;
-  --warning-fg: #92400e;
-  --muted-bg: #f1f5f9;
-  --muted-border: #e2e8f0;
-  --muted-fg: #475569;
+  --danger-bg: #fdf1f0;
+  --danger-border: #f3c9c4;
+  --danger-fg: #9b1c1c;
+  --danger-solid: #b42318;
+  --warning-bg: #fef8ea;
+  --warning-border: #f3dca2;
+  --warning-fg: #8a4b0b;
+  --muted-bg: #f0f2ef;
+  --muted-border: #dde2dc;
+  --muted-fg: #4f5953;
+
+  /* Pipeline phases: -solid for dots and edges, -bg/-border/-fg for chips */
+  --phase-found-solid: #6b736e;
+  --phase-found-bg: #f0f2ef;
+  --phase-found-border: #d5dad6;
+  --phase-found-fg: #4a524d;
+  --phase-applied-solid: #2563eb;
+  --phase-applied-bg: #eff4ff;
+  --phase-applied-border: #c7d7fe;
+  --phase-applied-fg: #1d4ed8;
+  --phase-interviewing-solid: #7c3aed;
+  --phase-interviewing-bg: #f4f0ff;
+  --phase-interviewing-border: #ddd0fd;
+  --phase-interviewing-fg: #6d28d9;
+  --phase-offer-solid: #b45309;
+  --phase-offer-bg: #fef6e7;
+  --phase-offer-border: #f5d9a8;
+  --phase-offer-fg: #92400e;
+  --phase-closed-solid: #8a938d;
+  --phase-closed-bg: var(--muted-bg);
+  --phase-closed-border: var(--muted-border);
+  --phase-closed-fg: var(--muted-fg);
 
   /* Toast: inverted against the page so it stands out */
-  --toast-bg: #172033;
-  --toast-fg: #f5f7fb;
-  --toast-action: #a5b4fc;
+  --toast-bg: #1a221e;
+  --toast-fg: #f3f4f1;
+  --toast-action: #9cc5aa;
 
-  /* Elevation */
-  --shadow-md: 0 18px 50px rgba(23, 32, 51, 0.06);
-  --shadow-lg: 0 18px 50px rgba(23, 32, 51, 0.08);
+  /* Elevation: panels sit almost flat; only overlays (menus, dialogs, toasts) float */
+  --shadow-sm: 0 1px 2px rgba(26, 34, 30, 0.05);
+  --shadow-md: 0 1px 3px rgba(26, 34, 30, 0.06);
+  --shadow-lg: 0 12px 32px rgba(26, 34, 30, 0.14);
+  /* Behind an open dialog */
+  --backdrop: rgba(18, 22, 20, 0.5);
 
   /* Spacing scale */
   --space-1: 4px;
@@ -62,19 +91,23 @@
   --space-5: 24px;
   --space-6: 32px;
 
-  /* Radii */
-  --radius-sm: 8px;
+  /* Radii: small for controls, medium for panels, large for dialogs, pill for chips */
+  --radius-sm: 6px;
   --radius-md: 10px;
-  --radius-lg: 16px;
+  --radius-lg: 14px;
   --radius-pill: 999px;
 
-  /* Type scale */
+  /* Type: IBM Plex Sans for everything; a modular scale of 12, 13, 14, 16, 20 and 28 px */
+  --font-sans: 'IBM Plex Sans Variable', 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.8125rem;
   --font-size-md: 0.875rem;
   --font-size-base: 1rem;
   --font-size-lg: 1.25rem;
-  --font-size-xl: 2rem;
+  --font-size-xl: 1.75rem;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
 
   /* Minimum size of anything clickable or tappable */
   --touch-target: 44px;
@@ -82,46 +115,66 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-bg: #0f1420;
-    --surface: #171d2b;
-    --surface-muted: #1d2433;
-    --border-subtle: #232b3b;
-    --border: #2c3547;
-    --border-strong: #3b465c;
-    --text: #e6e9f0;
-    --text-secondary: #c3c9d6;
-    --text-muted: #9ca5b7;
-    --text-subtle: #8f98ab;
+    --color-bg: #121614;
+    --surface: #1a201d;
+    --surface-muted: #1f2622;
+    --border-subtle: #242c28;
+    --border: #2e3732;
+    --border-strong: #3d4842;
+    --text: #e3e8e4;
+    --text-secondary: #c2cbc5;
+    --text-muted: #9da8a1;
+    --text-subtle: #8e9a93;
 
-    --accent: #a5b4fc;
-    --accent-solid: #4f46e5;
-    --accent-strong: #c7d2fe;
-    --accent-soft: rgba(99, 102, 241, 0.18);
-    --accent-border: rgba(129, 140, 248, 0.4);
-    --accent-hover-bg: rgba(129, 140, 248, 0.08);
-    --accent-hover-border: #6366f1;
+    --accent: #9cc5aa;
+    --accent-solid: #3b6b52;
+    --accent-strong: #c3ddcb;
+    --accent-soft: rgba(120, 170, 135, 0.16);
+    --accent-border: rgba(140, 185, 155, 0.38);
+    --accent-hover-bg: rgba(140, 185, 155, 0.08);
+    --accent-hover-border: #5f8f72;
     --on-accent: #ffffff;
-    --focus-ring: rgba(165, 180, 252, 0.3);
+    --focus-ring: rgba(156, 197, 170, 0.32);
 
-    --success-bg: rgba(34, 197, 94, 0.12);
-    --success-border: rgba(34, 197, 94, 0.35);
+    --success-bg: rgba(74, 222, 128, 0.12);
+    --success-border: rgba(74, 222, 128, 0.32);
     --success-fg: #86efac;
-    --danger-bg: rgba(239, 68, 68, 0.12);
-    --danger-border: rgba(239, 68, 68, 0.35);
+    --danger-bg: rgba(248, 113, 113, 0.12);
+    --danger-border: rgba(248, 113, 113, 0.34);
     --danger-fg: #fca5a5;
-    --danger-solid: #b91c1c;
+    --danger-solid: #b42318;
     --warning-bg: rgba(245, 158, 11, 0.12);
-    --warning-border: rgba(245, 158, 11, 0.35);
+    --warning-border: rgba(245, 158, 11, 0.34);
     --warning-fg: #fcd34d;
-    --muted-bg: rgba(148, 163, 184, 0.12);
-    --muted-border: rgba(148, 163, 184, 0.25);
-    --muted-fg: #a8b1c2;
+    --muted-bg: rgba(142, 152, 146, 0.12);
+    --muted-border: rgba(142, 152, 146, 0.26);
+    --muted-fg: #aeb8b1;
 
-    --toast-bg: #e6e9f0;
-    --toast-fg: #0f1420;
-    --toast-action: #4338ca;
+    --phase-found-solid: #8e9892;
+    --phase-found-bg: rgba(142, 152, 146, 0.14);
+    --phase-found-border: rgba(142, 152, 146, 0.32);
+    --phase-found-fg: #c2cbc5;
+    --phase-applied-solid: #60a5fa;
+    --phase-applied-bg: rgba(96, 165, 250, 0.14);
+    --phase-applied-border: rgba(96, 165, 250, 0.35);
+    --phase-applied-fg: #93c5fd;
+    --phase-interviewing-solid: #a78bfa;
+    --phase-interviewing-bg: rgba(167, 139, 250, 0.14);
+    --phase-interviewing-border: rgba(167, 139, 250, 0.35);
+    --phase-interviewing-fg: #c4b5fd;
+    --phase-offer-solid: #f59e0b;
+    --phase-offer-bg: rgba(245, 158, 11, 0.14);
+    --phase-offer-border: rgba(245, 158, 11, 0.35);
+    --phase-offer-fg: #fcd34d;
+    --phase-closed-solid: #6f7a74;
 
-    --shadow-md: 0 18px 50px rgba(0, 0, 0, 0.3);
-    --shadow-lg: 0 18px 50px rgba(0, 0, 0, 0.4);
+    --toast-bg: #e3e8e4;
+    --toast-fg: #121614;
+    --toast-action: #2c5240;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 1px 3px rgba(0, 0, 0, 0.35);
+    --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.5);
+    --backdrop: rgba(0, 0, 0, 0.6);
   }
 }
