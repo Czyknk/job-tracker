@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { problemMessage } from '../../../shared/api/http'
+import { useToast } from '../../../shared/ui/useToast'
 import { useAuth } from '../../auth/useAuth'
 import { updateApplicationNotes } from '../applicationApi'
 import type { ApplicationResponse } from '../applicationTypes'
@@ -19,14 +20,20 @@ export function NotesSection({ application, canWrite, onSaved }: NotesSectionPro
   const { accessToken } = useAuth()
   const [draft, setDraft] = useState(application.notes ?? '')
   const [error, setError] = useState('')
+  const [saving, setSaving] = useState(false)
+  const toast = useToast()
 
   async function save() {
     if (!accessToken) return
     setError('')
+    setSaving(true)
     try {
       onSaved(await updateApplicationNotes(application.id, draft, accessToken))
+      toast.show({ message: 'Notes saved' })
     } catch (requestError) {
       setError(problemMessage(requestError, 'Unable to update notes.'))
+    } finally {
+      setSaving(false)
     }
   }
 
@@ -46,8 +53,8 @@ export function NotesSection({ application, canWrite, onSaved }: NotesSectionPro
             rows={5}
             placeholder="Private notes about this application"
           />
-          <button type="button" className="button-primary" onClick={() => void save()}>
-            Save notes
+          <button type="button" className="button-primary" onClick={() => void save()} disabled={saving}>
+            {saving ? 'Saving...' : 'Save notes'}
           </button>
         </div>
       ) : (

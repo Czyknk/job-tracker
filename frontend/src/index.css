@@ -406,6 +406,14 @@ form label {
   .form-grid {
     grid-template-columns: 1fr;
   }
+
+  /*
+   * A section's own action (Add contact) goes full width under its heading, like Save notes, Generate summary
+   * and Attach below it, so the buttons of a stacked details page share one edge and one width.
+   */
+  .pipeline-section .page-header > :is(a, button) {
+    flex: 1 0 100%;
+  }
 }
 
 @media (max-width: 640px) {

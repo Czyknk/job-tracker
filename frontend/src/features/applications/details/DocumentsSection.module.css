@@ -23,3 +23,10 @@
   font-size: var(--font-size-sm);
   font-weight: 700;
 }
+
+/* On a phone the picker takes the row and Attach goes full width under it, like the other section actions */
+@media (max-width: 560px) {
+  .attach {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

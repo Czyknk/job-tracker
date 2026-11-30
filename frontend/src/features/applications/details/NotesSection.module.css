@@ -3,6 +3,13 @@
   gap: 10px;
 }
 
+/* Like every action that finishes a block: at its end, across the full width on a phone */
 .editor button {
-  justify-self: start;
+  justify-self: end;
+}
+
+@media (max-width: 560px) {
+  .editor button {
+    justify-self: stretch;
+  }
 }
