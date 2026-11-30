@@ -1,10 +1,18 @@
 import { useEffect, useRef } from 'react'
 import { PHASES, phaseOf, STATUS_META, type StatusPhase } from '../../../shared/status/status'
 import { StatusBadge } from '../../../shared/status/StatusBadge'
+import { StatusIcon } from '../../../shared/status/StatusIcon'
 import type { RecruitmentStatus, StatusHistoryResponse } from '../applicationTypes'
 import styles from './StageStepper.module.css'
 
 type PhaseState = 'done' | 'current' | 'upcoming' | 'skipped'
+
+const CHECK = (
+  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.6"
+    strokeLinecap="round" strokeLinejoin="round" focusable="false">
+    <path d="m4 12 5 5L20 6" />
+  </svg>
+)
 
 const PHASE_ORDER = PHASES.map((item) => item.phase)
 
@@ -70,12 +78,14 @@ export function StageStepper({ currentStatus, history }: StageStepperProps) {
               key={phase}
               className={`${styles.phase} ${styles[state]}`}
               aria-current={state === 'current' ? 'step' : undefined}
+              // Each phase in its own colour; the closed phase in the colour of the outcome
+              data-status-color={phase !== 'closed' ? phase : ended ? STATUS_META[currentStatus].color : 'ended'}
             >
               <span className={styles.marker} aria-hidden="true">
                 {phase === 'closed' && ended
                   // The outcome, not a step number: nothing comes after it
-                  ? STATUS_META[currentStatus].icon
-                  : state === 'done' ? '✓' : state === 'skipped' ? '–' : index + 1}
+                  ? <StatusIcon status={currentStatus} />
+                  : state === 'done' ? CHECK : state === 'skipped' ? '–' : index + 1}
               </span>
               {phase === 'closed' && ended ? (
                 <StatusBadge status={currentStatus} />
@@ -92,13 +102,14 @@ export function StageStepper({ currentStatus, history }: StageStepperProps) {
       </ol>
 
       {interviewStages.length > 0 && (
-        <p className={styles.stages}>
+        <p className={styles.stages} data-status-color="interviewing">
           <span className={styles.stagesTitle}>Interview stages:</span>
           {interviewStages.map(({ status, count }) => {
             const now = status === currentStatus
             return (
               <span key={status} className={now ? `${styles.stage} ${styles.stageNow}` : styles.stage}>
-                <span aria-hidden="true">{STATUS_META[status].icon}</span> {STATUS_META[status].label}
+                <StatusIcon status={status} size={12} />
+                {STATUS_META[status].label}
                 {count > 1 && <span className={styles.count}> ×{count}</span>}
                 {now && <span className="visually-hidden"> (current stage)</span>}
               </span>
