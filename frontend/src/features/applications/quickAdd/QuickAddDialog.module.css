@@ -1,0 +1,52 @@
+/* Offers that may be the same one, as a hint only */
+.duplicates {
+  border: 1px solid var(--warning-border);
+  border-radius: var(--radius-md);
+  background: var(--warning-bg);
+  color: var(--warning-fg);
+  padding: var(--space-3) var(--space-4);
+}
+
+.duplicates p {
+  margin: 0;
+}
+
+.duplicates ul {
+  display: grid;
+  gap: var(--space-1);
+  margin: var(--space-2) 0;
+  padding-left: var(--space-4);
+}
+
+.duplicates a {
+  color: var(--text);
+  font-weight: var(--font-weight-semibold);
+}
+
+.duplicatesTitle {
+  font-weight: var(--font-weight-semibold);
+}
+
+.muted {
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.more {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.more summary {
+  min-height: var(--touch-target);
+  display: flex;
+  align-items: center;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-weight: var(--font-weight-semibold);
+}
+
+.actions {
+  flex-wrap: wrap;
+  align-items: center;
+}

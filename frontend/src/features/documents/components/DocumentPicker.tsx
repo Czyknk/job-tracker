@@ -3,6 +3,7 @@ import { formatDate } from '../../../shared/dates'
 import { DOCUMENT_TYPE_LABELS, optionsOf } from '../../../shared/labels'
 import { newestFirst } from '../documentChoice'
 import type { DocumentResponse } from '../documentTypes'
+import styles from './DocumentPicker.module.css'
 
 interface DocumentPickerProps {
   legend: string
@@ -24,26 +25,26 @@ export function DocumentPicker({ legend, documents, attachedIds, value, onChange
   }
 
   return (
-    <fieldset className="document-picker">
+    <fieldset className={styles.picker}>
       <legend>{legend}</legend>
 
       {active.length === 0 ? (
-        <p className="section-hint">
+        <p className={styles.hint}>
           No documents yet.{' '}
           {/* A new tab keeps the dialog and what is typed in it */}
-          <a href="/documents" target="_blank" rel="noreferrer">Upload a CV in Documents</a>
+          <a href={`${import.meta.env.BASE_URL}documents`} target="_blank" rel="noreferrer">Upload a CV in Documents</a>
         </p>
       ) : (
         optionsOf(DOCUMENT_TYPE_LABELS).map((type) => {
           const ofType = active.filter((document) => document.type === type)
           if (ofType.length === 0) return null
           return (
-            <div key={type} className="document-picker-group" role="group" aria-labelledby={`${baseId}-${type}`}>
-              <p id={`${baseId}-${type}`} className="document-picker-type">{DOCUMENT_TYPE_LABELS[type]}</p>
+            <div key={type} className={styles.group} role="group" aria-labelledby={`${baseId}-${type}`}>
+              <p id={`${baseId}-${type}`} className={styles.type}>{DOCUMENT_TYPE_LABELS[type]}</p>
               {ofType.map((document) => {
                 const attached = attachedIds.includes(document.id)
                 return (
-                  <label key={document.id} className="check-row document-option">
+                  <label key={document.id} className={`check-row ${styles.option}`}>
                     <input
                       type="checkbox"
                       checked={attached || value.includes(document.id)}
@@ -52,7 +53,7 @@ export function DocumentPicker({ legend, documents, attachedIds, value, onChange
                     />
                     <span>
                       {document.name}
-                      <span className="muted">
+                      <span className={styles.muted}>
                         {' · '}
                         {attached
                           ? 'already attached'

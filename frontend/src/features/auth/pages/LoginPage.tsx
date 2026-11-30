@@ -3,6 +3,7 @@ import { Navigate, useLocation } from 'react-router-dom'
 import { DEMO_CREDENTIALS, IS_STATIC_DEMO } from '../../../demo/demoMode'
 import { ApiError } from '../../../shared/api/http'
 import { useAuth } from '../useAuth'
+import styles from './LoginPage.module.css'
 
 export function LoginPage() {
   const { user, isLoading, login, passwordChanged } = useAuth()
@@ -40,19 +41,19 @@ export function LoginPage() {
 
   return (
     <main className="centered-page">
-      <form className="login-card" onSubmit={handleSubmit}>
-        <p className="eyebrow">Job Tracker</p>
-        <h1>Sign in</h1>
+      <form className={styles.card} onSubmit={handleSubmit}>
+        <p className={styles.brand}>Job Tracker</p>
+        <h1 className={styles.title}>Sign in</h1>
 
         {IS_STATIC_DEMO && (
-          <p className="login-demo-hint">
+          <p className={styles.hint}>
             This is a demo with sample data that runs entirely in your browser. The demo account is filled in:
             just sign in. Your changes stay in this browser only.
           </p>
         )}
 
         {passwordChanged && (
-          <p className="form-success" role="status">
+          <p className={styles.success} role="status">
             Password changed successfully. Please sign in with your new password.
           </p>
         )}
@@ -84,7 +85,7 @@ export function LoginPage() {
           />
         </label>
 
-        <button type="submit" disabled={submitting}>
+        <button type="submit" className={`button-primary ${styles.submit}`} disabled={submitting}>
           {submitting ? 'Signing in...' : 'Sign in'}
         </button>
       </form>

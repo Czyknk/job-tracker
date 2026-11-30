@@ -2,6 +2,7 @@ import { PageHeader } from '../../../shared/layout/PageHeader'
 import { ThemeSwitch } from '../../../shared/theme/ThemeSwitch'
 import { ChangePasswordForm } from '../components/ChangePasswordForm'
 import { useAuth } from '../useAuth'
+import styles from './AccountPage.module.css'
 
 export function AccountPage() {
   const { accessToken, user, canWrite, logout } = useAuth()
@@ -17,7 +18,7 @@ export function AccountPage() {
         )}
       />
 
-      <dl className="session-details">
+      <dl className={styles.details}>
         <div>
           <dt>Email</dt>
           <dd>{user?.email ?? '-'}</dd>
@@ -28,7 +29,7 @@ export function AccountPage() {
         </div>
       </dl>
 
-      <section className="account-section" aria-labelledby="appearance-title">
+      <section className={styles.section} aria-labelledby="appearance-title">
         <h2 id="appearance-title">Appearance</h2>
         <p className="section-hint">Saved on this device. System follows your operating system's light or dark mode.</p>
         <ThemeSwitch />
@@ -36,7 +37,7 @@ export function AccountPage() {
 
       {/* The backend allows the password change for ADMIN only (like every other write) */}
       {canWrite && (
-        <section className="account-section" aria-labelledby="change-password-title">
+        <section className={styles.section} aria-labelledby="change-password-title">
           <h2 id="change-password-title">Change password</h2>
           <p className="section-hint">You will be signed out on every device and asked to sign in again.</p>
           <ChangePasswordForm />
@@ -44,14 +45,14 @@ export function AccountPage() {
       )}
 
       {accessToken && (
-        <details className="token-details account-section">
+        <details className={`${styles.section} ${styles.token}`}>
           <summary>Developer</summary>
           <p className="section-hint">
             Access token for trying the API in Swagger UI. It is short-lived (15 minutes by default); reload the page
             for a fresh one.
           </p>
           <textarea
-            className="token-value"
+            className={styles.tokenValue}
             readOnly
             value={accessToken}
             aria-label="Access token"
