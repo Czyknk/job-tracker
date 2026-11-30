@@ -43,6 +43,38 @@ jobs:
           name: test-reports
           path: backend/target/surefire-reports
 
+  frontend:
+    name: Frontend lint and build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      # WCAG contrast of the colour tokens in both themes (scripts/check-contrast.mjs)
+      - name: Contrast check
+        run: npm run check:contrast
+
+      # Type check and production build of the real app
+      - name: Build
+        run: npm run build
+
+      # The GitHub Pages demo (API mocked in the browser); published by pages.yml on main
+      - name: Build the demo
+        run: npm run build:demo
+
   docker:
     name: Docker image
     needs: test
