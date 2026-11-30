@@ -1,6 +1,6 @@
 /*
- * Design tokens. Components use these semantic names, never raw colours, so the dark palette below only has to
- * redefine the values. Dark mode follows the system setting (prefers-color-scheme); there is no toggle.
+ * Design tokens. Components use these semantic names, never raw colours. Each colour is light-dark(light, dark),
+ * so both themes live side by side and the active one follows color-scheme.
  *
  * Palette: warm, slightly green neutrals with a forest-sage accent. The pipeline phases (found, applied,
  * interviewing, offer, closed) each have their own colour; they are the one strong colour signal in the interface.
@@ -8,85 +8,91 @@
  */
 
 :root {
-  /* Native controls (date pickers, scrollbars, checkboxes) follow the active palette */
+  /*
+   * The theme: light-dark() below picks the first or second colour by this property. Native controls (date
+   * pickers, scrollbars, checkboxes) follow it too. Without a choice the system setting wins; the Account page can
+   * pin one (data-theme on <html>, see shared/theme).
+   */
   color-scheme: light dark;
 
   /* Base */
-  --color-bg: #f3f4f1;
-  --surface: #ffffff;
-  --surface-muted: #f7f8f5;
-  --border-subtle: #e8ebe5;
-  --border: #dadfd7;
-  --border-strong: #c4cbc1;
-  --text: #1a221e;
-  --text-secondary: #36403a;
-  --text-muted: #59645d;
-  --text-subtle: #66716a;
+  --color-bg: light-dark(#f3f4f1, #121614);
+  --surface: light-dark(#ffffff, #1a201d);
+  --surface-muted: light-dark(#f7f8f5, #1f2622);
+  --border-subtle: light-dark(#e8ebe5, #242c28);
+  --border: light-dark(#dadfd7, #2e3732);
+  --border-strong: light-dark(#c4cbc1, #3d4842);
+  --text: light-dark(#1a221e, #e3e8e4);
+  --text-secondary: light-dark(#36403a, #c2cbc5);
+  --text-muted: light-dark(#59645d, #9da8a1);
+  --text-subtle: light-dark(#66716a, #8e9a93);
 
   /* Accent: --accent for text, links and borders; --accent-solid behind --on-accent text */
-  --accent: #3b6b52;
+  --accent: light-dark(#3b6b52, #9cc5aa);
   --accent-solid: #3b6b52;
-  --accent-strong: #2c5240;
-  --accent-soft: #eaf1ec;
-  --accent-border: #bfd4c6;
-  --accent-hover-bg: #f2f7f3;
-  --accent-hover-border: #8db09a;
+  --accent-strong: light-dark(#2c5240, #c3ddcb);
+  --accent-soft: light-dark(#eaf1ec, rgba(120, 170, 135, 0.16));
+  --accent-border: light-dark(#bfd4c6, rgba(140, 185, 155, 0.38));
+  --accent-hover-bg: light-dark(#f2f7f3, rgba(140, 185, 155, 0.08));
+  --accent-hover-border: light-dark(#8db09a, #5f8f72);
   --on-accent: #ffffff;
-  --focus-ring: rgba(59, 107, 82, 0.2);
+  --focus-ring: light-dark(rgba(59, 107, 82, 0.2), rgba(156, 197, 170, 0.32));
 
   /* Tones: messages, alerts and outcomes */
-  --success-bg: #effaf2;
-  --success-border: #b9e5c5;
-  --success-fg: #166534;
-  --danger-bg: #fdf1f0;
-  --danger-border: #f3c9c4;
-  --danger-fg: #9b1c1c;
+  --success-bg: light-dark(#effaf2, rgba(74, 222, 128, 0.12));
+  --success-border: light-dark(#b9e5c5, rgba(74, 222, 128, 0.32));
+  --success-fg: light-dark(#166534, #86efac);
+  --danger-bg: light-dark(#fdf1f0, rgba(248, 113, 113, 0.12));
+  --danger-border: light-dark(#f3c9c4, rgba(248, 113, 113, 0.34));
+  --danger-fg: light-dark(#9b1c1c, #fca5a5);
   --danger-solid: #b42318;
-  --warning-bg: #fef8ea;
-  --warning-border: #f3dca2;
-  --warning-fg: #8a4b0b;
-  --muted-bg: #f0f2ef;
-  --muted-border: #dde2dc;
-  --muted-fg: #4f5953;
+  --warning-bg: light-dark(#fef8ea, rgba(245, 158, 11, 0.12));
+  --warning-border: light-dark(#f3dca2, rgba(245, 158, 11, 0.34));
+  --warning-fg: light-dark(#8a4b0b, #fcd34d);
+  --muted-bg: light-dark(#f0f2ef, rgba(142, 152, 146, 0.12));
+  --muted-border: light-dark(#dde2dc, rgba(142, 152, 146, 0.26));
+  --muted-fg: light-dark(#4f5953, #aeb8b1);
 
   /* Pipeline phases: -solid for dots and edges, -bg/-border/-fg for chips */
-  --phase-found-solid: #6b736e;
-  --phase-found-bg: #f0f2ef;
-  --phase-found-border: #d5dad6;
-  --phase-found-fg: #4a524d;
-  --phase-applied-solid: #2563eb;
-  --phase-applied-bg: #eff4ff;
-  --phase-applied-border: #c7d7fe;
-  --phase-applied-fg: #1d4ed8;
-  --phase-interviewing-solid: #7c3aed;
-  --phase-interviewing-bg: #f4f0ff;
-  --phase-interviewing-border: #ddd0fd;
-  --phase-interviewing-fg: #6d28d9;
-  --phase-offer-solid: #b45309;
-  --phase-offer-bg: #fef6e7;
-  --phase-offer-border: #f5d9a8;
-  --phase-offer-fg: #92400e;
-  --phase-closed-solid: #6b736e;
+  --phase-found-solid: light-dark(#6b736e, #8e9892);
+  --phase-found-bg: light-dark(#f0f2ef, rgba(142, 152, 146, 0.14));
+  --phase-found-border: light-dark(#d5dad6, rgba(142, 152, 146, 0.32));
+  --phase-found-fg: light-dark(#4a524d, #c2cbc5);
+  --phase-applied-solid: light-dark(#2563eb, #60a5fa);
+  --phase-applied-bg: light-dark(#eff4ff, rgba(96, 165, 250, 0.14));
+  --phase-applied-border: light-dark(#c7d7fe, rgba(96, 165, 250, 0.35));
+  --phase-applied-fg: light-dark(#1d4ed8, #93c5fd);
+  --phase-interviewing-solid: light-dark(#7c3aed, #a78bfa);
+  --phase-interviewing-bg: light-dark(#f4f0ff, rgba(167, 139, 250, 0.14));
+  --phase-interviewing-border: light-dark(#ddd0fd, rgba(167, 139, 250, 0.35));
+  --phase-interviewing-fg: light-dark(#6d28d9, #c4b5fd);
+  --phase-offer-solid: light-dark(#b45309, #f59e0b);
+  --phase-offer-bg: light-dark(#fef6e7, rgba(245, 158, 11, 0.14));
+  --phase-offer-border: light-dark(#f5d9a8, rgba(245, 158, 11, 0.35));
+  --phase-offer-fg: light-dark(#92400e, #fcd34d);
+  --phase-closed-solid: light-dark(#6b736e, #8a948e);
   --phase-closed-bg: var(--muted-bg);
   --phase-closed-border: var(--muted-border);
   --phase-closed-fg: var(--muted-fg);
   /* How a process ended, when it closed with an outcome */
-  --phase-accepted-solid: #15803d;
-  --phase-rejected-solid: #b42318;
+  --phase-accepted-solid: light-dark(#15803d, #4ade80);
+  --phase-rejected-solid: light-dark(#b42318, #f87171);
   /* Text or icons on a -solid phase colour */
-  --on-phase: #ffffff;
+  --on-phase: light-dark(#ffffff, #121614);
 
   /* Toast: inverted against the page so it stands out */
-  --toast-bg: #1a221e;
-  --toast-fg: #f3f4f1;
-  --toast-action: #9cc5aa;
+  --toast-bg: light-dark(#1a221e, #e3e8e4);
+  --toast-fg: light-dark(#f3f4f1, #121614);
+  --toast-action: light-dark(#9cc5aa, #2c5240);
 
   /* Elevation: panels sit almost flat; only overlays (menus, dialogs, toasts) float */
-  --shadow-sm: 0 1px 2px rgba(26, 34, 30, 0.05);
-  --shadow-md: 0 1px 3px rgba(26, 34, 30, 0.06);
-  --shadow-lg: 0 12px 32px rgba(26, 34, 30, 0.14);
+  --shadow-color-soft: light-dark(rgba(26, 34, 30, 0.06), rgba(0, 0, 0, 0.35));
+  --shadow-color-strong: light-dark(rgba(26, 34, 30, 0.14), rgba(0, 0, 0, 0.5));
+  --shadow-sm: 0 1px 2px var(--shadow-color-soft);
+  --shadow-md: 0 1px 3px var(--shadow-color-soft);
+  --shadow-lg: 0 14px 36px var(--shadow-color-strong);
   /* Behind an open dialog */
-  --backdrop: rgba(18, 22, 20, 0.5);
+  --backdrop: light-dark(rgba(18, 22, 20, 0.5), rgba(0, 0, 0, 0.6));
 
   /* Spacing scale */
   --space-1: 4px;
@@ -118,74 +124,14 @@
   --touch-target: 44px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-bg: #121614;
-    --surface: #1a201d;
-    --surface-muted: #1f2622;
-    --border-subtle: #242c28;
-    --border: #2e3732;
-    --border-strong: #3d4842;
-    --text: #e3e8e4;
-    --text-secondary: #c2cbc5;
-    --text-muted: #9da8a1;
-    --text-subtle: #8e9a93;
-
-    --accent: #9cc5aa;
-    --accent-solid: #3b6b52;
-    --accent-strong: #c3ddcb;
-    --accent-soft: rgba(120, 170, 135, 0.16);
-    --accent-border: rgba(140, 185, 155, 0.38);
-    --accent-hover-bg: rgba(140, 185, 155, 0.08);
-    --accent-hover-border: #5f8f72;
-    --on-accent: #ffffff;
-    --focus-ring: rgba(156, 197, 170, 0.32);
-
-    --success-bg: rgba(74, 222, 128, 0.12);
-    --success-border: rgba(74, 222, 128, 0.32);
-    --success-fg: #86efac;
-    --danger-bg: rgba(248, 113, 113, 0.12);
-    --danger-border: rgba(248, 113, 113, 0.34);
-    --danger-fg: #fca5a5;
-    --danger-solid: #b42318;
-    --warning-bg: rgba(245, 158, 11, 0.12);
-    --warning-border: rgba(245, 158, 11, 0.34);
-    --warning-fg: #fcd34d;
-    --muted-bg: rgba(142, 152, 146, 0.12);
-    --muted-border: rgba(142, 152, 146, 0.26);
-    --muted-fg: #aeb8b1;
-
-    --phase-found-solid: #8e9892;
-    --phase-found-bg: rgba(142, 152, 146, 0.14);
-    --phase-found-border: rgba(142, 152, 146, 0.32);
-    --phase-found-fg: #c2cbc5;
-    --phase-applied-solid: #60a5fa;
-    --phase-applied-bg: rgba(96, 165, 250, 0.14);
-    --phase-applied-border: rgba(96, 165, 250, 0.35);
-    --phase-applied-fg: #93c5fd;
-    --phase-interviewing-solid: #a78bfa;
-    --phase-interviewing-bg: rgba(167, 139, 250, 0.14);
-    --phase-interviewing-border: rgba(167, 139, 250, 0.35);
-    --phase-interviewing-fg: #c4b5fd;
-    --phase-offer-solid: #f59e0b;
-    --phase-offer-bg: rgba(245, 158, 11, 0.14);
-    --phase-offer-border: rgba(245, 158, 11, 0.35);
-    --phase-offer-fg: #fcd34d;
-    --phase-closed-solid: #8a948e;
-    --phase-accepted-solid: #4ade80;
-    --phase-rejected-solid: #f87171;
-    --on-phase: #121614;
-
-    --toast-bg: #e3e8e4;
-    --toast-fg: #121614;
-    --toast-action: #2c5240;
-
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-    --shadow-md: 0 1px 3px rgba(0, 0, 0, 0.35);
-    --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.5);
-    --backdrop: rgba(0, 0, 0, 0.6);
-  }
+:root[data-theme='light'] {
+  color-scheme: light;
 }
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
 
 /*
  * The colour of a status, set with data-status-color (see colorOf in shared/status/status.ts): the phase while a

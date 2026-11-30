@@ -6,6 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Job Tracker" />
     <title>Job Tracker</title>
+    <!-- The chosen theme (shared/theme/theme.ts) before the first paint, so a dark page never flashes light -->
+    <script>
+      try {
+        var theme = localStorage.getItem('job-tracker:theme')
+        if (theme === 'light' || theme === 'dark') document.documentElement.setAttribute('data-theme', theme)
+      } catch (error) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>
