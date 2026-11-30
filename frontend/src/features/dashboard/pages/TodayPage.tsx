@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { problemMessage } from '../../../shared/api/http'
 import { formatDayHeading, formatLongDate, formatTime, relativeTime, toIsoDate } from '../../../shared/dates'
 import { PageHeader } from '../../../shared/layout/PageHeader'
-import { OPEN_STATUSES, statusLabel } from '../../../shared/status/status'
+import { OPEN_STATUSES, STATUS_META, statusLabel } from '../../../shared/status/status'
 import { StatusBadge } from '../../../shared/status/StatusBadge'
 import { ErrorState, LoadingState } from '../../../shared/ui/PageStates'
 import { useToast } from '../../../shared/ui/useToast'
@@ -14,6 +14,7 @@ import { useAuth } from '../../auth/useAuth'
 import { getDashboard } from '../dashboardApi'
 import type { AttentionReason, DashboardResponse } from '../dashboardTypes'
 import { attentionCue } from '../todayCues'
+import styles from './TodayPage.module.css'
 
 /** The attention groups in the order the API sends them, with the list view that shows all of them. */
 const ATTENTION_GROUPS: { reason: AttentionReason, title: string, seeAll: string }[] = [
@@ -59,24 +60,26 @@ export function TodayPage() {
   }
 
   return (
-    <div className="today">
+    <div className={styles.today}>
       <PageHeader title="Today" description={formatLongDate(today)} />
 
       {error ? (
-        <section className="content-card"><ErrorState message={error} onRetry={retry} /></section>
+        <section className={styles.panel}><ErrorState message={error} onRetry={retry} /></section>
       ) : dashboard === null ? (
-        <section className="content-card"><LoadingState label="Loading the overview" rows={4} /></section>
+        <section className={styles.panel}><LoadingState label="Loading the overview" rows={4} /></section>
       ) : (
-        <div className="today-grid">
-          <div className="today-column">
-            <NeedsAttention dashboard={dashboard} canWrite={canWrite} onChanged={refresh} />
-            <Upcoming items={dashboard.upcoming} />
+        <>
+          <Pipeline counts={dashboard.activeByStatus} />
+          <div className={styles.grid}>
+            <div className={styles.column}>
+              <NeedsAttention dashboard={dashboard} canWrite={canWrite} onChanged={refresh} />
+              <Upcoming items={dashboard.upcoming} />
+            </div>
+            <div className={styles.column}>
+              <RecentActivity items={dashboard.recentActivity} />
+            </div>
           </div>
-          <div className="today-column">
-            <InProgress counts={dashboard.activeByStatus} />
-            <RecentActivity items={dashboard.recentActivity} />
-          </div>
-        </div>
+        </>
       )}
     </div>
   )
@@ -89,8 +92,8 @@ function TodaySection({ title, titleId, aside, children }: {
   children: ReactNode
 }) {
   return (
-    <section className="content-card today-section" aria-labelledby={titleId}>
-      <div className="today-section-header">
+    <section className={styles.panel} aria-labelledby={titleId}>
+      <div className={styles.sectionHeader}>
         <h2 id={titleId}>{title}</h2>
         {aside}
       </div>
@@ -100,15 +103,63 @@ function TodaySection({ title, titleId, aside, children }: {
 }
 
 function SectionEmpty({ children }: { children: ReactNode }) {
-  return <p className="today-empty">{children}</p>
+  return <p className={styles.empty}>{children}</p>
 }
 
 function ApplicationLink({ application }: { application: Pick<ApplicationListItem, 'id' | 'position' | 'companyName'> }) {
   return (
-    <Link className="today-item-title" to={`/applications/${application.id}`}>
+    <Link className={styles.title} to={`/applications/${application.id}`}>
       <strong>{application.position}</strong>
       <span>{application.companyName}</span>
     </Link>
+  )
+}
+
+/**
+ * Every open application, as one bar split by status and coloured by phase, with the counts below it as links to
+ * the list. The bar is a picture of the legend, so screen readers get the legend only.
+ */
+function Pipeline({ counts }: { counts: DashboardResponse['activeByStatus'] }) {
+  const statuses = OPEN_STATUSES.filter((status) => (counts[status] ?? 0) > 0)
+  const total = statuses.reduce((sum, status) => sum + counts[status], 0)
+
+  return (
+    <TodaySection
+      title="Pipeline"
+      titleId="today-pipeline"
+      aside={<span className={styles.total}>{total} active</span>}
+    >
+      {total === 0 ? (
+        <SectionEmpty>No active applications yet. Add one with New application.</SectionEmpty>
+      ) : (
+        <>
+          <div className={styles.bar} aria-hidden="true">
+            {statuses.map((status) => (
+              <span
+                key={status}
+                className={styles.segment}
+                data-status-color={STATUS_META[status].color}
+                style={{ flexGrow: counts[status] }}
+              />
+            ))}
+          </div>
+          <ul className={styles.legend}>
+            {statuses.map((status) => (
+              <li key={status}>
+                <Link
+                  className={styles.legendItem}
+                  to={`/applications?status=${status}`}
+                  aria-label={`${statusLabel(status)}: ${counts[status]}`}
+                >
+                  <StatusBadge status={status} />
+                  <span className={styles.count}>{counts[status]}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </TodaySection>
   )
 }
 
@@ -173,21 +224,21 @@ function NeedsAttention({ dashboard, canWrite, onChanged }: {
         <SectionEmpty>Nothing needs attention today. Deadlines, waiting applications and offers not applied
           to yet show up here.</SectionEmpty>
       ) : groups.map((group) => (
-        <div key={group.reason} className="attention-group">
-          <div className="attention-group-header">
-            <h3>{group.title} <span className="count">{group.items.length}</span></h3>
+        <div key={group.reason} className={styles.group}>
+          <div className={styles.groupHeader}>
+            <h3>{group.title} <span className={styles.count}>{group.items.length}</span></h3>
             <Link to={group.seeAll}>See all</Link>
           </div>
-          <ul className="today-list">
+          <ul className={styles.list}>
             {group.items.map(({ application }) => (
-              <li key={application.id} className="today-item">
+              <li key={application.id} className={styles.row}>
                 <ApplicationLink application={application} />
-                <div className="today-item-side">
-                  <span className="cue is-warning">{attentionCue(group.reason, application)}</span>
+                <div className={styles.side}>
+                  <span className={styles.cue}>{attentionCue(group.reason, application)}</span>
                   {canWrite && group.reason === 'NO_RESPONSE' && (
                     <button
                       type="button"
-                      className="button-secondary button-small"
+                      className={`button-secondary ${styles.smallButton}`}
                       disabled={pendingId === application.id}
                       onClick={() => void markGhosted(application)}
                     >
@@ -197,7 +248,7 @@ function NeedsAttention({ dashboard, canWrite, onChanged }: {
                   {canWrite && group.reason === 'NOT_APPLIED_YET' && (
                     <button
                       type="button"
-                      className="button-secondary button-small"
+                      className={`button-secondary ${styles.smallButton}`}
                       onClick={() => openApply(application)}
                     >
                       Mark as applied
@@ -228,16 +279,16 @@ function Upcoming({ items }: { items: ApplicationListItem[] }) {
         <SectionEmpty>No steps planned. Set a next step on an application (an interview, a task, a follow-up)
           to see it here.</SectionEmpty>
       ) : [...days.entries()].map(([day, dayItems]) => (
-        <div key={day} className="upcoming-day">
+        <div key={day} className={styles.group}>
           <h3>{formatDayHeading(day)}</h3>
-          <ul className="today-list">
+          <ul className={styles.list}>
             {dayItems.map((item) => (
-              <li key={item.id} className="today-item">
-                {item.nextStepAt && <time className="upcoming-time" dateTime={item.nextStepAt}>
+              <li key={item.id} className={`${styles.row} ${styles.upcomingRow}`}>
+                {item.nextStepAt && <time className={styles.time} dateTime={item.nextStepAt}>
                   {formatTime(item.nextStepAt)}
                 </time>}
                 <div>
-                  {item.nextStepNote && <p className="upcoming-note">{item.nextStepNote}</p>}
+                  {item.nextStepNote && <p className={styles.note}>{item.nextStepNote}</p>}
                   <ApplicationLink application={item} />
                 </div>
               </li>
@@ -249,49 +300,23 @@ function Upcoming({ items }: { items: ApplicationListItem[] }) {
   )
 }
 
-function InProgress({ counts }: { counts: DashboardResponse['activeByStatus'] }) {
-  const total = OPEN_STATUSES.reduce((sum, status) => sum + (counts[status] ?? 0), 0)
-
-  return (
-    <TodaySection
-      title="In progress"
-      titleId="today-progress"
-      aside={<span className="count" aria-label={`${total} active applications`}>{total}</span>}
-    >
-      {total === 0 ? (
-        <SectionEmpty>No active applications yet.</SectionEmpty>
-      ) : (
-        <ul className="progress-list">
-          {OPEN_STATUSES.map((status) => (
-            <li key={status}>
-              <Link
-                className="progress-item"
-                to={`/applications?status=${status}`}
-                aria-label={`${statusLabel(status)}: ${counts[status] ?? 0}`}
-              >
-                <StatusBadge status={status} />
-                <span className="count">{counts[status] ?? 0}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-    </TodaySection>
-  )
-}
-
 function RecentActivity({ items }: { items: DashboardResponse['recentActivity'] }) {
   return (
     <TodaySection title="Recent activity" titleId="today-activity">
       {items.length === 0 ? (
         <SectionEmpty>Status changes will show up here.</SectionEmpty>
       ) : (
-        <ul className="today-list">
+        <ul className={styles.list}>
           {items.map((item) => (
-            <li key={item.entryId} className="today-item activity-item">
-              <StatusBadge status={item.status} />
-              <ApplicationLink application={{ id: item.applicationId, position: item.position, companyName: item.companyName }} />
-              <time dateTime={item.changedAt}>{relativeTime(item.changedAt)}</time>
+            <li key={item.entryId} className={styles.activity}>
+              <Link className={styles.activityTitle} to={`/applications/${item.applicationId}`}>
+                {item.position}
+              </Link>
+              <div className={styles.activityMeta}>
+                <StatusBadge status={item.status} />
+                <span className={styles.activityCompany}>{item.companyName}</span>
+                <time dateTime={item.changedAt}>{relativeTime(item.changedAt)}</time>
+              </div>
             </li>
           ))}
         </ul>
