@@ -1,11 +1,14 @@
+/* minmax(0, 1fr): a column may shrink below its content, so the legend grid adapts instead of widening the page */
 .today {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
 }
 
 .grid,
 .column {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: var(--space-4);
 }
@@ -98,6 +101,39 @@
 
 .legendItem:hover {
   background: var(--surface-muted);
+}
+
+/*
+ * When the legend no longer fits on one line, a wrapped row of uneven items looks ragged: two even columns
+ * instead, each status with its count pushed to the right edge of the column.
+ */
+@media (max-width: 899px) {
+  .legend {
+    display: grid;
+    /* As many even columns as fit; the width cap keeps a count from drifting far from its status */
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    max-width: 800px;
+    gap: 0 var(--space-2);
+  }
+
+  .legendItem {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-1);
+    min-width: 0;
+    padding: 0 var(--space-1);
+  }
+}
+
+/* A phone: slimmer panels leave room for two legend columns */
+@media (max-width: 480px) {
+  .panel {
+    padding: var(--space-4);
+  }
+
+  .legendItem {
+    padding: 0;
+  }
 }
 
 /* Lists: rows divided by a hairline, not boxed one by one */
