@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { problemMessage } from '../../../shared/api/http'
 import { DOCUMENT_TYPE_LABELS, optionsOf } from '../../../shared/labels'
+import { PageHeader } from '../../../shared/layout/PageHeader'
 import { EmptyState, ErrorState, LoadingState } from '../../../shared/ui/PageStates'
 import { useToast } from '../../../shared/ui/useToast'
 import { useAuth } from '../../auth/useAuth'
@@ -144,12 +145,10 @@ export function DocumentsPage() {
 
   return (
     <section className="content-card">
-      <div className="page-header">
-        <div>
-          <p className="eyebrow">Documents</p>
-          <h1>Document library</h1>
-        </div>
-        {canWrite && (
+      <PageHeader
+        title="Documents"
+        description="CVs and cover letters, ready to attach to applications."
+        actions={canWrite && (
           <button
             type="button"
             className={showUpload ? 'button-secondary' : 'button-primary'}
@@ -159,7 +158,7 @@ export function DocumentsPage() {
             {showUpload ? 'Close upload' : 'Upload document'}
           </button>
         )}
-      </div>
+      />
 
       {showUpload && canWrite && (
         <DocumentUploadForm

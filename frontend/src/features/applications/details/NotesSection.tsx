@@ -33,7 +33,6 @@ export function NotesSection({ application, canWrite, onSaved }: NotesSectionPro
     <section className="pipeline-section" aria-labelledby="application-notes-title">
       <div className="page-header">
         <div>
-          <p className="eyebrow">Notes</p>
           <h2 id="application-notes-title">Application notes</h2>
         </div>
       </div>

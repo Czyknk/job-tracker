@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { problemMessage } from '../../../shared/api/http'
+import { PageHeader } from '../../../shared/layout/PageHeader'
 import { useAuth } from '../../auth/useAuth'
 import { createCompany, getCompany, updateCompany } from '../companyApi'
 import type { CompanyRequest, CompanyResponse } from '../companyTypes'
@@ -61,8 +62,7 @@ export function CompanyFormPage() {
   if (!canWrite) {
     return (
       <section className="content-card">
-        <p className="eyebrow">Read-only demo</p>
-        <h1>Editing is unavailable</h1>
+        <PageHeader title="Editing is unavailable" />
         <p>DEMO accounts can view companies but cannot create or modify them.</p>
         <Link className="button-secondary" to="/companies">Back to companies</Link>
       </section>
@@ -72,8 +72,7 @@ export function CompanyFormPage() {
   if (invalidCompanyId) {
     return (
       <section className="content-card">
-        <p className="eyebrow">Companies</p>
-        <h1>Invalid company</h1>
+        <PageHeader title="Invalid company" />
         <p>The company id in the address is not a valid number.</p>
         <Link className="button-secondary" to="/companies">Back to companies</Link>
       </section>
@@ -82,8 +81,7 @@ export function CompanyFormPage() {
 
   return (
     <section className="content-card">
-      <p className="eyebrow">Companies</p>
-      <h1>{isEdit ? 'Edit company' : 'Add company'}</h1>
+      <PageHeader title={isEdit ? 'Edit company' : 'Add company'} />
 
       {loading
         ? <p>Loading company...</p>

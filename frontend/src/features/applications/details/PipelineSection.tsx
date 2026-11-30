@@ -126,7 +126,6 @@ export function PipelineSection({ application, history, contacts, canWrite, onCh
     <section className="pipeline-section" aria-labelledby="status-history-title">
       <div className="page-header">
         <div>
-          <p className="eyebrow">Pipeline</p>
           <h2 id="status-history-title">Status history</h2>
         </div>
       </div>

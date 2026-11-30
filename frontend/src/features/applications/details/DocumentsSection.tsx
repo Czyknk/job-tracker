@@ -95,7 +95,6 @@ export function DocumentsSection({
     <section className="pipeline-section" aria-labelledby="documents-title">
       <div className="page-header">
         <div>
-          <p className="eyebrow">Documents</p>
           <h2 id="documents-title">Attached documents</h2>
         </div>
       </div>

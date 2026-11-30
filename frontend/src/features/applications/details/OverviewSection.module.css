@@ -15,8 +15,7 @@
 .offerLabel {
   color: var(--text-subtle);
   font-size: var(--font-size-sm);
-  font-weight: 700;
-  text-transform: uppercase;
+  font-weight: var(--font-weight-medium);
 }
 
 .offer a {
@@ -40,10 +39,8 @@
 
 .fact dt {
   color: var(--text-subtle);
-  font-size: var(--font-size-xs);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
 }
 
 .fact dd {

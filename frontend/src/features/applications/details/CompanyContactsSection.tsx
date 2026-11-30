@@ -14,7 +14,6 @@ export function CompanyContactsSection({ companyName, contacts, canWrite }: Comp
     <section className="pipeline-section" aria-labelledby="company-contacts-title">
       <div className="page-header">
         <div>
-          <p className="eyebrow">People</p>
           <h2 id="company-contacts-title">Contacts at {companyName}</h2>
         </div>
         {canWrite && <Link className="button-secondary" to="/contacts/new">Add contact</Link>}

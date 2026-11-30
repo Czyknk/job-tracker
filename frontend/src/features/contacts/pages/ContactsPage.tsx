@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { problemMessage } from '../../../shared/api/http'
+import { PageHeader } from '../../../shared/layout/PageHeader'
 import { EmptyState, ErrorState, LoadingState } from '../../../shared/ui/PageStates'
 import { useAuth } from '../../auth/useAuth'
 import { listCompanies } from '../../companies/companyApi'
@@ -52,15 +53,13 @@ export function ContactsPage() {
 
   return (
     <section className="content-card">
-      <div className="page-header">
-        <div>
-          <p className="eyebrow">Contacts</p>
-          <h1>Recruitment contacts</h1>
-        </div>
-        {canWrite && (
+      <PageHeader
+        title="Contacts"
+        description="Recruiters and interviewers, linked to the stages they took part in."
+        actions={canWrite && (
           <Link className="button-primary" to="/contacts/new">Add contact</Link>
         )}
-      </div>
+      />
 
       <div className="application-filters">
         <label>

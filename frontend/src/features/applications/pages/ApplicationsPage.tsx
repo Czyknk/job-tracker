@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { problemMessage } from '../../../shared/api/http'
 import { useSettings } from '../../../shared/api/useSettings'
 import { relativeDays } from '../../../shared/dates'
+import { PageHeader } from '../../../shared/layout/PageHeader'
 import { RECRUITMENT_STATUSES, statusLabel } from '../../../shared/status/status'
 import { StatusBadge } from '../../../shared/status/StatusBadge'
 import { EmptyState, ErrorState, LoadingState } from '../../../shared/ui/PageStates'
@@ -135,17 +136,14 @@ export function ApplicationsPage() {
 
   return (
     <section className="content-card">
-      <div className="page-header">
-        <div>
-          <p className="eyebrow">Applications</p>
-          <h1>Job applications</h1>
-        </div>
-        {canWrite && (
+      <PageHeader
+        title="Applications"
+        actions={canWrite && (
           <button type="button" className="button-primary" onClick={openQuickAdd}>
             Add application
           </button>
         )}
-      </div>
+      />
 
       <div className="list-toolbar">
         <nav className="segmented" aria-label="Which applications">
