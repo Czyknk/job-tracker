@@ -7,7 +7,6 @@ export interface RowCue {
   kind: 'deadline' | 'stale' | 'next-step'
   /** Plain text, so the cue never depends on colour alone. */
   label: string
-  icon: string
   warning: boolean
 }
 
@@ -29,17 +28,17 @@ export function rowCues(item: ApplicationListItem, settings: Settings | null, no
   if (item.deadline && settings) {
     const daysLeft = -daysAgo(item.deadline, now)
     if (daysLeft < 0) {
-      cues.push({ kind: 'deadline', icon: '⏰', label: 'Deadline passed', warning: true })
+      cues.push({ kind: 'deadline', label: 'Deadline passed', warning: true })
     } else if (daysLeft <= settings.deadlineDays) {
       const when = daysLeft === 0 ? 'today' : daysLeft === 1 ? 'tomorrow' : `in ${plural(daysLeft, 'day')}`
-      cues.push({ kind: 'deadline', icon: '⏰', label: `Deadline ${when}`, warning: true })
+      cues.push({ kind: 'deadline', label: `Deadline ${when}`, warning: true })
     }
   }
 
   if (settings && item.currentStatus !== 'FOUND') {
     const waiting = daysAgo(item.lastStatusChangedAt, now)
     if (waiting >= settings.staleDays) {
-      cues.push({ kind: 'stale', icon: '⌛', label: `No response for ${plural(waiting, 'day')}`, warning: true })
+      cues.push({ kind: 'stale', label: `No response for ${plural(waiting, 'day')}`, warning: true })
     }
   }
 
@@ -47,7 +46,6 @@ export function rowCues(item: ApplicationListItem, settings: Settings | null, no
     const overdue = daysAgo(item.nextStepAt, now) > 0
     cues.push({
       kind: 'next-step',
-      icon: '→',
       label: overdue
         ? `Next step was on ${formatDateTime(item.nextStepAt)}`
         : `Next: ${item.nextStepNote ? `${item.nextStepNote}, ` : ''}${formatDateTime(item.nextStepAt)}`,
