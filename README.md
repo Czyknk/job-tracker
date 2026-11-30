@@ -17,8 +17,8 @@ sample back.
 ## Features
 
 - Companies and job applications with filtering, sorting and paging
-- "Today" dashboard: applications that need attention (deadline soon, no response, not applied yet), upcoming next
-  steps, active applications per status and recent activity, in one call
+- "Today" dashboard: applications that need attention (a deadline soon on an offer not applied to yet, no
+  response, not applied yet), upcoming next steps, active applications per status and recent activity, in one call
 - A planned next step (interview, task, follow-up) on each application
 - Recruitment pipeline with a correctable status history (`FOUND → APPLIED → … → OFFER_RECEIVED → ACCEPTED / REJECTED`)
 - Contacts (recruiters, interviewers) linked to the exact stages they took part in

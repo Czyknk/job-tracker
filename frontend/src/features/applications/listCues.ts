@@ -25,7 +25,8 @@ export function rowCues(item: ApplicationListItem, settings: Settings | null, no
 
   const cues: RowCue[] = []
 
-  if (item.deadline && settings) {
+  // The deadline is the last day to apply, so it matters only until the application is sent
+  if (item.deadline && settings && item.currentStatus === 'FOUND') {
     const daysLeft = -daysAgo(item.deadline, now)
     if (daysLeft < 0) {
       cues.push({ kind: 'deadline', label: 'Deadline passed', warning: true })

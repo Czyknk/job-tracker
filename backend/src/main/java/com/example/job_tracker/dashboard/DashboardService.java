@@ -55,8 +55,9 @@ public class DashboardService {
 
     private List<AttentionItem> needsAttention() {
         List<AttentionItem> items = new ArrayList<>();
+        // A deadline is the last day to apply: once the application is sent, it no longer needs attention
         add(items, AttentionReason.DEADLINE_SOON,
-                activeFilter(null, null, properties.deadlineDays()),
+                activeFilter(Set.of(RecruitmentStatus.FOUND), null, properties.deadlineDays()),
                 Sort.by("deadline", "dateFound"));
         add(items, AttentionReason.NO_RESPONSE,
                 activeFilter(null, properties.staleDays(), null),

@@ -87,8 +87,9 @@ class DashboardApiTest {
     void theDashboardCollectsWhatNeedsAttentionToday() throws Exception {
         long foundOld = create("Found old", "\"dateFound\":\"2026-11-01\","
                 + "\"nextStepAt\":\"2026-11-27T10:00:00Z\""); // a next step yesterday (Warsaw) is not upcoming
-        long foundNew = create("Found new", "\"dateFound\":\"2026-11-20\"");
+        long foundNew = create("Found new", "\"dateFound\":\"2026-11-20\",\"deadline\":\"2026-12-02\"");
         create("Found newest", "\"dateFound\":\"2026-11-25\""); // over the limit of 2
+        // Already sent: its deadline no longer needs attention, only the missing answer does
         long stale = create("Stale", "\"dateFound\":\"2026-11-01\",\"dateApplied\":\"2026-11-10\","
                 + "\"deadline\":\"2026-12-01\",\"nextStepAt\":\"2026-12-03T09:00:00Z\"");
         long interview = create("Interview", "\"dateFound\":\"2026-11-15\",\"dateApplied\":\"2026-11-20\","
@@ -108,7 +109,7 @@ class DashboardApiTest {
                 .andExpect(jsonPath("$.needsAttention[*].reason")
                         .value(contains("DEADLINE_SOON", "NO_RESPONSE", "NOT_APPLIED_YET", "NOT_APPLIED_YET")))
                 .andExpect(jsonPath("$.needsAttention[*].application.id")
-                        .value(contains((int) stale, (int) stale, (int) foundOld, (int) foundNew)))
+                        .value(contains((int) foundNew, (int) stale, (int) foundOld, (int) foundNew)))
                 .andExpect(jsonPath("$.needsAttention[1].application.lastStatusChangedAt").exists())
                 .andExpect(jsonPath("$.upcoming[*].id").value(contains((int) interview, (int) stale)))
                 .andExpect(jsonPath("$.upcoming[0].companyName").value("Dashboard Co"))
