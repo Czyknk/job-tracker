@@ -6,7 +6,8 @@ export type NavIconName =
   | 'documents'
   | 'companies'
   | 'contacts'
-  | 'account'
+  | 'settings'
+  | 'signOut'
   | 'plus'
   | 'more'
 
@@ -42,12 +43,17 @@ const SHAPES: Record<NavIconName, ReactNode> = {
       <path d="M2 21v-1a6 6 0 0 1 12 0v1M16 4a4 4 0 0 1 0 8M22 21v-1a6 6 0 0 0-4-5.6" />
     </>
   ),
-  account: (
+  // Three sliders
+  settings: (
     <>
-      <circle cx="12" cy="8" r="4" />
-      <path d="M4 21v-1a8 8 0 0 1 16 0v1" />
+      <path d="M3 6h11M18 6h3M3 12h3M10 12h11M3 18h13M20 18h1" />
+      <circle cx="16" cy="6" r="2" />
+      <circle cx="8" cy="12" r="2" />
+      <circle cx="18" cy="18" r="2" />
     </>
   ),
+  // An arrow leaving a door frame
+  signOut: <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />,
   plus: <path d="M12 5v14M5 12h14" />,
   more: (
     <>

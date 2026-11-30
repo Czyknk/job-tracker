@@ -1,33 +1,30 @@
 import { PageHeader } from '../../../shared/layout/PageHeader'
 import { ThemeSwitch } from '../../../shared/theme/ThemeSwitch'
-import { ChangePasswordForm } from '../components/ChangePasswordForm'
-import { useAuth } from '../useAuth'
-import styles from './AccountPage.module.css'
+import { ChangePasswordForm } from '../../auth/components/ChangePasswordForm'
+import { useAuth } from '../../auth/useAuth'
+import styles from './SettingsPage.module.css'
 
-export function AccountPage() {
-  const { accessToken, user, canWrite, logout } = useAuth()
+/** The account, the theme and the password; signing out is in the navigation (sidebar, or More on a phone). */
+export function SettingsPage() {
+  const { accessToken, user, canWrite } = useAuth()
 
   return (
     <section className="content-card">
-      <PageHeader
-        title="Account"
-        actions={(
-          <button type="button" className="button-secondary" onClick={() => void logout()}>
-            Sign out
-          </button>
-        )}
-      />
+      <PageHeader title="Settings" />
 
-      <dl className={styles.details}>
-        <div>
-          <dt>Email</dt>
-          <dd>{user?.email ?? '-'}</dd>
-        </div>
-        <div>
-          <dt>Role</dt>
-          <dd>{user?.role}</dd>
-        </div>
-      </dl>
+      <section className={styles.section} aria-labelledby="account-title">
+        <h2 id="account-title">Account</h2>
+        <dl className={styles.details}>
+          <div>
+            <dt>Email</dt>
+            <dd>{user?.email ?? '-'}</dd>
+          </div>
+          <div>
+            <dt>Role</dt>
+            <dd>{user?.role}</dd>
+          </div>
+        </dl>
+      </section>
 
       <section className={styles.section} aria-labelledby="appearance-title">
         <h2 id="appearance-title">Appearance</h2>

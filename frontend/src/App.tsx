@@ -1,6 +1,5 @@
 import { Link, Navigate, Route, Routes } from 'react-router-dom'
 import { ProtectedRoute } from './features/auth/components/ProtectedRoute'
-import { AccountPage } from './features/auth/pages/AccountPage'
 import { LoginPage } from './features/auth/pages/LoginPage'
 import { CompaniesPage } from './features/companies/pages/CompaniesPage'
 import { CompanyDetailsPage } from './features/companies/pages/CompanyDetailsPage'
@@ -13,6 +12,7 @@ import { ContactDetailsPage } from './features/contacts/pages/ContactDetailsPage
 import { ContactFormPage } from './features/contacts/pages/ContactFormPage'
 import { TodayPage } from './features/dashboard/pages/TodayPage'
 import { DocumentsPage } from './features/documents/pages/DocumentsPage'
+import { SettingsPage } from './features/settings/pages/SettingsPage'
 import { AppShell } from './shared/layout/AppShell'
 import { EmptyState } from './shared/ui/PageStates'
 
@@ -48,9 +48,11 @@ function App() {
           <Route path="contacts/new" element={<ContactFormPage />} />
           <Route path="contacts/:contactId" element={<ContactDetailsPage />} />
           <Route path="contacts/:contactId/edit" element={<ContactFormPage />} />
-          <Route path="account" element={<AccountPage />} />
+          <Route path="settings" element={<SettingsPage />} />
+          {/* The old address of the settings page */}
+          <Route path="account" element={<Navigate to="/settings" replace />} />
           {/* The old address of the password form */}
-          <Route path="change-password" element={<Navigate to="/account" replace />} />
+          <Route path="change-password" element={<Navigate to="/settings" replace />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Route>

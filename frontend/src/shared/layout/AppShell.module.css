@@ -105,12 +105,32 @@
   font-weight: var(--font-weight-semibold);
 }
 
+/* Who is signed in, and Sign out, at the bottom of the sidebar */
+.account {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: auto;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: var(--space-3);
+}
+
 .user {
-  margin: auto 0 0;
+  margin: 0;
   color: var(--text-subtle);
   font-size: var(--font-size-sm);
   overflow-wrap: anywhere;
   padding: 0 var(--space-3);
+}
+
+/* A button that looks like the navigation links around it */
+.signOut {
+  width: 100%;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  font-weight: var(--font-weight-medium);
+  text-align: start;
 }
 
 /* Phone navigation */
@@ -172,6 +192,13 @@
   position: relative;
   flex: 1;
   display: flex;
+}
+
+/* Sign out, set apart from the pages above it */
+.menuSeparator {
+  margin-top: var(--space-1);
+  border-top: 1px solid var(--border-subtle);
+  padding-top: var(--space-1);
 }
 
 .moreMenu {

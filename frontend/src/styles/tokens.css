@@ -11,7 +11,7 @@
 :root {
   /*
    * The theme: light-dark() below picks the first or second colour by this property. Native controls (date
-   * pickers, scrollbars, checkboxes) follow it too. Without a choice the system setting wins; the Account page can
+   * pickers, scrollbars, checkboxes) follow it too. Without a choice the system setting wins; the Settings page can
    * pin one (data-theme on <html>, see shared/theme).
    */
   color-scheme: light dark;
