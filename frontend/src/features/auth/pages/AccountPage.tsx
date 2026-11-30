@@ -1,3 +1,4 @@
+import { ThemeSwitch } from '../../../shared/theme/ThemeSwitch'
 import { ChangePasswordForm } from '../components/ChangePasswordForm'
 import { useAuth } from '../useAuth'
 
@@ -26,6 +27,12 @@ export function AccountPage() {
           <dd>{user?.role}</dd>
         </div>
       </dl>
+
+      <section className="account-section" aria-labelledby="appearance-title">
+        <h2 id="appearance-title">Appearance</h2>
+        <p className="section-hint">Saved on this device. System follows your operating system's light or dark mode.</p>
+        <ThemeSwitch />
+      </section>
 
       {/* The backend allows the password change for ADMIN only (like every other write) */}
       {canWrite && (
