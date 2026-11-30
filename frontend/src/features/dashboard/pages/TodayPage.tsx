@@ -100,7 +100,8 @@ function TodaySection({ title, titleId, aside, children }: {
         <h2 id={titleId}>{title}</h2>
         {aside}
       </div>
-      {children}
+      {/* On a desktop the panels have a set height and this part scrolls, under a heading that stays */}
+      <div className={styles.body}>{children}</div>
     </section>
   )
 }
