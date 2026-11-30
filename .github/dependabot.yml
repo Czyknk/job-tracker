@@ -4,6 +4,16 @@ updates:
     directory: "/backend"
     schedule:
       interval: "weekly"
+  # Minor and patch updates of the frontend come as one pull request a week; major versions get their own
+  - package-ecosystem: "npm"
+    directory: "/frontend"
+    schedule:
+      interval: "weekly"
+    groups:
+      frontend-minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:

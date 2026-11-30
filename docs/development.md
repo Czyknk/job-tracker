@@ -58,4 +58,4 @@ GitHub Actions runs on every push to `main` and every pull request:
 - **Docker image**: builds the backend image and publishes it to GitHub Container Registry on `main`.
 
 A separate workflow publishes the demo to GitHub Pages when the frontend changes on `main`. Dependabot proposes
-weekly updates of Maven dependencies, GitHub Actions and Docker images.
+weekly updates of Maven and npm dependencies, GitHub Actions and Docker images.
