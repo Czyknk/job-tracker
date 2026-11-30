@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { ToastContext, type ToastContextValue, type ToastOptions } from './toastContext'
+import styles from './Toast.module.css'
 
 /** Long enough to read the message and reach "Undo" with a keyboard. */
 const VISIBLE_MS = 8000
@@ -34,11 +35,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={value}>
       {children}
       {/* The live region stays in the page, so screen readers announce each new message */}
-      <div className="toast-region" role="status" aria-live="polite">
+      <div className={styles.region} role="status" aria-live="polite">
         {toast && (
           <div
             key={toast.id}
-            className="toast"
+            className={styles.toast}
             onPointerEnter={() => setPaused(true)}
             onPointerLeave={() => setPaused(false)}
             onFocus={() => setPaused(true)}
@@ -46,11 +47,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false)
             }}
           >
-            <span className="toast-message">{toast.message}</span>
+            <span className={styles.message}>{toast.message}</span>
             {toast.action && (
               <button
                 type="button"
-                className="toast-action"
+                className={styles.action}
                 onClick={() => {
                   setToast(null)
                   setPaused(false)
@@ -62,7 +63,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             )}
             <button
               type="button"
-              className="toast-close"
+              className={styles.close}
               aria-label="Dismiss"
               onClick={() => {
                 setToast(null)

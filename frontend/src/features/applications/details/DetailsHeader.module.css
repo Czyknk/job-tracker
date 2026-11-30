@@ -46,3 +46,14 @@
   align-items: center;
   gap: var(--space-2);
 }
+
+.archivedChip {
+  width: fit-content;
+  border: 1px solid var(--muted-border);
+  border-radius: var(--radius-pill);
+  background: var(--muted-bg);
+  color: var(--muted-fg);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  padding: 2px 8px;
+}

@@ -4,7 +4,8 @@
  *
  * Palette: warm, slightly green neutrals with a forest-sage accent. The pipeline phases (found, applied,
  * interviewing, offer, closed) each have their own colour; they are the one strong colour signal in the interface.
- * Every text pair below meets WCAG AA (4.5:1) in both themes.
+ * Every text pair below meets WCAG AA (4.5:1) in both themes, and meaningful UI edges 3:1; scripts/check-contrast.mjs
+ * (npm run check:contrast) measures the pairs in use.
  */
 
 :root {
@@ -22,6 +23,8 @@
   --border-subtle: light-dark(#e8ebe5, #242c28);
   --border: light-dark(#dadfd7, #2e3732);
   --border-strong: light-dark(#c4cbc1, #3d4842);
+  /* The edge of a form field: the only thing that shows where to type, so it keeps 3:1 against the surface */
+  --border-control: light-dark(#858f88, #6b7770);
   --text: light-dark(#1a221e, #e3e8e4);
   --text-secondary: light-dark(#36403a, #c2cbc5);
   --text-muted: light-dark(#59645d, #9da8a1);

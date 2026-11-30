@@ -53,7 +53,7 @@ export function DetailsHeader({
           <h1 className={styles.position}>{application.position}</h1>
           <div className={styles.badges}>
             <StatusBadge status={application.currentStatus} />
-            {application.archived && <span className="status-badge status-archived">Archived</span>}
+            {application.archived && <span className={styles.archivedChip}>Archived</span>}
           </div>
         </div>
 

@@ -3,6 +3,7 @@ import { problemMessage } from '../../../shared/api/http'
 import { useAuth } from '../../auth/useAuth'
 import { updateApplicationNotes } from '../applicationApi'
 import type { ApplicationResponse } from '../applicationTypes'
+import styles from './NotesSection.module.css'
 
 interface NotesSectionProps {
   application: ApplicationResponse
@@ -38,7 +39,7 @@ export function NotesSection({ application, canWrite, onSaved }: NotesSectionPro
       </div>
       {error && <p className="form-error" role="alert">{error}</p>}
       {canWrite ? (
-        <div className="notes-editor">
+        <div className={styles.editor}>
           <textarea
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
