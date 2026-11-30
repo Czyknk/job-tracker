@@ -133,12 +133,12 @@
   border-top: 1px solid var(--border-subtle);
 }
 
+/* The title wraps in its own column, so the cue and the action stay in one column on the right */
 .row {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-1) var(--space-3);
+  gap: var(--space-1) var(--space-4);
   padding: var(--space-2) 0;
 }
 
@@ -182,10 +182,17 @@
   padding: 0 var(--space-3);
 }
 
-/* Upcoming: the time in a column of its own */
-.upcomingRow {
-  justify-content: flex-start;
+/* Upcoming: the time in a column of its own, on the left */
+.row.upcomingRow {
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: baseline;
+}
+
+/* On a phone the cue and the action go under the title, still aligned to the right */
+@media (max-width: 560px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .time {
