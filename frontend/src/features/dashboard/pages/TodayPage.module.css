@@ -5,17 +5,41 @@
   gap: var(--space-4);
 }
 
-.grid,
-.column {
+.grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  align-content: start;
+  grid-template-areas:
+    'attention'
+    'upcoming'
+    'activity';
+  align-items: start;
   gap: var(--space-4);
 }
 
+.attention {
+  grid-area: attention;
+}
+
+.upcoming {
+  grid-area: upcoming;
+}
+
+.activityArea {
+  grid-area: activity;
+}
+
+/*
+ * Two columns: Needs attention with Recent activity under it, Upcoming beside them, so both lists of what to do
+ * are in view without scrolling. The second row takes what is left, so Upcoming spanning both rows never pushes
+ * Recent activity down.
+ */
 @media (min-width: 900px) {
   .grid {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'attention upcoming'
+      'activity upcoming';
   }
 }
 
@@ -243,14 +267,29 @@
   font-weight: var(--font-weight-medium);
 }
 
-/* Recent activity: the title on one line, status, company and time under it */
+/*
+ * Recent activity, one status change per row. In a narrow column (the third column of a desktop) the title and
+ * company take their own lines and the chip starts the last one; with room, the application stays on the left and
+ * what happened and when on the right. Either way the chips line up in one column however long the names are.
+ */
+.activityList {
+  container-type: inline-size;
+}
+
 .activity {
   display: grid;
-  gap: var(--space-1);
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'title title'
+    'company company'
+    'status time';
+  align-items: center;
+  gap: 2px var(--space-3);
   padding: var(--space-2) 0;
 }
 
 .activityTitle {
+  grid-area: title;
   overflow: hidden;
   color: var(--text);
   font-weight: var(--font-weight-semibold);
@@ -263,18 +302,39 @@
   color: var(--accent);
 }
 
-.activityMeta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1) var(--space-2);
+.activityStatus {
+  grid-area: status;
+  margin-top: var(--space-1);
+}
+
+.activityCompany,
+.activityTime {
   color: var(--text-subtle);
   font-size: var(--font-size-sm);
 }
 
 .activityCompany {
-  min-width: 0;
+  grid-area: company;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.activityTime {
+  grid-area: time;
+  justify-self: end;
+  white-space: nowrap;
+}
+
+@container (min-width: 300px) {
+  .activity {
+    grid-template-areas:
+      'title status'
+      'company time';
+  }
+
+  .activityStatus {
+    justify-self: end;
+    margin-top: 0;
+  }
 }

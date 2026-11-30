@@ -70,12 +70,15 @@ export function TodayPage() {
       ) : (
         <>
           <Pipeline counts={dashboard.activeByStatus} />
+          {/* What to do comes first: on a phone in this order; on a desktop Upcoming moves up beside Needs attention */}
           <div className={styles.grid}>
-            <div className={styles.column}>
+            <div className={styles.attention}>
               <NeedsAttention dashboard={dashboard} canWrite={canWrite} onChanged={refresh} />
+            </div>
+            <div className={styles.upcoming}>
               <Upcoming items={dashboard.upcoming} />
             </div>
-            <div className={styles.column}>
+            <div className={styles.activityArea}>
               <RecentActivity items={dashboard.recentActivity} />
             </div>
           </div>
@@ -306,17 +309,15 @@ function RecentActivity({ items }: { items: DashboardResponse['recentActivity'] 
       {items.length === 0 ? (
         <SectionEmpty>Status changes will show up here.</SectionEmpty>
       ) : (
-        <ul className={styles.list}>
+        <ul className={`${styles.list} ${styles.activityList}`}>
           {items.map((item) => (
             <li key={item.entryId} className={styles.activity}>
               <Link className={styles.activityTitle} to={`/applications/${item.applicationId}`}>
                 {item.position}
               </Link>
-              <div className={styles.activityMeta}>
-                <StatusBadge status={item.status} />
-                <span className={styles.activityCompany}>{item.companyName}</span>
-                <time dateTime={item.changedAt}>{relativeTime(item.changedAt)}</time>
-              </div>
+              <span className={styles.activityStatus}><StatusBadge status={item.status} /></span>
+              <span className={styles.activityCompany}>{item.companyName}</span>
+              <time className={styles.activityTime} dateTime={item.changedAt}>{relativeTime(item.changedAt)}</time>
             </li>
           ))}
         </ul>
