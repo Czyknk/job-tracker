@@ -4,7 +4,8 @@ import { problemMessage } from '../../../shared/api/http'
 import { useSettings } from '../../../shared/api/useSettings'
 import { relativeDays } from '../../../shared/dates'
 import { PageHeader } from '../../../shared/layout/PageHeader'
-import { RECRUITMENT_STATUSES, statusLabel } from '../../../shared/status/status'
+import { WORK_MODE_LABELS } from '../../../shared/labels'
+import { RECRUITMENT_STATUSES, STATUS_META, statusLabel } from '../../../shared/status/status'
 import { StatusBadge } from '../../../shared/status/StatusBadge'
 import { EmptyState, ErrorState, LoadingState } from '../../../shared/ui/PageStates'
 import { useAuth } from '../../auth/useAuth'
@@ -28,6 +29,8 @@ import {
   toApiParams,
   toSearchParams,
 } from '../listQuery'
+import { formatSalary } from '../salary'
+import styles from './ApplicationsPage.module.css'
 
 /** Typing pauses this long before the search reaches the URL (and the API). */
 const SEARCH_DELAY_MS = 300
@@ -145,12 +148,12 @@ export function ApplicationsPage() {
         )}
       />
 
-      <div className="list-toolbar">
-        <nav className="segmented" aria-label="Which applications">
+      <div className={styles.toolbar}>
+        <nav className={styles.segmented} aria-label="Which applications">
           {(Object.keys(LIST_VIEWS) as ListView[]).map((view) => (
             <Link
               key={view}
-              className="segment"
+              className={styles.segment}
               to={linkTo({ view })}
               aria-current={query.view === view ? 'page' : undefined}
             >
@@ -159,7 +162,7 @@ export function ApplicationsPage() {
           ))}
         </nav>
 
-        <label className="sort-select">
+        <label className={styles.sort}>
           Sort
           <select value={query.sort} onChange={(event) => update({ sort: event.target.value as ListSort })}>
             {(Object.keys(LIST_SORTS) as ListSort[]).map((sort) => (
@@ -169,8 +172,8 @@ export function ApplicationsPage() {
         </label>
       </div>
 
-      <div className="application-filters list-filters">
-        <label className="filter-search">
+      <div className={styles.filters}>
+        <label className={styles.search}>
           Search
           <input
             type="search"
@@ -206,17 +209,17 @@ export function ApplicationsPage() {
       </div>
 
       {query.view === 'active' && settings && (
-        <div className="quick-filters" role="group" aria-label="Quick filters">
+        <div className={styles.quickFilters} role="group" aria-label="Quick filters">
           {(Object.keys(LIST_CUES) as ListCue[]).map((cue) => (
             <button
               key={cue}
               type="button"
-              className="chip-toggle"
+              className={styles.chipToggle}
               aria-pressed={query.cue === cue}
               onClick={() => update({ cue: query.cue === cue ? undefined : cue })}
             >
               {LIST_CUES[cue]}
-              <span className="muted">
+              <span className={styles.chipHint}>
                 {cue === 'stale' ? ` ${settings.staleDays}+ days` : ` ${settings.deadlineDays} days`}
               </span>
             </button>
@@ -225,8 +228,8 @@ export function ApplicationsPage() {
       )}
 
       {filtered && (
-        <p className="filter-summary">
-          <Link to={linkTo(CLEARED_FILTERS)}>Clear filters</Link>
+        <p className={styles.clearRow}>
+          <Link className={styles.clear} to={linkTo(CLEARED_FILTERS)}>Clear filters</Link>
         </p>
       )}
 
@@ -254,45 +257,56 @@ export function ApplicationsPage() {
           />
         )
       ) : (
-        <div className="application-list" aria-busy={refreshing}>
+        <ul className={styles.list} aria-busy={refreshing}>
           {loaded.items.map((application) => {
             const cues = rowCues(application, settings)
+            const facts = [
+              application.companyName,
+              application.location,
+              application.workMode && WORK_MODE_LABELS[application.workMode],
+              formatSalary(application.salary),
+            ].filter(Boolean)
             return (
-              <Link
-                key={application.id}
-                className={`application-row${application.archived ? ' is-archived' : ''}`}
-                to={`/applications/${application.id}`}
-              >
-                <div>
-                  <strong>{application.position}</strong>
-                  <span>{application.companyName}</span>
-                  {cues.length > 0 && (
-                    <ul className="row-cues">
-                      {cues.map((cue) => (
-                        <li key={cue.kind} className={cue.warning ? 'cue is-warning' : 'cue'}>
-                          <span aria-hidden="true">{cue.icon}</span> {cue.label}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-                <div className="application-row-meta">
-                  <div className="row-badges">
-                    {application.archived && <span className="status-badge status-archived">Archived</span>}
-                    <StatusBadge status={application.currentStatus} />
+              <li key={application.id}>
+                <Link
+                  className={styles.row}
+                  to={`/applications/${application.id}`}
+                  data-status-color={STATUS_META[application.currentStatus].color}
+                  data-archived={application.archived || undefined}
+                >
+                  <div className={styles.main}>
+                    <span className={styles.position}>{application.position}</span>
+                    <p className={styles.facts}>
+                      {facts.map((fact, index) => <span key={index}>{fact}</span>)}
+                    </p>
+                    {cues.length > 0 && (
+                      <ul className={styles.cues}>
+                        {cues.map((cue) => (
+                          <li key={cue.kind} className={styles.cue} data-warning={cue.warning || undefined}>
+                            {cue.label}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
-                  <time dateTime={application.lastStatusChangedAt}>
-                    Updated {relativeDays(application.lastStatusChangedAt)}
-                  </time>
-                </div>
-              </Link>
+                  <div className={styles.side}>
+                    <div className={styles.badges}>
+                      {application.archived && <span className={styles.archivedChip}>Archived</span>}
+                      <StatusBadge status={application.currentStatus} />
+                    </div>
+                    <time className={styles.updated} dateTime={application.lastStatusChangedAt}>
+                      Updated {relativeDays(application.lastStatusChangedAt)}
+                    </time>
+                  </div>
+                </Link>
+              </li>
             )
           })}
-        </div>
+        </ul>
       )}
 
       {!error && loaded !== null && loaded.totalPages > 1 && (
-        <div className="pagination">
+        <div className={styles.pagination}>
           <button
             type="button"
             className="button-secondary"
