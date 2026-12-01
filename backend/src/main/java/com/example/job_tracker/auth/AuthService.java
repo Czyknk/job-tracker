@@ -67,7 +67,7 @@ public class AuthService {
     }
 
     public Session refresh(String rawRefreshToken) {
-        if (rawRefreshToken == null || rawRefreshToken.isBlank()) {
+        if (rawRefreshToken.isBlank()) {
             throw new UnauthorizedException(INVALID_REFRESH_TOKEN);
         }
         RefreshTokenService.Rotation rotation = refreshTokenService.rotate(rawRefreshToken);
