@@ -14,7 +14,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 
 import com.example.job_tracker.TestcontainersConfiguration;
-import com.example.job_tracker.auth.SecurityProperties;
+import com.example.job_tracker.auth.security.SecurityProperties;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

@@ -11,6 +11,11 @@ import static org.mockito.Mockito.when;
 import java.time.Duration;
 import java.util.Optional;
 
+import com.example.job_tracker.auth.token.RefreshTokenService;
+import com.example.job_tracker.auth.token.TokenService;
+import com.example.job_tracker.auth.user.AppUser;
+import com.example.job_tracker.auth.user.AppUserRepository;
+import com.example.job_tracker.auth.user.Role;
 import com.example.job_tracker.common.exceptions.UnauthorizedException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

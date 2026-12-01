@@ -2,6 +2,7 @@ package com.example.job_tracker.auth;
 
 import com.example.job_tracker.auth.dto.LoginRequest;
 import com.example.job_tracker.auth.dto.TokenResponse;
+import com.example.job_tracker.auth.token.RefreshCookies;
 import com.example.job_tracker.common.exceptions.UnauthorizedException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;

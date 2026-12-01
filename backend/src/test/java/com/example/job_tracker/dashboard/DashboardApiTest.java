@@ -15,7 +15,7 @@ import java.util.Map;
 
 import com.example.job_tracker.FixedClockConfiguration;
 import com.example.job_tracker.TestcontainersConfiguration;
-import com.example.job_tracker.auth.SecurityProperties;
+import com.example.job_tracker.auth.security.SecurityProperties;
 import com.jayway.jsonpath.JsonPath;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
