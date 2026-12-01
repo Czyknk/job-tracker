@@ -2,5 +2,7 @@
 mvnw text eol=lf
 gradlew text eol=lf
 *.sh text eol=lf
+# The Linux launcher has no extension; bash cannot run it with CRLF
+/job-tracker text eol=lf
 # Windows scripts stay byte-for-byte as committed (CRLF); Dependabot writes them unnormalized
 *.cmd -text
