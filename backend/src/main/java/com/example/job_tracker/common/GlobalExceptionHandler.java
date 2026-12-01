@@ -2,6 +2,7 @@ package com.example.job_tracker.common;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 
 import com.example.job_tracker.common.exceptions.*;
 import com.example.job_tracker.storage.StorageException;
@@ -60,7 +61,8 @@ public class GlobalExceptionHandler {
                 "Request validation failed");
         Map<String, String> errors = new LinkedHashMap<>();
         ex.getBindingResult().getFieldErrors()
-                .forEach(error -> errors.putIfAbsent(error.getField(), error.getDefaultMessage()));
+                .forEach(error -> errors.putIfAbsent(error.getField(),
+                        Objects.requireNonNullElse(error.getDefaultMessage(), "Invalid value")));
         problem.setProperty("errors", errors);
         return problem;
     }

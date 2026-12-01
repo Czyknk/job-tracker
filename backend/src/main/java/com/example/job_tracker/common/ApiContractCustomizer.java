@@ -79,7 +79,7 @@ public class ApiContractCustomizer implements OpenApiCustomizer {
     @SuppressWarnings({"rawtypes", "unchecked"})
     private static void normalizeNullableProperties(Schema<?> schema) {
         Map<String, Schema> properties = (Map) schema.getProperties();
-        properties.replaceAll((name, property) -> {
+        properties.replaceAll((_, property) -> {
             if (!isNullable(property)) {
                 return property;
             }
@@ -119,7 +119,7 @@ public class ApiContractCustomizer implements OpenApiCustomizer {
         }
     }
 
-    private static void collectFromContent(Content content, Map<String, Schema> schemas, Set<String> found) {
+    private static void collectFromContent(@Nullable Content content, Map<String, Schema> schemas, Set<String> found) {
         if (content != null) {
             content.values().forEach(mediaType -> collect(mediaType.getSchema(), schemas, found));
         }
@@ -151,7 +151,7 @@ public class ApiContractCustomizer implements OpenApiCustomizer {
         }
     }
 
-    private static List<Schema> nullToEmpty(List<Schema> list) {
+    private static List<Schema> nullToEmpty(@Nullable List<Schema> list) {
         return list == null ? List.of() : list;
     }
 }
