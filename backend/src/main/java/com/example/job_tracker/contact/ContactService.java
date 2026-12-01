@@ -7,6 +7,7 @@ import com.example.job_tracker.company.Company;
 import com.example.job_tracker.company.CompanyRepository;
 import com.example.job_tracker.contact.dto.ContactRequest;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,7 +35,7 @@ public class ContactService {
     }
 
     @Transactional(readOnly = true)
-    public List<Contact> list(Long companyId) {
+    public List<Contact> list(@Nullable Long companyId) {
         return companyId == null
                 ? contactRepository.findAllBy(DEFAULT_SORT)
                 : contactRepository.findByCompanyId(companyId, DEFAULT_SORT);

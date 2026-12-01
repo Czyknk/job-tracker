@@ -1,28 +1,29 @@
 package com.example.job_tracker.document;
 
+
 import com.example.job_tracker.common.exceptions.ConflictException;
 import com.example.job_tracker.common.exceptions.ResourceNotFoundException;
 import com.example.job_tracker.document.dto.DocumentRequest;
 import com.example.job_tracker.document.dto.UpdateDocumentRequest;
 import com.example.job_tracker.document.enums.DocumentType;
 import com.example.job_tracker.storage.ObjectStorage;
+import jakarta.persistence.criteria.Predicate;
 import java.io.IOException;
 import java.time.Clock;
 import java.time.LocalDate;
-import java.util.UUID;
-import org.springframework.web.multipart.MultipartFile;
-
-import jakarta.persistence.criteria.Predicate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 @Service
 @RequiredArgsConstructor
@@ -46,7 +47,7 @@ public class DocumentService {
     }
 
     @Transactional(readOnly = true)
-    public List<Document> list(DocumentType type, boolean includeArchived) {
+    public List<Document> list(@Nullable DocumentType type, boolean includeArchived) {
         Specification<Document> spec = (root, _, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
             if (type != null) {
@@ -97,14 +98,16 @@ public class DocumentService {
             throw new ConflictException(
                     "Document is attached to " + usages + " application(s); archive it instead of deleting");
         }
-        if (document.hasFile()) {
-            objectStorage.delete(document.getObjectKey());
+        String objectKey = document.getObjectKey();
+        if (objectKey != null) {
+            objectStorage.delete(objectKey);
         }
         documentRepository.delete(document);
     }
 
     @Transactional
-    public Document upload(MultipartFile file, String name, DocumentType type, LocalDate uploadDate) {
+    public Document upload(MultipartFile file, @Nullable String name, DocumentType type,
+                           @Nullable LocalDate uploadDate) {
         if (file.isEmpty()) {
             throw new com.example.job_tracker.common.exceptions.BadRequestException("File must not be empty");
         }
@@ -146,14 +149,14 @@ public class DocumentService {
 
     @Transactional(readOnly = true)
     public ObjectStorage.StoredObject download(Long id) {
-        Document document = get(id);
-        if (!document.hasFile()) {
+        String objectKey = get(id).getObjectKey();
+        if (objectKey == null) {
             throw new ResourceNotFoundException("File for document", id);
         }
-        return objectStorage.get(document.getObjectKey());
+        return objectStorage.get(objectKey);
     }
 
-    private LocalDate uploadDateOrToday(LocalDate requested) {
+    private LocalDate uploadDateOrToday(@Nullable LocalDate requested) {
         return requested != null ? requested : LocalDate.now(clock);
     }
 }

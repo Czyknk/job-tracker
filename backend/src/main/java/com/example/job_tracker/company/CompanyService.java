@@ -6,6 +6,7 @@ import com.example.job_tracker.company.dto.CompanyOption;
 import com.example.job_tracker.company.dto.CompanyRequest;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -49,7 +50,7 @@ public class CompanyService {
      * A blank q returns the first companies by name. The limit is clamped to 1..20 instead of rejected.
      */
     @Transactional(readOnly = true)
-    public List<CompanyOption> lookup(String q, Integer limit) {
+    public List<CompanyOption> lookup(@Nullable String q, @Nullable Integer limit) {
         String term = q == null ? "" : escapeLike(q.trim().toLowerCase());
         int size = limit == null ? LOOKUP_DEFAULT_LIMIT : Math.clamp(limit, 1, LOOKUP_MAX_LIMIT);
         return companyRepository.lookup("%" + term + "%", term + "%", Limit.of(size));

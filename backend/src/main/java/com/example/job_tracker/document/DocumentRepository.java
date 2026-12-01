@@ -3,6 +3,7 @@ package com.example.job_tracker.document;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
@@ -19,8 +20,9 @@ public interface DocumentRepository extends JpaRepository<Document, Long>, JpaSp
 
         long getApplicationCount();
 
-        // max() skips applications that were not sent yet (no dateApplied)
-        LocalDate getLastSentOn();
+        // max() skips applications that were not sent yet (no dateApplied); null when none was. Spring Data checks
+        // the null-marked return types of repositories at runtime, so this one must say it can be null.
+        @Nullable LocalDate getLastSentOn();
     }
 
     @Query("""

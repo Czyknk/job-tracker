@@ -5,6 +5,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Used both for creating a contact and for a full update (PUT).
@@ -15,12 +16,12 @@ public record ContactRequest(
         @Schema(example = "Anna")
         @NotBlank @Size(max = 100) String firstName,
         @Schema(example = "Nowak")
-        @Size(max = 100) String lastName,
+        @Size(max = 100) @Nullable String lastName,
         @Schema(example = "Tech Recruiter")
-        @Size(max = 255) String position,
+        @Size(max = 255) @Nullable String position,
         @Schema(example = "anna.nowak@example.com")
-        @Email @Size(max = 255) String email,
-        @Size(max = 50) String phone,
-        @Size(max = 500) String linkedinUrl,
-        String notes) {
+        @Email @Size(max = 255) @Nullable String email,
+        @Size(max = 50) @Nullable String phone,
+        @Size(max = 500) @Nullable String linkedinUrl,
+        @Nullable String notes) {
 }

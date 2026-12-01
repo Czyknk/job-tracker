@@ -12,6 +12,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A person at a company (or a recruitment agency) we are in touch with about a recruitment.
@@ -31,22 +32,22 @@ public class Contact extends BaseEntity {
     private String firstName;
 
     @Column(length = 100)
-    private String lastName;
+    private @Nullable String lastName;
 
     @Column(length = 255)
-    private String position;
+    private @Nullable String position;
 
     @Column(length = 255)
-    private String email;
+    private @Nullable String email;
 
     @Column(length = 50)
-    private String phone;
+    private @Nullable String phone;
 
     @Column(length = 500)
-    private String linkedinUrl;
+    private @Nullable String linkedinUrl;
 
     @Column(columnDefinition = "text")
-    private String notes;
+    private @Nullable String notes;
 
     public Contact(Company company, String firstName) {
         this.company = company;
