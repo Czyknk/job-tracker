@@ -31,7 +31,29 @@
 		<lombok.version>1.18.48</lombok.version>
 		<errorprone.version>2.53.0</errorprone.version>
 		<nullaway.version>0.14.4</nullaway.version>
+		<!--
+			Security fixes newer than Spring Boot 4.2.0 manages (Tomcat, the PostgreSQL driver, commons-codec from MinIO).
+			Remove each line once a Spring Boot release brings the same or a newer version.
+		-->
+		<tomcat.version>11.0.29</tomcat.version>
+		<postgresql.version>42.7.15</postgresql.version>
+		<commons-codec.version>1.23.0</commons-codec.version>
 	</properties>
+	<dependencyManagement>
+		<dependencies>
+			<!-- Security fixes for libraries MinIO brings; remove once a MinIO release depends on these or newer -->
+			<dependency>
+				<groupId>org.bouncycastle</groupId>
+				<artifactId>bcprov-jdk18on</artifactId>
+				<version>1.87</version>
+			</dependency>
+			<dependency>
+				<groupId>com.google.guava</groupId>
+				<artifactId>guava</artifactId>
+				<version>33.8.0-jre</version>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
 	<dependencies>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -50,10 +72,14 @@
 			<artifactId>minio</artifactId>
 			<version>9.0.4</version>
 		</dependency>
+		<!--
+			MinIO 9 is built on OkHttp 5. Maven only gets an empty "okhttp" jar from it (Kotlin multiplatform metadata,
+			no classes), so the JVM artifact is declared here in the same version MinIO asks for.
+		-->
 		<dependency>
 			<groupId>com.squareup.okhttp3</groupId>
-			<artifactId>okhttp</artifactId>
-			<version>4.12.0</version>
+			<artifactId>okhttp-jvm</artifactId>
+			<version>5.5.1</version>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
