@@ -33,6 +33,13 @@ updates:
     directory: "/frontend"
     schedule:
       interval: "weekly"
+    ignore:
+      # The build image follows the Node version of CI and the Pages build (an LTS release), changed together with them
+      - dependency-name: "node"
+        update-types: ["version-update:semver-major"]
+      # nginx's stable line (even minor versions); a new minor version is another line, taken up by hand
+      - dependency-name: "nginx"
+        update-types: ["version-update:semver-minor"]
   - package-ecosystem: "docker-compose"
     directory: "/"
     schedule:
