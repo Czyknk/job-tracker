@@ -3,6 +3,7 @@ package com.example.job_tracker.company;
 import com.example.job_tracker.common.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
+import org.jspecify.annotations.Nullable;
 
 @Entity
 @Table(name = "company")
@@ -14,13 +15,13 @@ public class Company extends BaseEntity {
     @Column(nullable = false)
     private String name;
 
-    private String industry;
+    private @Nullable String industry;
 
     @Column(length = 500)
-    private String website;
+    private @Nullable String website;
 
     @Column(columnDefinition = "text")
-    private String notes;
+    private @Nullable String notes;
 
 
     public Company(String name) {

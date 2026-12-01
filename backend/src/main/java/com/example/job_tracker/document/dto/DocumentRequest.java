@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import org.jspecify.annotations.Nullable;
 import java.time.LocalDate;
 
 public record DocumentRequest(
@@ -16,5 +17,5 @@ public record DocumentRequest(
         DocumentType type,
         
         @Schema(description = "Defaults to today (in app.timezone) when omitted")
-        LocalDate uploadDate) {
+        @Nullable LocalDate uploadDate) {
 }

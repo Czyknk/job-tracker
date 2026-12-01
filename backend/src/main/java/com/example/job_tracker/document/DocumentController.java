@@ -12,11 +12,11 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
+import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.core.io.InputStreamResource;
-import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -27,6 +27,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 @RestController
@@ -50,9 +51,9 @@ public class DocumentController {
     @Operation(summary = "Upload a document file to object storage")
     public ResponseEntity<DocumentResponse> upload(
             @RequestParam("file") MultipartFile file,
-            @RequestParam(required = false) String name,
+            @RequestParam(required = false) @Nullable String name,
             @RequestParam DocumentType type,
-            @RequestParam(required = false) LocalDate uploadDate) {
+            @RequestParam(required = false) @Nullable LocalDate uploadDate) {
         Document created = documentService.upload(file, name, type, uploadDate);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .replacePath("/api/documents/{id}")
@@ -64,7 +65,7 @@ public class DocumentController {
     @Operation(summary = "List documents, newest first; archived ones are hidden unless includeArchived=true",
             description = "Each item says in how many applications the document is used and when it was last sent.")
     public List<DocumentResponse> list(
-            @RequestParam(required = false) DocumentType type,
+            @RequestParam(required = false) @Nullable DocumentType type,
             @RequestParam(defaultValue = "false") boolean includeArchived) {
         List<Document> documents = documentService.list(type, includeArchived);
         Map<Long, DocumentUsage> usage = documentService.usageOf(documents);

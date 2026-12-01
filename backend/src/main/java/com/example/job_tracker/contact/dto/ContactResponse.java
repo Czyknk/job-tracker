@@ -3,6 +3,7 @@ package com.example.job_tracker.contact.dto;
 
 import com.example.job_tracker.contact.Contact;
 import io.swagger.v3.oas.annotations.media.Schema;
+import org.jspecify.annotations.Nullable;
 import java.time.Instant;
 
 public record ContactResponse(
@@ -10,12 +11,12 @@ public record ContactResponse(
         Long companyId,
         String companyName,
         String firstName,
-        @Schema(nullable = true) String lastName,
-        @Schema(nullable = true) String position,
-        @Schema(nullable = true) String email,
-        @Schema(nullable = true) String phone,
-        @Schema(nullable = true) String linkedinUrl,
-        @Schema(nullable = true) String notes,
+        @Schema(nullable = true) @Nullable String lastName,
+        @Schema(nullable = true) @Nullable String position,
+        @Schema(nullable = true) @Nullable String email,
+        @Schema(nullable = true) @Nullable String phone,
+        @Schema(nullable = true) @Nullable String linkedinUrl,
+        @Schema(nullable = true) @Nullable String notes,
         Instant createdAt,
         Instant updatedAt) {
     

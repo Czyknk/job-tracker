@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -41,7 +42,7 @@ public class ContactController {
 
     @GetMapping
     @Operation(summary = "List contacts sorted by last name, optionally only those of one company")
-    public List<ContactResponse> list(@RequestParam(required = false) Long companyId) {
+    public List<ContactResponse> list(@RequestParam(required = false) @Nullable Long companyId) {
         return contactService.list(companyId).stream().map(ContactResponse::from).toList();
     }
 

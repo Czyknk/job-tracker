@@ -9,6 +9,7 @@ import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -41,8 +42,8 @@ public class CompanyController {
     @Operation(summary = "Autocomplete companies by name (id and name only)",
             description = "Case-insensitive 'contains' match; names starting with q come first, then by name. "
                     + "A blank q returns the first companies by name. limit defaults to 10 and is clamped to 1..20.")
-    public List<CompanyOption> lookup(@RequestParam(required = false) String q,
-                                      @RequestParam(required = false) Integer limit) {
+    public List<CompanyOption> lookup(@RequestParam(required = false) @Nullable String q,
+                                      @RequestParam(required = false) @Nullable Integer limit) {
         return companyService.lookup(q, limit);
     }
 
