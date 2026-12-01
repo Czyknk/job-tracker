@@ -35,6 +35,15 @@ services:
       minio:
         condition: service_healthy
 
+  # The app in the browser: the frontend, with /api passed on to the backend (frontend/nginx.conf)
+  web:
+    build:
+      context: ./frontend
+    ports:
+      - "8081:80"
+    depends_on:
+      - app
+
   db:
     image: postgres:17-alpine
     container_name: job-tracker-db
