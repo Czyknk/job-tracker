@@ -16,7 +16,7 @@ ARG APP_DATE=
 RUN VITE_APP_VERSION="$APP_VERSION" VITE_APP_DATE="$APP_DATE" npm run build
 
 # Step 2: serve the static files (nginx, stable line)
-FROM nginx:1.30-alpine
+FROM nginx:1.31-alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder /app/dist /usr/share/nginx/html
 
