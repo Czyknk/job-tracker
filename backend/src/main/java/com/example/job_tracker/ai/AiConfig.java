@@ -14,14 +14,16 @@ import org.springframework.web.client.RestClient;
 @EnableConfigurationProperties(AiProperties.class)
 public class AiConfig {
 
+    // A dedicated client with its own timeouts, built with RestClient.builder() rather than the injected
+    // RestClient.Builder
     @Bean
-    public RestClient aiRestClient(AiProperties properties) {      // bez RestClient.Builder
+    public RestClient aiRestClient(AiProperties properties) {
         HttpClient httpClient = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(10))
                 .build();
         JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(httpClient);
         requestFactory.setReadTimeout(properties.timeout());
-        return RestClient.builder()                                 // zamiast wstrzykiwanego buildera
+        return RestClient.builder()
                 .baseUrl(properties.baseUrl())
                 .requestFactory(requestFactory)
                 .build();

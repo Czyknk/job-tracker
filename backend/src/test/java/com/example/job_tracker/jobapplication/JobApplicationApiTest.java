@@ -20,8 +20,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
 /**
- * Test warstwy HTTP na pełnym kontekście i prawdziwym Postgresie.
- * MockMvc budujemy ręcznie z WebApplicationContext, żeby nie zależeć od pakietów adnotacji slice'owych.
+ * Tests of the HTTP layer on the full application context and a real Postgres.
+ * MockMvc is built by hand from the WebApplicationContext, so the tests do not depend on test-slice annotations.
  */
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)

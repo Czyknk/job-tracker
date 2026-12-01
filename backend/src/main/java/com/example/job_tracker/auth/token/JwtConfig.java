@@ -29,7 +29,6 @@ public class JwtConfig {
         String secret = properties.jwt().secret();
         byte[] bytes = secret == null ? new byte[0] : secret.getBytes(StandardCharsets.UTF_8);
         if (bytes.length < MIN_SECRET_BYTES) {
-            // The JWT secret is either missing or too short. A secure secret is required for signing JWTs. --- IGNORE ---
             throw new IllegalStateException(
                     "JWT secret is missing or too short: set the JWT_SECRET environment variable "
                             + "(app.security.jwt.secret) to at least " + MIN_SECRET_BYTES + " bytes");

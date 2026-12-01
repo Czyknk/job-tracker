@@ -26,7 +26,7 @@ public abstract class BaseEntity {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
-    // Równość po id (zalecany wzorzec dla encji Hibernate; uwzględnia proxy).
+    // Equality by id (the recommended pattern for Hibernate entities; it handles proxies).
     @Override
     public boolean equals(Object o) {
         if (this == o) {

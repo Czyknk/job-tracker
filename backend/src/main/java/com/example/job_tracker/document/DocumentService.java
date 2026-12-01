@@ -87,7 +87,7 @@ public class DocumentService {
     }
 
     /**
-     * Dokument użyty w aplikacjach nie jest usuwany (zachowujemy informację, co wysłano), tylko archiwizowany.
+     * A document used in applications is archived instead of deleted, so the record of what was sent stays.
      */
     @Transactional
     public void delete(Long id) {

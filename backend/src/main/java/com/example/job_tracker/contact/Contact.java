@@ -14,7 +14,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * Osoba z firmy (lub agencji), z którą mamy kontakt w sprawie rekrutacji.
+ * A person at a company (or a recruitment agency) we are in touch with about a recruitment.
  */
 @Entity
 @Table(name = "contact")

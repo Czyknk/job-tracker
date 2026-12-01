@@ -5,7 +5,7 @@ import java.util.function.Function;
 import org.springframework.data.domain.Page;
 
 /**
- * Własna, stabilna struktura odpowiedzi dla stronicowania (zamiast serializowania PageImpl).
+ * Our own, stable response shape for a page of results (instead of serializing PageImpl).
  */
 public record PageResponse<T>(List<T> content, int page, int size, long totalElements, int totalPages) {
 

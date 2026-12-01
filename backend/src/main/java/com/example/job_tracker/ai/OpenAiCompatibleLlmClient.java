@@ -13,8 +13,8 @@ import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 
 /**
- * Klient endpointu /chat/completions w formacie OpenAI. Działa z Gemini (warstwa zgodności),
- * Ollamą, Groq i OpenRouter: wystarczy zmienić base-url, model i klucz w konfiguracji.
+ * Client of an OpenAI-format /chat/completions endpoint. Works with Gemini (its compatibility layer),
+ * Ollama, Groq and OpenRouter: only the base URL, the model and the key in the configuration change.
  */
 @Slf4j
 public class OpenAiCompatibleLlmClient implements LlmClient {

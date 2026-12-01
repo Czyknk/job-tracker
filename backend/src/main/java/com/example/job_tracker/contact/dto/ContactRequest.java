@@ -7,7 +7,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 /**
- * Używane zarówno do tworzenia, jak i do pełnej aktualizacji (PUT).
+ * Used both for creating a contact and for a full update (PUT).
  */
 public record ContactRequest(
         @Schema(description = "Company (or recruitment agency) the person works for", example = "1")

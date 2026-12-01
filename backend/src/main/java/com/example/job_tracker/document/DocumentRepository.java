@@ -10,7 +10,7 @@ import org.springframework.data.repository.query.Param;
 
 public interface DocumentRepository extends JpaRepository<Document, Long>, JpaSpecificationExecutor<Document> {
 
-    // JPQL w stringu: pakiet document nie importuje klas z jobapplication (zależność tylko w jedną stronę).
+    // JPQL in a string, so the document package does not import from jobapplication (one-way dependency).
     @Query("select count(a) from JobApplication a join a.documents d where d.id = :documentId")
     long countApplicationsUsing(@Param("documentId") Long documentId);
 

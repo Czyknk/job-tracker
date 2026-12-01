@@ -1,7 +1,7 @@
 package com.example.job_tracker.common.exceptions;
 
 /**
- * Naruszenie reguły biznesowej / konflikt ze stanem zasobu (mapowane na HTTP 409).
+ * A broken business rule or a conflict with the resource's current state (mapped to HTTP 409).
  */
 public class ConflictException extends RuntimeException {
 
