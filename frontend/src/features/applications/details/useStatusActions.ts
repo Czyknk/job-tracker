@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { problemMessage } from '../../../shared/api/http'
 import { statusLabel } from '../../../shared/status/status'
 import { useToast } from '../../../shared/ui/useToast'
@@ -47,14 +47,17 @@ export function useStatusActions(details: ApplicationDetails): StatusActions {
     setNextStepOpen(true)
   }
 
+  // Once the dialog has unmounted, bring focus back to the button that opened it (if it is still there: after
+  // applying, "Mark as applied" disappears)
+  useEffect(() => {
+    if (nextStepOpen) return
+    const opener = nextStepOpenerRef.current
+    nextStepOpenerRef.current = null
+    if (opener?.isConnected) opener.focus()
+  }, [nextStepOpen])
+
   function closeNextStep() {
     setNextStepOpen(false)
-    // The dialog is unmounted, so bring focus back to the button that opened it (if it is still there: after
-    // applying, "Mark as applied" disappears)
-    requestAnimationFrame(() => {
-      const opener = nextStepOpenerRef.current
-      if (opener?.isConnected) opener.focus()
-    })
   }
 
   /**

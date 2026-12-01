@@ -30,10 +30,17 @@ export function PlannedStep({ application, canWrite, onSaved }: PlannedStepProps
   const [error, setError] = useState('')
   const editButtonRef = useRef<HTMLButtonElement>(null)
   const firstFieldRef = useRef<HTMLInputElement>(null)
+  // Set when the editor closes, so the Edit button gets the focus back once it is rendered again
+  const returnFocus = useRef(false)
   const planned = Boolean(application.nextStepAt || application.nextStepNote)
 
   useEffect(() => {
-    if (editing) firstFieldRef.current?.focus()
+    if (editing) {
+      firstFieldRef.current?.focus()
+    } else if (returnFocus.current) {
+      returnFocus.current = false
+      editButtonRef.current?.focus()
+    }
   }, [editing])
 
   function startEdit() {
@@ -44,8 +51,8 @@ export function PlannedStep({ application, canWrite, onSaved }: PlannedStepProps
   }
 
   function stopEdit() {
+    returnFocus.current = true
     setEditing(false)
-    requestAnimationFrame(() => editButtonRef.current?.focus())
   }
 
   async function save(nextStepAt: string | null, nextStepNote: string | null) {
