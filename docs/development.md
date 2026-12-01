@@ -22,6 +22,20 @@ cd backend
 Flyway migrations run automatically on startup. A schema change is always a new `V<n>__*.sql`; committed migrations
 are never edited.
 
+### Null-safety
+
+Every package has a `package-info.java` with `@NullMarked` (JSpecify), so a type means "never null" unless it is
+`@Nullable`. A new package gets the same `package-info.java`; a new optional value (a column without `NOT NULL`, a
+request field without `@NotNull`, a `@RequestParam(required = false)`) gets `@Nullable`.
+
+- **NullAway** checks this in every Maven build (the `nullaway` profile in `pom.xml`, so CI, Docker and `mvnw`) and
+  fails the build with `[NullAway]` and the place where null can get through. IntelliJ's own build leaves it out
+  and shows its nullability inspections instead.
+- **Tests** share the packages but compile without NullAway, because they pass null on purpose (a missing admin
+  e-mail, an absent body).
+- **Spring Data** checks the annotations at runtime: a repository method or projection getter in a null-marked
+  package that returns null without `@Nullable` throws `Return value is null but must not be null`.
+
 ## Frontend
 
 Requires Node 24 (the version CI uses).
@@ -54,7 +68,7 @@ More in [frontend/README.md](../frontend/README.md).
 
 GitHub Actions runs on every push to `main` and every pull request:
 
-- **Build and test**: `./mvnw verify` for the backend.
+- **Build and test**: `./mvnw verify` for the backend, NullAway included.
 - **Frontend lint and build**: lint, contrast check, the production build and the demo build.
 - **Docker image**: builds the backend image and publishes it to GitHub Container Registry on `main`.
 
