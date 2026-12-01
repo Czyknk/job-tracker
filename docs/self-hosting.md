@@ -1,179 +1,184 @@
-# Using Job Tracker every day (Windows)
+# Using Job Tracker every day
 
 [Back to the README](../README.md)
 
-This sets Job Tracker up as an app on your Windows computer: a shortcut starts it, it opens in the browser, a phone on
-the same Wi-Fi can use it too, and your data is backed up every day. Everything runs in Docker on your own computer;
-nothing goes to the internet.
+This sets Job Tracker up as an app on your own computer, Windows or Linux. You start it from a shortcut and it opens in
+the browser. A phone on the same Wi-Fi can use it too, and your data is backed up every day. Everything runs in Docker on
+your computer; nothing goes to the internet.
 
-The app you use and the code you develop live in **two folders**. The everyday folder only follows the `main` branch
-and is updated with a click; you never edit it. That keeps unfinished changes and test data away from your real data.
+The app you use and the code you develop live in **two folders**. The everyday folder only follows the `main` branch and
+is updated with one command; you never edit it. That keeps unfinished changes and test data away from your real data.
 
 ## What you need
 
-- Windows 10 or 11 with [Docker Desktop](https://www.docker.com/products/docker-desktop/) (set to start with Windows,
+- **Windows 10 or 11:** [Docker Desktop](https://www.docker.com/products/docker-desktop/) (set it to start with Windows
   in its settings) and [Git](https://git-scm.com/download/win).
+- **Linux:** Docker with Compose, and Git. On Arch:
+
+  ```bash
+  sudo pacman -S docker docker-compose docker-buildx git
+  sudo systemctl enable --now docker      # start Docker now and with the system
+  sudo usermod -aG docker $USER           # use Docker without sudo; log out and in again afterwards
+  ```
+
 - About 2 GB of free disk space for the app, plus room for your documents and backups.
 
 ## Install
 
-1. **Get the app** into a folder of its own (not the one you develop in), for example `C:\Apps\JobTracker`:
+1. **Get the app** into a folder of its own (not the one you develop in), for example `C:\Apps\JobTracker` or
+   `~/apps/job-tracker`:
 
-   ```powershell
-   git clone https://github.com/Czyknk/job-tracker.git C:\Apps\JobTracker
-   cd C:\Apps\JobTracker
+   ```bash
+   git clone https://github.com/Czyknk/job-tracker.git ~/apps/job-tracker
+   cd ~/apps/job-tracker
    ```
 
-2. **Create your settings**: copy `.env.example` to `.env` and open it in a text editor.
-
-   ```powershell
-   Copy-Item .env.example .env
-   notepad .env
-   ```
-
-   Set at least these. A long random value, for the secret and the passwords, comes from:
-
-   ```powershell
-   $b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b)
-   ```
+2. **Create your settings.** Copy `.env.example` to `.env` (`Copy-Item` on Windows, `cp` on Linux) and open it in a text
+   editor. Set at least these:
 
    | Setting | What to put |
    | --- | --- |
    | `JWT_SECRET` | a long random value |
-   | `APP_ADMIN_EMAIL`, `APP_ADMIN_PASSWORD` | the account you sign in with (password at least 12 characters) |
-   | `DB_PASSWORD`, `S3_SECRET_KEY` | long random values (set them now: the database and the storage keep the first ones) |
-   | `BACKUP_DIR` | optional: where backups go, e.g. a OneDrive folder (default: `Documents\Job Tracker backups`) |
+   | `APP_ADMIN_EMAIL`, `APP_ADMIN_PASSWORD` | the account you sign in with (the password needs at least 12 characters) |
+   | `DB_PASSWORD`, `S3_SECRET_KEY` | long random values. Set them now: the database and the storage keep the first ones they get |
+   | `BACKUP_DIR` | optional: where backups go, for example a cloud-synced folder (default: `Job Tracker backups` in Documents) |
    | `GEMINI_API_KEY` | optional: a free key from [Google AI Studio](https://aistudio.google.com/) for the AI offer summaries |
 
-3. **Create the shortcuts** (desktop and Start menu, with the app icon):
+   To make a long random value:
 
    ```powershell
-   powershell -ExecutionPolicy Bypass -File scripts\windows\create-shortcuts.ps1
+   # Windows (PowerShell)
+   $b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b)
    ```
+
+   ```bash
+   # Linux
+   openssl rand -base64 32
+   ```
+
+3. **Set it up once:** `.\job-tracker setup` on Windows, `./job-tracker setup` on Linux. It does the following:
+
+   | | Windows | Linux |
+   | --- | --- | --- |
+   | Shortcuts | **Job Tracker** on the desktop and in the Start menu; **Job Tracker - manage** (the menu of commands) in the Start menu | **Job Tracker** in the app menu; right-click it for Manage, Stop, Back up now and Update |
+   | Daily backup at 20:00 | Task Scheduler | a systemd user timer |
+   | Phone access | asks whether to add a firewall rule for home (private) networks | nothing to add; see [On your phone](#on-your-phone-same-wi-fi) |
+
+   A backup missed while the computer was off runs the next time it is on. Running setup again is safe.
 
 4. **Start it** with the **Job Tracker** shortcut. The first start builds the app, which takes a few minutes; later
    starts take seconds. The browser opens http://localhost:8081: sign in with the account from `.env`.
 
-5. **Back up every day** (at 20:00; a backup missed while the computer was off runs at the next start):
+## Commands
 
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File scripts\windows\schedule-backup.ps1
-   ```
+Everything goes through one command in the app folder: `.\job-tracker` in PowerShell on Windows, `./job-tracker` on
+Linux. Without a command, it shows a menu of these:
 
-## The shortcuts
+| Command | What it does |
+| --- | --- |
+| `start` | starts Docker if needed, then the app, opens it in the browser and shows the address for your phone |
+| `stop` | stops the app; the data is kept |
+| `backup` | backs up the data now |
+| `update` | backs up, then updates to the newest version (see [Updates](#updates)) |
+| `restore [folder]` | restores a backup: the newest one, or the folder you give (see [Backups](#backups)) |
+| `rollback` | undoes the last update: the previous version and its data |
+| `setup` | the one-time setup above |
 
-| Shortcut | Where | What it does |
-| --- | --- | --- |
-| **Job Tracker** | desktop, Start menu | starts Docker Desktop if needed, then the app, and opens it in the browser |
-| **Stop Job Tracker** | Start menu | stops the app; the data is kept |
-| **Back up Job Tracker** | Start menu | backs up the data now |
-| **Update Job Tracker** | Start menu | backs up, then updates to the newest version (see below) |
-
-Once Docker Desktop starts with Windows, the app starts with it too, until you stop it with **Stop Job Tracker**.
-Settings in the app shows which version is running.
+Once Docker starts with the system, the app starts with it too, until you stop it with `stop`. Settings in the app shows
+which version is running.
 
 ## On your phone (same Wi-Fi)
 
-1. **Let the phone in** through Windows Firewall, once. It asks for administrator rights, and only opens port 8081 on
-   private (home) networks, never on public ones:
+1. **Let the phone in**, once:
+   - **Windows:** answer yes when `setup` asks. It needs administrator rights and opens port 8081 on private (home)
+     networks only. Your home Wi-Fi must be a **private network**: Settings > Network & internet > Wi-Fi > your network
+     > Network profile type: Private.
+   - **Linux:** Docker opens the port itself, past firewalls such as ufw or firewalld. That also means any network you
+     join can reach the app (a café, a hotel): stop it with `./job-tracker stop` on networks you do not trust.
 
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File scripts\windows\allow-phone-access.ps1
-   ```
+2. **Open the app on the phone** at the address `start` shows, for example `http://192.168.1.19:8081`. The computer has
+   to be on and the app running.
 
-   Your home Wi-Fi must be a **private network** in Windows: Settings > Network & internet > Wi-Fi > your network >
-   Network profile type: Private.
-
-2. **Open the app on the phone** at the address the **Job Tracker** shortcut shows, for example
-   `http://192.168.1.19:8081`. The computer has to be on and the app running.
-
-3. **Add it to the home screen**: in Chrome, the menu > Add to home screen (on an iPhone, in Safari: Share > Add to
+3. **Add it to the home screen**: in Chrome, open the menu > Add to home screen (on an iPhone, in Safari: Share > Add to
    Home Screen). You stay signed in for 30 days (`SESSION_TTL` in `.env`).
 
-The browser marks the address as "Not secure" because it is plain HTTP. Within your home Wi-Fi, with your own
-devices, that is acceptable; outside it, the app is not reachable at all.
+The browser marks the address as "Not secure" because it is plain HTTP. Within your home Wi-Fi, with your own devices,
+that is acceptable; outside it, the app is not reachable at all.
 
-The router may give the computer a different address after a while. To keep it, reserve the address for the computer
-in the router's settings (often called "DHCP reservation" or "static lease").
+The router may give the computer a different address after a while. To keep it, reserve the address for the computer in
+the router's settings (often called "DHCP reservation" or "static lease").
 
 ## Backups
 
-A backup is a folder named after its date and time (`job-tracker_2026-12-01_200000`) with the database
-(`database.dump`), every uploaded document (`files`) and a note of when and why it was made (`info.txt`). The 14
-newest are kept. Backups of the app you use matter most once it holds your real job search, so keep them somewhere
-that survives the computer, such as a OneDrive folder (`BACKUP_DIR`).
+A backup is a folder named after its date and time (`job-tracker_2026-12-01_200000`). It holds the database
+(`database.dump`), every uploaded document (`files`) and a note of when and why it was made (`info.txt`). The 14 newest
+are kept. Windows and Linux make the same backups, so either can restore the other's. Once the app holds your real job
+search, keep backups somewhere that survives the computer, such as a cloud-synced folder (`BACKUP_DIR`).
 
-**To restore one** (it replaces all data in the app, so it asks first):
-
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\windows\restore.ps1
-powershell -ExecutionPolicy Bypass -File scripts\windows\restore.ps1 -Backup "C:\path\to\job-tracker_2026-12-01_200000"
-```
-
-Without `-Backup` it takes the newest backup.
+To restore one, run `restore` with no folder (the newest backup) or with a folder, for example
+`./job-tracker restore ~/Documents/Job\ Tracker\ backups/job-tracker_2026-12-01_200000`. It replaces all data in the app,
+so it asks first.
 
 ## Updates
 
-New features reach the app when they are on GitHub's `main` branch. **Update Job Tracker** then:
+New features reach the app when they are on GitHub's `main` branch. `update` then:
 
 1. stops if this folder has local changes or is not on `main` (it only runs the app);
 2. shows what is new and backs up the data;
 3. gets the new version and lists new settings in `.env.example` that your `.env` does not have yet;
 4. builds and starts it. Database changes (Flyway migrations) run on their own.
 
-If the new version does not work, go back to the previous version **and** the data from just before the update
-(anything entered since is lost, so it asks first):
-
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\windows\rollback.ps1
-```
+If the new version does not work, `rollback` goes back to the previous version **and** the data from just before the
+update. Anything entered since is lost, so it asks first.
 
 ## Moving data from another folder
 
-If you started using the app from another folder (for example the one you develop in), move the data over with a
-backup there and a restore here:
+If you started using the app from another folder (for example the one you develop in), move the data over:
 
-```powershell
-cd C:\path\to\the\old\folder
-powershell -ExecutionPolicy Bypass -File scripts\windows\backup.ps1 -Destination C:\Temp\job-tracker-move
-docker compose down
-
-cd C:\Apps\JobTracker
-powershell -ExecutionPolicy Bypass -File scripts\windows\restore.ps1 -Destination C:\Temp\job-tracker-move
-```
-
-`docker compose down` stops the old copy, so only one app uses port 8081.
+1. In the old folder, run `job-tracker backup`, note the folder it prints, then stop the old copy with
+   `docker compose down`, so only one app uses port 8081.
+2. In the new folder, run `job-tracker restore "<that folder>"`.
 
 ## When something goes wrong
 
-- **The shortcut shows an error**: the window stays open with the message and the last lines of the app's log.
+- **A command shows an error**: the window stays open with the message and, when the app does not start, the last lines
+  of its log. The full log: `docker compose logs app` in the app folder.
 - **Port 8081 is in use**: another copy of Job Tracker (another folder) or another program runs on it. Stop the other
   copy with `docker compose down` in its folder.
-- **The app keeps restarting with `password authentication failed for user "jobtracker"`** (in the log, or in the
-  error window): the database was created earlier with another password. PostgreSQL keeps the password it got on its
-  first start and ignores a later `DB_PASSWORD`, and every folder shares the same data (the project name
-  `job-tracker-app`), so a trial run from another folder counts too. Either start over with an empty database, which
-  **deletes everything in it**:
+- **The app keeps restarting with `password authentication failed for user "jobtracker"`**: the database was created
+  earlier with another password. PostgreSQL keeps the password it got on its first start and ignores a later
+  `DB_PASSWORD`. Every folder shares the same data (the project name `job-tracker-app`), so a trial run from another
+  folder counts too. Either start over with an empty database, which **deletes everything in it**
+  (`docker compose down -v`), or keep the data and give the database the password from `.env` (with the default
+  `DB_USER` and `DB_NAME`):
 
   ```powershell
-  docker compose down -v
-  ```
-
-  or keep the data and give the database the password from `.env` (assuming the default `DB_USER` and `DB_NAME`):
-
-  ```powershell
+  # Windows (PowerShell)
   $password = ((Get-Content .env) -match '^\s*DB_PASSWORD\s*=' | Select-Object -First 1) -replace '^\s*DB_PASSWORD\s*=\s*', '' -replace '\s+#.*$', ''
   docker compose exec -T db psql -U jobtracker -d jobtracker -c "ALTER USER jobtracker WITH PASSWORD '$password';"
   docker compose restart app
   ```
-- **The phone cannot connect**: check that the app runs on the computer, the phone is on the same Wi-Fi, the Wi-Fi is
-  a private network in Windows, and `allow-phone-access.ps1` was run.
-- **Forgot the password**: set `APP_ADMIN_RESET_PASSWORD=true` and a new `APP_ADMIN_PASSWORD` in `.env`, start the
-  app, sign in, then remove `APP_ADMIN_RESET_PASSWORD` again. All other sessions are signed out.
-- **The full log**: `docker compose logs app` in the app folder.
+
+  ```bash
+  # Linux
+  password=$(sed -n 's/^[[:space:]]*DB_PASSWORD[[:space:]]*=[[:space:]]*//p' .env | head -n 1 | sed 's/[[:space:]]\{1,\}#.*$//')
+  docker compose exec -T db psql -U jobtracker -d jobtracker -c "ALTER USER jobtracker WITH PASSWORD '$password';"
+  docker compose restart app
+  ```
+
+- **Docker is not running** (Linux): `start` offers to run `sudo systemctl start docker`. A permission error on the
+  Docker socket means you are not in the `docker` group yet, or have not logged in again since joining it.
+- **The phone cannot connect**: check that the app runs on the computer and the phone is on the same Wi-Fi. On Windows,
+  also check that the Wi-Fi is a private network and that the firewall rule was added in `setup`.
+- **Forgot the password**: set `APP_ADMIN_RESET_PASSWORD=true` and a new `APP_ADMIN_PASSWORD` in `.env`, start the app,
+  sign in, then remove `APP_ADMIN_RESET_PASSWORD` again. All other sessions are signed out.
 
 ## Removing it
 
 `docker compose down` stops the app and keeps the data. `docker compose down -v` **deletes all data** (the database and
-the documents); make a backup first. Then delete the folder, the shortcuts and the backup task
-(`schedule-backup.ps1 -Remove`) and, if you added it, the firewall rule (`allow-phone-access.ps1 -Remove`).
+the documents), so make a backup first. Then remove what setup added and delete the folder:
+
+- **Windows:** delete the shortcuts, then run
+  `powershell -ExecutionPolicy Bypass -File scripts\windows\schedule-backup.ps1 -Remove` and, if you added the firewall
+  rule, `scripts\windows\allow-phone-access.ps1 -Remove` the same way.
+- **Linux:** `./job-tracker setup remove` removes the app menu entry and the daily backup.

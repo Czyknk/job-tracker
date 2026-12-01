@@ -1,4 +1,4 @@
-# Stops Job Tracker (the "Stop Job Tracker" shortcut). The data stays: it lives in Docker volumes, which are kept.
+# Stops Job Tracker (.\job-tracker stop). The data stays: it lives in Docker volumes, which are kept.
 #   powershell -ExecutionPolicy Bypass -File scripts\windows\stop.ps1 [-NoPause]
 param(
     # Do not wait for Enter after a problem

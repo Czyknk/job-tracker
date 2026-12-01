@@ -95,15 +95,16 @@ Sign in with the admin account from `.env`. Other devices in your network (a pho
 `http://<this computer's address>:8081`. Stop with `docker compose down`; the data stays in Docker volumes until you
 add `-v`. For development (backend from the IDE, frontend with hot reload) see [Development](docs/development.md).
 
-**Using it every day on Windows** (a desktop shortcut, your phone on the same Wi-Fi, daily backups, one-click
-updates): see [Using Job Tracker every day](docs/self-hosting.md).
+**Using it every day on Windows or Linux** (a shortcut, your other devices on the same Wi-Fi, daily backups, updates with one
+command): see [Using Job Tracker every day](docs/self-hosting.md).
 
 ## Documentation
 
 - [Architecture](docs/architecture.md): overview, data model, status history rules, security, design decisions
 - [API](docs/api.md): endpoints, list filters, Swagger UI
 - [Configuration](docs/configuration.md): environment variables and the read-only demo instance
-- [Using it every day](docs/self-hosting.md): install on Windows, shortcuts, phone, backups, updates
+- [Using it every day](docs/self-hosting.md): install on Windows or Linux, the `job-tracker` command, phone, backups,
+  updates
 - [Development](docs/development.md): running the parts separately, tests, CI/CD
 - [Frontend](frontend/README.md): structure, styling, the in-browser demo
 
