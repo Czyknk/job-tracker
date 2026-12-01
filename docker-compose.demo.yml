@@ -1,7 +1,8 @@
-# Run a dedicated, read-only demo instance (sample data, public demo account, no owner account, no AI key):
-#   docker compose -p jobtracker-demo -f docker-compose.yml -f docker-compose.demo.yml up --build
-# The separate project name (-p) gives the demo its own database and storage volumes.
-# Stop your regular stack first: both define the same fixed container names.
+# A dedicated, read-only demo instance (sample data, public demo account, no owner account, no AI key):
+#   docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d --build
+# Its own project name gives it its own containers, database and storage; the app is at http://localhost:8083.
+name: job-tracker-demo
+
 services:
   app:
     environment:
@@ -11,3 +12,6 @@ services:
       APP_ADMIN_PASSWORD: ""
       # The DEMO role cannot call the AI endpoints anyway
       GEMINI_API_KEY: ""
+  web:
+    ports: !override
+      - "8083:80"

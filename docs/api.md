@@ -38,7 +38,7 @@ In the frontend, Settings → Developer shows the current access token for the s
 Example file upload:
 
 ```bash
-curl -X POST http://localhost:8080/api/documents/upload \
+curl -X POST http://localhost:8081/api/documents/upload \
   -H "Authorization: Bearer <accessToken>" \
   -F "file=@CV.pdf" -F "type=CV" -F "name=CV Java Backend"
 ```

@@ -6,7 +6,9 @@ import com.example.job_tracker.common.exceptions.AiUnavailableException;
 import com.example.job_tracker.common.exceptions.ServiceUnavailableException;
 import com.example.job_tracker.common.exceptions.UpstreamServiceException;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 /**
  * Only problems a client may branch on carry a stable type; the rest have none (read as
@@ -15,6 +17,22 @@ import org.springframework.http.ProblemDetail;
 class GlobalExceptionHandlerTest {
 
     private final GlobalExceptionHandler handler = new GlobalExceptionHandler();
+
+    @Test
+    void anUploadOverTheLimitIsContentTooLargeAndNamesTheLimit() {
+        ProblemDetail problem = handler.handleUploadTooLarge(new MaxUploadSizeExceededException(10L * 1024 * 1024));
+
+        assertThat(problem.getStatus()).isEqualTo(HttpStatus.CONTENT_TOO_LARGE.value());
+        assertThat(problem.getDetail()).isEqualTo("The file is too large; the limit is 10 MB");
+    }
+
+    @Test
+    void anUploadOverAnUnknownLimitIsStillContentTooLarge() {
+        ProblemDetail problem = handler.handleUploadTooLarge(new MaxUploadSizeExceededException(-1));
+
+        assertThat(problem.getStatus()).isEqualTo(413);
+        assertThat(problem.getDetail()).isEqualTo("The file is too large");
+    }
 
     @Test
     void aMissingAiProviderHasTheAiUnavailableType() {

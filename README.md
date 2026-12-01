@@ -88,18 +88,12 @@ and `APP_ADMIN_PASSWORD` (12+ characters). `GEMINI_API_KEY` is optional: a free 
 [Google AI Studio](https://aistudio.google.com/) enables the AI summaries.
 
 ```bash
-docker compose up --build         # API on http://localhost:8080, Swagger UI at /swagger-ui/index.html
+docker compose up -d --build      # the app on http://localhost:8081, Swagger UI at /swagger-ui/index.html
 ```
 
-In a second terminal:
-
-```bash
-cd frontend
-npm ci
-npm run dev                       # the app on http://localhost:5173
-```
-
-Sign in with the admin account from `.env`. Stop with `docker compose down` (add `-v` to also delete the data).
+Sign in with the admin account from `.env`. Other devices in your network (a phone on the same Wi-Fi) open
+`http://<this computer's address>:8081`. Stop with `docker compose down`; the data stays in Docker volumes until you
+add `-v`. For development (backend from the IDE, frontend with hot reload) see [Development](docs/development.md).
 
 ## Documentation
 
