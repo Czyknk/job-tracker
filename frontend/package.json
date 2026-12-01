@@ -10,6 +10,7 @@
     "build:demo": "tsc -b && vite build --mode demo",
     "lint": "oxlint",
     "check:contrast": "node scripts/check-contrast.mjs",
+    "screenshots": "node scripts/screenshots.mjs",
     "preview": "vite preview",
     "preview:demo": "vite preview --mode demo",
     "api:generate": "openapi-typescript http://localhost:8080/v3/api-docs -o src/shared/api/schema.d.ts"

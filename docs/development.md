@@ -34,6 +34,7 @@ npm run dev:demo                  # the GitHub Pages demo, API mocked in the bro
 npm run lint                      # oxlint
 npm run check:contrast            # WCAG contrast of the colour tokens in both themes
 npm run build                     # type check and production build
+npm run screenshots               # redo docs/screenshots from the demo, in a headless Chrome, Edge or Chromium
 npm run api:generate              # regenerate src/shared/api/schema.d.ts from a running backend
 ```
 
