@@ -2,7 +2,7 @@
 # browser sees one address (and the refresh cookie stays same-site)
 
 # Step 1: build the frontend (Node, the version CI uses)
-FROM node:24-alpine AS builder
+FROM node:25-alpine AS builder
 WORKDIR /app
 
 # Dependencies first, so a code change does not reinstall them
