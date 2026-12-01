@@ -1,4 +1,4 @@
-# Backs up Job Tracker (the "Back up Job Tracker" shortcut, and the daily task from schedule-backup.ps1): the database
+# Backs up Job Tracker (.\job-tracker backup, and the daily task from schedule-backup.ps1): the database
 # and the uploaded files go into a new dated folder, by default in Documents\Job Tracker backups (or BACKUP_DIR in .env,
 # e.g. a OneDrive folder). The newest backups are kept, the oldest removed.
 #   powershell -ExecutionPolicy Bypass -File scripts\windows\backup.ps1 [-Destination <folder>] [-Keep 14] [-NoPause]

@@ -1,6 +1,7 @@
-# Updates Job Tracker to the newest version on GitHub (the "Update Job Tracker" shortcut): a backup first, then the new
+# Updates Job Tracker to the newest version on GitHub (.\job-tracker update): a backup first, then the new
 # code from the main branch, then the app is rebuilt and started. Database changes (Flyway migrations) run on their own
-# when it starts. If the new version does not work, rollback.ps1 goes back to the version and the data from before.
+# when it starts. If the new version does not work, .\job-tracker rollback goes back to the version and the data from
+# before.
 # Run it in the folder you use the app from, which only follows main and is never edited by hand.
 #   powershell -ExecutionPolicy Bypass -File scripts\windows\update.ps1 [-NoPause]
 param(
