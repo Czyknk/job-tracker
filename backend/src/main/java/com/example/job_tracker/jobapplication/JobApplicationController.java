@@ -10,6 +10,7 @@ import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -51,9 +52,9 @@ public class JobApplicationController {
             description = "Matches the same offer URL (scheme, www, query, fragment and a trailing slash ignored) "
                     + "or the same company and position title. Archived and finished applications are included. "
                     + "Without parameters the list is empty.")
-    public List<DuplicateCandidate> duplicates(@RequestParam(required = false) String offerUrl,
-                                               @RequestParam(required = false) Long companyId,
-                                               @RequestParam(required = false) String position) {
+    public List<DuplicateCandidate> duplicates(@RequestParam(required = false) @Nullable String offerUrl,
+                                               @RequestParam(required = false) @Nullable Long companyId,
+                                               @RequestParam(required = false) @Nullable String position) {
         return duplicateService.find(offerUrl, companyId, position);
     }
 
@@ -80,7 +81,7 @@ public class JobApplicationController {
                     + "document gives 404 and an archived one 409, and then nothing is changed. "
                     + "The body is optional.")
     public JobApplicationResponse apply(@PathVariable Long id,
-                                        @Valid @RequestBody(required = false) ApplyRequest request) {
+                                        @Valid @RequestBody(required = false) @Nullable ApplyRequest request) {
         return JobApplicationResponse.from(applyService.apply(id, request));
     }
 

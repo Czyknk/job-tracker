@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -37,7 +38,8 @@ public class OfferSummaryController {
                     + "(e.g. rate limit), 503 with type urn:job-tracker:problem:ai-unavailable = no provider "
                     + "configured (missing API key).")
     public OfferSummaryResponse generate(@PathVariable Long applicationId,
-                                         @Valid @RequestBody(required = false) GenerateSummaryRequest request) {
+                                         @Valid @RequestBody(required = false)
+                                         @Nullable GenerateSummaryRequest request) {
         String language = request == null ? null : request.language();
         return OfferSummaryResponse.from(service.generate(applicationId, language));
     }

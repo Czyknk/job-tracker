@@ -1,12 +1,13 @@
 package com.example.job_tracker.summary;
 
 import com.example.job_tracker.jobapplication.JobApplication;
-import com.example.job_tracker.jobapplication.SalaryRange;
 import com.example.job_tracker.jobapplication.model.EmploymentType;
 import com.example.job_tracker.jobapplication.model.SalaryBasis;
 import com.example.job_tracker.jobapplication.model.SalaryPeriod;
 import com.example.job_tracker.jobapplication.model.SeniorityLevel;
 import com.example.job_tracker.jobapplication.model.WorkMode;
+import com.example.job_tracker.jobapplication.SalaryRange;
+import org.jspecify.annotations.Nullable;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -39,9 +40,10 @@ final class SummaryPrompt {
             """;
 
     // Fixed section labels where they are known, so the output is stable; other languages get translated ones
+    private static final List<String> ENGLISH_LABELS = List.of("Role", "Requirements", "Technologies", "Conditions");
     private static final Map<String, List<String>> SECTION_LABELS = Map.of(
             "pl", List.of("Rola", "Wymagania", "Technologie", "Warunki"),
-            "en", List.of("Role", "Requirements", "Technologies", "Conditions"));
+            "en", ENGLISH_LABELS);
 
     private SummaryPrompt() {
     }
@@ -49,7 +51,7 @@ final class SummaryPrompt {
     static String system(SummaryLanguage language) {
         List<String> labels = SECTION_LABELS.get(language.languageCode());
         if (labels == null) {
-            labels = SECTION_LABELS.get("en").stream()
+            labels = ENGLISH_LABELS.stream()
                     .map(label -> "\"" + label + "\" translated into " + language.name())
                     .toList();
         }
@@ -79,13 +81,13 @@ final class SummaryPrompt {
         return facts;
     }
 
-    private static void add(List<String> facts, String label, String value) {
+    private static void add(List<String> facts, String label, @Nullable String value) {
         if (value != null && !value.isBlank()) {
             facts.add(label + ": " + value.strip());
         }
     }
 
-    private static String workMode(WorkMode mode) {
+    private static @Nullable String workMode(@Nullable WorkMode mode) {
         if (mode == null) {
             return null;
         }
@@ -96,7 +98,7 @@ final class SummaryPrompt {
         };
     }
 
-    private static String employment(EmploymentType type) {
+    private static @Nullable String employment(@Nullable EmploymentType type) {
         if (type == null) {
             return null;
         }
@@ -109,7 +111,7 @@ final class SummaryPrompt {
         };
     }
 
-    private static String seniority(SeniorityLevel level) {
+    private static @Nullable String seniority(@Nullable SeniorityLevel level) {
         if (level == null) {
             return null;
         }
@@ -122,7 +124,7 @@ final class SummaryPrompt {
     }
 
     /** "12000-15000 PLN per month, gross"; null without any amount. */
-    private static String salary(SalaryRange salary) {
+    private static @Nullable String salary(@Nullable SalaryRange salary) {
         if (salary == null || (salary.getMin() == null && salary.getMax() == null)) {
             return null;
         }
@@ -149,7 +151,7 @@ final class SummaryPrompt {
         return text.toString();
     }
 
-    private static String amount(BigDecimal value) {
+    private static @Nullable String amount(@Nullable BigDecimal value) {
         return value == null ? null : value.stripTrailingZeros().toPlainString();
     }
 }

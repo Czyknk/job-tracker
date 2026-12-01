@@ -1,7 +1,7 @@
 package com.example.job_tracker.jobapplication;
 
-import com.example.job_tracker.jobapplication.dto.DuplicateCandidate;
 import com.example.job_tracker.jobapplication.dto.DuplicateCandidate.Reason;
+import com.example.job_tracker.jobapplication.dto.DuplicateCandidate;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -9,6 +9,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,7 +26,8 @@ public class ApplicationDuplicateService {
     private final JobApplicationRepository applicationRepository;
 
     @Transactional(readOnly = true)
-    public List<DuplicateCandidate> find(String offerUrl, Long companyId, String position) {
+    public List<DuplicateCandidate> find(@Nullable String offerUrl, @Nullable Long companyId,
+                                         @Nullable String position) {
         // Keyed by id: an application matching both ways is listed once, under its URL match
         Map<Long, DuplicateCandidate> found = new LinkedHashMap<>();
 
@@ -51,7 +53,7 @@ public class ApplicationDuplicateService {
     }
 
     // "  Java   Developer " and "java developer" are the same title
-    private static Optional<String> normalizedTitle(String position) {
+    private static Optional<String> normalizedTitle(@Nullable String position) {
         if (position == null || position.isBlank()) {
             return Optional.empty();
         }

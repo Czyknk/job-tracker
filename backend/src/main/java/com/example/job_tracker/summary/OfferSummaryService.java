@@ -9,6 +9,7 @@ import com.example.job_tracker.jobapplication.JobApplicationRepository;
 import java.time.Clock;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,7 +29,7 @@ public class OfferSummaryService {
      *
      * @param requestedLanguage BCP 47 tag, or null/blank for {@code app.ai.default-language}
      */
-    public OfferSummary generate(Long applicationId, String requestedLanguage) {
+    public OfferSummary generate(Long applicationId, @Nullable String requestedLanguage) {
         // Validated before anything else, so a bad tag never costs an AI call
         SummaryLanguage language = SummaryLanguage.parse(
                 requestedLanguage == null || requestedLanguage.isBlank()

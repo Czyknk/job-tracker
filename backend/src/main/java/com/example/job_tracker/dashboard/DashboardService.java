@@ -13,13 +13,14 @@ import com.example.job_tracker.dashboard.dto.AttentionItem;
 import com.example.job_tracker.dashboard.dto.AttentionReason;
 import com.example.job_tracker.dashboard.dto.DashboardResponse;
 import com.example.job_tracker.dashboard.dto.RecentActivityItem;
-import com.example.job_tracker.jobapplication.JobApplicationRepository;
-import com.example.job_tracker.jobapplication.JobApplicationService;
 import com.example.job_tracker.jobapplication.dto.ApplicationFilter;
 import com.example.job_tracker.jobapplication.dto.JobApplicationListItem;
 import com.example.job_tracker.jobapplication.history.StatusHistoryRepository;
+import com.example.job_tracker.jobapplication.JobApplicationRepository;
+import com.example.job_tracker.jobapplication.JobApplicationService;
 import com.example.job_tracker.jobapplication.model.RecruitmentStatus;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -86,8 +87,8 @@ public class DashboardService {
                 .map(RecentActivityItem::from).toList();
     }
 
-    private static ApplicationFilter activeFilter(Set<RecruitmentStatus> status, Integer staleDays,
-                                                  Integer deadlineWithinDays) {
+    private static ApplicationFilter activeFilter(@Nullable Set<RecruitmentStatus> status, @Nullable Integer staleDays,
+                                                  @Nullable Integer deadlineWithinDays) {
         return new ApplicationFilter(status, null, null, null, null, null, null, null, null, null, null,
                 true, staleDays, deadlineWithinDays);
     }

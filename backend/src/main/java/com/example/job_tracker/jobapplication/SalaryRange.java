@@ -3,11 +3,12 @@ package com.example.job_tracker.jobapplication;
 import com.example.job_tracker.jobapplication.model.SalaryBasis;
 import com.example.job_tracker.jobapplication.model.SalaryPeriod;
 import jakarta.persistence.Embeddable;
-import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.EnumType;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.jspecify.annotations.Nullable;
 
 import java.math.BigDecimal;
 
@@ -20,21 +21,21 @@ import java.math.BigDecimal;
 @Embeddable
 public class SalaryRange {
 
-    private BigDecimal min;
+    private @Nullable BigDecimal min;
 
-    private BigDecimal max;
+    private @Nullable BigDecimal max;
 
-    private String currency;
-
-    @Enumerated(EnumType.STRING)
-    private SalaryPeriod period;
+    private @Nullable String currency;
 
     @Enumerated(EnumType.STRING)
-    private SalaryBasis basis;
+    private @Nullable SalaryPeriod period;
+
+    @Enumerated(EnumType.STRING)
+    private @Nullable SalaryBasis basis;
 
 
-    public SalaryRange(BigDecimal min, BigDecimal max, String currency,
-                       SalaryPeriod period, SalaryBasis basis) {
+    public SalaryRange(@Nullable BigDecimal min, @Nullable BigDecimal max, @Nullable String currency,
+                       @Nullable SalaryPeriod period, @Nullable SalaryBasis basis) {
         if (min != null && max != null && min.compareTo(max) > 0) {
             throw new IllegalArgumentException("Minimal wage cannot be greater than maximum wage");
         }

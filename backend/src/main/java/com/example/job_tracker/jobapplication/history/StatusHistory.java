@@ -1,20 +1,21 @@
 package com.example.job_tracker.jobapplication.history;
 
+
+
 import com.example.job_tracker.common.BaseEntity;
 import com.example.job_tracker.contact.Contact;
 import com.example.job_tracker.jobapplication.JobApplication;
 import com.example.job_tracker.jobapplication.model.RecruitmentStatus;
 import jakarta.persistence.*;
-
 import java.time.Instant;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
-
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Represents a change in the recruitment status of a job application.
@@ -43,16 +44,17 @@ public class StatusHistory extends BaseEntity {
     private Instant changedAt;
 
     @Column(columnDefinition = "text")
-    private String note;
+    private @Nullable String note;
 
-    public StatusHistory(JobApplication application, RecruitmentStatus status, Instant changedAt, String note) {
+    public StatusHistory(JobApplication application, RecruitmentStatus status, Instant changedAt,
+                         @Nullable String note) {
         this.application = application;
         this.status = status;
         this.changedAt = changedAt;
         this.note = note;
     }
 
-    public void correct(RecruitmentStatus status, Instant changedAt, String note) {
+    public void correct(RecruitmentStatus status, Instant changedAt, @Nullable String note) {
         this.status = status;
         this.changedAt = changedAt;
         this.note = note;

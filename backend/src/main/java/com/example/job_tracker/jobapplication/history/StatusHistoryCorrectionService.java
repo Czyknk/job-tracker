@@ -12,6 +12,7 @@ import com.example.job_tracker.jobapplication.JobApplication;
 import com.example.job_tracker.jobapplication.JobApplicationRepository;
 import com.example.job_tracker.jobapplication.model.RecruitmentStatus;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -45,7 +46,7 @@ public class StatusHistoryCorrectionService {
 
     @Transactional
     public StatusHistory update(Long applicationId, Long entryId, RecruitmentStatus status,
-                                Instant changedAt, String note) {
+                                Instant changedAt, @Nullable String note) {
         JobApplication application = findApplication(applicationId);
         List<StatusHistory> entries = historyRepository.findByApplicationIdOrderByChangedAtAscIdAsc(applicationId);
         StatusHistory entry = find(entries, entryId);

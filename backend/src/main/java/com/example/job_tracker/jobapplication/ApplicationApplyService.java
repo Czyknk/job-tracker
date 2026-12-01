@@ -12,6 +12,7 @@ import com.example.job_tracker.jobapplication.dto.ApplyRequest;
 import com.example.job_tracker.jobapplication.model.RecruitmentStatus;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,7 +31,7 @@ public class ApplicationApplyService {
     private final Clock clock;
 
     @Transactional
-    public JobApplication apply(Long applicationId, ApplyRequest request) {
+    public JobApplication apply(Long applicationId, @Nullable ApplyRequest request) {
         ApplyRequest body = request != null ? request : new ApplyRequest(null, null, null);
         JobApplication application = applicationService.get(applicationId);
 
