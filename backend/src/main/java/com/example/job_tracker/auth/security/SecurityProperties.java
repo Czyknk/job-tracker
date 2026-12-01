@@ -1,8 +1,9 @@
 package com.example.job_tracker.auth.security;
 
 import java.time.Duration;
-import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.jspecify.annotations.Nullable;
 import org.springframework.boot.context.properties.bind.DefaultValue;
+import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
  * Configuration properties for security settings, including JWT and admin account details.
@@ -11,7 +12,7 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 public record SecurityProperties(@DefaultValue Jwt jwt, @DefaultValue Admin admin) {
 
     public record Jwt(
-            String secret,
+            @Nullable String secret,
             @DefaultValue("job-tracker") String issuer,
             @DefaultValue("15m") Duration accessTokenTtl) {
     }
@@ -19,6 +20,6 @@ public record SecurityProperties(@DefaultValue Jwt jwt, @DefaultValue Admin admi
     /**
      * Data for the first admin account, created on startup when no users exist in the database.
      */
-    public record Admin(String email, String password) {
+    public record Admin(@Nullable String email, @Nullable String password) {
     }
 }

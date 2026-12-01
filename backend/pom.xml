@@ -205,6 +205,18 @@
 								</path>
 							</annotationProcessorPaths>
 						</configuration>
+						<executions>
+							<!--
+								Tests share the packages (and so @NullMarked) with the code, but pass null on purpose, e.g. a
+								missing admin e-mail; they compile without Error Prone
+							-->
+							<execution>
+								<id>default-testCompile</id>
+								<configuration>
+									<compilerArgs combine.self="override"/>
+								</configuration>
+							</execution>
+						</executions>
 					</plugin>
 				</plugins>
 			</build>

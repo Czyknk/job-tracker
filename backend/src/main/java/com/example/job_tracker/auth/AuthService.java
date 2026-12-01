@@ -7,6 +7,7 @@ import com.example.job_tracker.auth.token.TokenService;
 import com.example.job_tracker.auth.user.AppUser;
 import com.example.job_tracker.auth.user.AppUserRepository;
 import com.example.job_tracker.common.exceptions.UnauthorizedException;
+import org.jspecify.annotations.Nullable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -73,7 +74,7 @@ public class AuthService {
         return new Session(tokenService.issueAccessToken(rotation.user()), rotation.refreshToken());
     }
 
-    public void logout(String rawRefreshToken) {
+    public void logout(@Nullable String rawRefreshToken) {
         refreshTokenService.revokeSession(rawRefreshToken);
     }
 

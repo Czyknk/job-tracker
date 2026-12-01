@@ -5,7 +5,6 @@ import java.nio.charset.StandardCharsets;
 import com.example.job_tracker.auth.security.SecurityProperties;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.jspecify.annotations.NonNull;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -27,28 +26,25 @@ public class AdminBootstrap implements ApplicationRunner {
     private final SecurityProperties properties;
 
     @Override
-    public void run(@NonNull ApplicationArguments args) {
+    public void run(ApplicationArguments args) {
         if (userRepository.count() > 0) {
             return;
         }
 
-        SecurityProperties.Admin admin = properties.admin();
-        if (isBlank(admin.email()) || isBlank(admin.password())) {
+        String email = properties.admin().email();
+        String password = properties.admin().password();
+        if (email == null || email.isBlank() || password == null || password.isBlank()) {
             log.warn("No users exist and APP_ADMIN_EMAIL / APP_ADMIN_PASSWORD are not set: nobody will be able to log in");
             return;
         }
-        if (admin.password().length() < MIN_PASSWORD_LENGTH
-                || admin.password().getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
+        if (password.length() < MIN_PASSWORD_LENGTH
+                || password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
             throw new IllegalStateException("APP_ADMIN_PASSWORD must be at least " + MIN_PASSWORD_LENGTH
                     + " characters and at most " + MAX_PASSWORD_BYTES + " bytes long");
         }
 
-        String email = admin.email().trim().toLowerCase();
-        userRepository.save(new AppUser(email, passwordEncoder.encode(admin.password()), Role.ADMIN));
-        log.info("Created the initial admin user {}", email);
-    }
-
-    private static boolean isBlank(String value) {
-        return value == null || value.isBlank();
+        String normalizedEmail = email.trim().toLowerCase();
+        userRepository.save(new AppUser(normalizedEmail, passwordEncoder.encode(password), Role.ADMIN));
+        log.info("Created the initial admin user {}", normalizedEmail);
     }
 }

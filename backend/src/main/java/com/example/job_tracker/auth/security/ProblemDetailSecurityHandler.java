@@ -5,7 +5,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
-import org.jspecify.annotations.NonNull;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
@@ -21,15 +20,15 @@ import org.springframework.stereotype.Component;
 public class ProblemDetailSecurityHandler implements AuthenticationEntryPoint, AccessDeniedHandler {
 
     @Override
-    public void commence(@NonNull HttpServletRequest request, HttpServletResponse response,
-                         @NonNull AuthenticationException authException) throws IOException {
+    public void commence(HttpServletRequest request, HttpServletResponse response,
+                         AuthenticationException authException) throws IOException {
         response.setHeader(HttpHeaders.WWW_AUTHENTICATE, "Bearer");
         write(response, 401, "Unauthorized", "Authentication is required to access this resource");
     }
 
     @Override
-    public void handle(@NonNull HttpServletRequest request, @NonNull HttpServletResponse response,
-                       @NonNull AccessDeniedException accessDeniedException) throws IOException {
+    public void handle(HttpServletRequest request, HttpServletResponse response,
+                       AccessDeniedException accessDeniedException) throws IOException {
         write(response, 403, "Forbidden", "You do not have permission to access this resource");
     }
 

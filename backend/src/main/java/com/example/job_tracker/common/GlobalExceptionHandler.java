@@ -7,14 +7,15 @@ import com.example.job_tracker.common.exceptions.*;
 import com.example.job_tracker.storage.StorageException;
 import com.example.job_tracker.storage.StorageObjectNotFoundException;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.Nullable;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
-import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
-import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 /**
@@ -116,14 +117,14 @@ public class GlobalExceptionHandler {
         return staleVersion("The resource was modified concurrently; reload it and try again");
     }
 
-    private static ProblemDetail staleVersion(String detail) {
+    private static ProblemDetail staleVersion(@Nullable String detail) {
         ProblemDetail problem = problem(HttpStatus.CONFLICT, "Stale version", detail);
         problem.setType(ProblemTypes.STALE_VERSION);
         return problem;
     }
 
 
-    private static ProblemDetail problem(HttpStatus status, String title, String detail) {
+    private static ProblemDetail problem(HttpStatus status, String title, @Nullable String detail) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, detail);
         problem.setTitle(title);
         return problem;
