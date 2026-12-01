@@ -42,6 +42,7 @@ try {
     Start-DockerIfNeeded
     Write-Step "Going back to version $previous..."
     Invoke-Git reset --hard --quiet $info['commit'] | Out-Null
+    Set-AppVersion
     Write-Step 'Building the previous version (a few minutes)...'
     Invoke-Compose build
     Restore-Backup $backup.FullName

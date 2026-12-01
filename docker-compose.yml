@@ -50,6 +50,10 @@ services:
   web:
     build:
       context: ./frontend
+      # Shown in Settings; the scripts in scripts/windows set them from git
+      args:
+        APP_VERSION: ${APP_VERSION:-}
+        APP_DATE: ${APP_DATE:-}
     # The only port outside Docker; other devices in your network open http://<this computer's address>:8081
     ports:
       - "8081:80"

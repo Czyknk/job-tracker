@@ -1,8 +1,13 @@
+import { formatDate } from '../../../shared/dates'
 import { PageHeader } from '../../../shared/layout/PageHeader'
 import { ThemeSwitch } from '../../../shared/theme/ThemeSwitch'
 import { ChangePasswordForm } from '../../auth/components/ChangePasswordForm'
 import { useAuth } from '../../auth/useAuth'
 import styles from './SettingsPage.module.css'
+
+// The commit and its date, set when the app is built (frontend/Dockerfile, the Pages workflow); none in development
+const VERSION = import.meta.env.VITE_APP_VERSION?.slice(0, 7)
+const VERSION_DATE = import.meta.env.VITE_APP_DATE
 
 /** The account, the theme and the password; signing out is in the navigation (sidebar, or More on a phone). */
 export function SettingsPage() {
@@ -40,6 +45,20 @@ export function SettingsPage() {
           <ChangePasswordForm />
         </section>
       )}
+
+      <section className={styles.section} aria-labelledby="about-title">
+        <h2 id="about-title">About</h2>
+        <dl className={styles.details}>
+          <div>
+            <dt>Version</dt>
+            <dd>{VERSION ?? 'Development build'}</dd>
+          </div>
+          <div>
+            <dt>Released</dt>
+            <dd>{VERSION_DATE ? formatDate(VERSION_DATE) : '-'}</dd>
+          </div>
+        </dl>
+      </section>
 
       {accessToken && (
         <details className={`${styles.section} ${styles.token}`}>

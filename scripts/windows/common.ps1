@@ -88,6 +88,16 @@ function Invoke-Compose {
     }
 }
 
+# The version the app shows in Settings: the current commit and its date, for the frontend build (docker-compose.yml)
+function Set-AppVersion {
+    try {
+        $env:APP_VERSION = Invoke-Git rev-parse --short HEAD | Select-Object -First 1
+        $env:APP_DATE = Invoke-Git log -1 --format=%cs | Select-Object -First 1
+    } catch {
+        # Not a git folder: the app shows no version
+    }
+}
+
 # The address other devices in the network use: the IPv4 address of the connection with a default gateway (Wi-Fi or
 # cable), not the virtual adapters of Docker and WSL
 function Get-LanAddress {

@@ -36,7 +36,8 @@ jobs:
 
       - run: npm ci
 
-      - run: npm run build:demo
+      # The version shown in the demo's Settings: this commit and its date
+      - run: VITE_APP_VERSION="${GITHUB_SHA::7}" VITE_APP_DATE="$(git log -1 --format=%cs)" npm run build:demo
 
       # Pages has no SPA routing: an unknown path such as /job-tracker/applications/18 gets 404.html, which is the
       # app itself, so links into the demo work
