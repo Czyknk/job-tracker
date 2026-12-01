@@ -21,10 +21,15 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.DefaultApplicationArguments;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 @ExtendWith(MockitoExtension.class)
 class DemoBootstrapTest {
+
+    // The runner ignores its arguments; an empty set stands in for the command line
+    private static final ApplicationArguments NO_ARGS = new DefaultApplicationArguments();
 
     private static final String DEMO_EMAIL = "demo@job-tracker.example";
     private static final String DEMO_PASSWORD = "demo-readonly-pass";
@@ -51,7 +56,7 @@ class DemoBootstrapTest {
 
     @Test
     void refusesToRunWhenAnAdminAccountIsConfigured() {
-        assertThatThrownBy(() -> bootstrap("owner@example.com", DEMO_PASSWORD).run(null))
+        assertThatThrownBy(() -> bootstrap("owner@example.com", DEMO_PASSWORD).run(NO_ARGS))
                 .isInstanceOf(IllegalStateException.class);
 
         verifyNoInteractions(userRepository, seeder);
@@ -59,7 +64,7 @@ class DemoBootstrapTest {
 
     @Test
     void refusesToRunWhenTheDemoPasswordIsWeak() {
-        assertThatThrownBy(() -> bootstrap(null, "short").run(null))
+        assertThatThrownBy(() -> bootstrap(null, "short").run(NO_ARGS))
                 .isInstanceOf(IllegalStateException.class);
 
         verifyNoInteractions(userRepository, seeder);
@@ -69,7 +74,7 @@ class DemoBootstrapTest {
     void refusesToRunWhenAnAdminUserAlreadyExists() {
         when(userRepository.existsByRole(Role.ADMIN)).thenReturn(true);
 
-        assertThatThrownBy(() -> bootstrap(null, DEMO_PASSWORD).run(null))
+        assertThatThrownBy(() -> bootstrap(null, DEMO_PASSWORD).run(NO_ARGS))
                 .isInstanceOf(IllegalStateException.class);
 
         verify(userRepository, never()).save(any());
@@ -83,7 +88,7 @@ class DemoBootstrapTest {
         when(passwordEncoder.encode(DEMO_PASSWORD)).thenReturn("hashed");
         when(companyRepository.count()).thenReturn(0L);
 
-        bootstrap(null, DEMO_PASSWORD).run(null);
+        bootstrap(null, DEMO_PASSWORD).run(NO_ARGS);
 
         ArgumentCaptor<AppUser> saved = ArgumentCaptor.forClass(AppUser.class);
         verify(userRepository).save(saved.capture());
@@ -100,7 +105,7 @@ class DemoBootstrapTest {
                 .thenReturn(Optional.of(new AppUser(DEMO_EMAIL, "hash", Role.DEMO)));
         when(companyRepository.count()).thenReturn(5L);
 
-        bootstrap(null, DEMO_PASSWORD).run(null);
+        bootstrap(null, DEMO_PASSWORD).run(NO_ARGS);
 
         verify(userRepository, never()).save(any());
         verify(seeder, never()).seed();

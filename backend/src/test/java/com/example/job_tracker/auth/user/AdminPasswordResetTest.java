@@ -19,11 +19,16 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.DefaultApplicationArguments;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
 class AdminPasswordResetTest {
+
+    // The runner ignores its arguments; an empty set stands in for the command line
+    private static final ApplicationArguments NO_ARGS = new DefaultApplicationArguments();
 
     private static final Instant NOW = Instant.parse("2026-11-19T12:00:00Z");
 
@@ -51,7 +56,7 @@ class AdminPasswordResetTest {
         when(userRepository.findByEmailIgnoreCase("owner@example.com")).thenReturn(Optional.of(user));
         when(passwordEncoder.encode("a-brand-new-password")).thenReturn("new-hash");
 
-        reset(" owner@example.com ", "a-brand-new-password").run(null);
+        reset(" owner@example.com ", "a-brand-new-password").run(NO_ARGS);
 
         assertThat(user.getPasswordHash()).isEqualTo("new-hash");
         verify(userRepository).save(user);
@@ -60,12 +65,12 @@ class AdminPasswordResetTest {
 
     @Test
     void refusesWhenTheCredentialsAreNotConfigured() {
-        assertThatThrownBy(() -> reset(null, null).run(null)).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> reset(null, null).run(NO_ARGS)).isInstanceOf(IllegalStateException.class);
     }
 
     @Test
     void refusesAWeakPassword() {
-        assertThatThrownBy(() -> reset("owner@example.com", "short").run(null))
+        assertThatThrownBy(() -> reset("owner@example.com", "short").run(NO_ARGS))
                 .isInstanceOf(IllegalStateException.class);
 
         verify(userRepository, never()).save(any());
@@ -75,7 +80,7 @@ class AdminPasswordResetTest {
     void refusesWhenNoUserHasTheConfiguredEmail() {
         when(userRepository.findByEmailIgnoreCase("nobody@example.com")).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> reset("nobody@example.com", "a-brand-new-password").run(null))
+        assertThatThrownBy(() -> reset("nobody@example.com", "a-brand-new-password").run(NO_ARGS))
                 .isInstanceOf(IllegalStateException.class);
     }
 }

@@ -1,5 +1,6 @@
 package com.example.job_tracker.auth.user;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -112,7 +113,9 @@ class AccountApiTest {
                 .andExpect(status().isOk())
                 .andReturn();
         String accessToken = JsonPath.read(result.getResponse().getContentAsString(), "$.accessToken");
-        return new Login(accessToken, result.getResponse().getCookie("refresh_token").getValue());
+        Cookie refreshCookie = result.getResponse().getCookie("refresh_token");
+        assertThat(refreshCookie).as("refresh cookie").isNotNull();
+        return new Login(accessToken, refreshCookie.getValue());
     }
 
     private static String credentials(String email, String password) {
