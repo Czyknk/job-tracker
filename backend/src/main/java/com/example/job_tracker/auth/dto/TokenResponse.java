@@ -1,7 +1,7 @@
 package com.example.job_tracker.auth.dto;
 
 
-import com.example.job_tracker.auth.TokenService;
+import com.example.job_tracker.auth.token.TokenService;
 
 public record TokenResponse(String accessToken, String tokenType, long expiresIn) {
 

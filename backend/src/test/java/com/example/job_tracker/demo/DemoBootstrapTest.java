@@ -11,10 +11,10 @@ import static org.mockito.Mockito.when;
 import java.time.Duration;
 import java.util.Optional;
 
-import com.example.job_tracker.auth.AppUser;
-import com.example.job_tracker.auth.AppUserRepository;
-import com.example.job_tracker.auth.Role;
-import com.example.job_tracker.auth.SecurityProperties;
+import com.example.job_tracker.auth.user.AppUser;
+import com.example.job_tracker.auth.user.AppUserRepository;
+import com.example.job_tracker.auth.user.Role;
+import com.example.job_tracker.auth.security.SecurityProperties;
 import com.example.job_tracker.company.CompanyRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
