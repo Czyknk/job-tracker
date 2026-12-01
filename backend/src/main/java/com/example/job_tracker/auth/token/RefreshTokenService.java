@@ -14,8 +14,9 @@ import java.util.UUID;
 import com.example.job_tracker.auth.user.AppUser;
 import com.example.job_tracker.auth.user.AppUserRepository;
 import com.example.job_tracker.common.exceptions.UnauthorizedException;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -91,7 +92,7 @@ public class RefreshTokenService {
      * Revokes the entire session. Idempotent; unknown or empty tokens are ignored.
      */
     @Transactional
-    public void revokeSession(String rawToken) {
+    public void revokeSession(@Nullable String rawToken) {
         if (rawToken == null || rawToken.isBlank()) {
             return;
         }

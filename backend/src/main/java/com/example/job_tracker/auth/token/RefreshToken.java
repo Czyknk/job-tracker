@@ -9,6 +9,7 @@ import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Single refresh token of a session. The fields usedAt and revokedAt are changed only by atomic
@@ -32,9 +33,9 @@ public class RefreshToken extends BaseEntity {
     @Column(nullable = false)
     private Instant expiresAt;
 
-    private Instant usedAt;
+    private @Nullable Instant usedAt;
 
-    private Instant revokedAt;
+    private @Nullable Instant revokedAt;
 
     public RefreshToken(Long userId, UUID familyId, String tokenHash, Instant expiresAt) {
         this.userId = userId;

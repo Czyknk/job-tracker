@@ -34,27 +34,24 @@ public class AdminPasswordReset implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
-        SecurityProperties.Admin admin = securityProperties.admin();
-        if (isBlank(admin.email()) || isBlank(admin.password())) {
+        String email = securityProperties.admin().email();
+        String password = securityProperties.admin().password();
+        if (email == null || email.isBlank() || password == null || password.isBlank()) {
             throw new IllegalStateException(
                     "Password reset requested, but APP_ADMIN_EMAIL and APP_ADMIN_PASSWORD are not both set");
         }
-        PasswordPolicy.violation(admin.password()).ifPresent(message -> {
+        PasswordPolicy.violation(password).ifPresent(message -> {
             throw new IllegalStateException("Password reset refused: " + message);
         });
 
-        AppUser user = userRepository.findByEmailIgnoreCase(admin.email().trim())
+        AppUser user = userRepository.findByEmailIgnoreCase(email.trim())
                 .orElseThrow(() -> new IllegalStateException(
-                        "Password reset requested, but no user has the e-mail " + admin.email().trim()));
+                        "Password reset requested, but no user has the e-mail " + email.trim()));
 
-        user.changePasswordHash(passwordEncoder.encode(admin.password()));
+        user.changePasswordHash(passwordEncoder.encode(password));
         userRepository.save(user);
         refreshTokenRepository.revokeAllForUser(user.getId(), clock.instant());
         log.warn("The password of {} was reset from the configuration and all its sessions were ended. "
                 + "Remove APP_ADMIN_RESET_PASSWORD now.", user.getEmail());
-    }
-
-    private static boolean isBlank(String value) {
-        return value == null || value.isBlank();
     }
 }

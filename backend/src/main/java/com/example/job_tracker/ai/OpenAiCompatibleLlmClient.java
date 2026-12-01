@@ -5,6 +5,7 @@ import com.example.job_tracker.common.exceptions.UpstreamServiceException;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.web.client.ResourceAccessException;
@@ -87,17 +88,17 @@ public class OpenAiCompatibleLlmClient implements LlmClient {
                 .body(new ChatRequest(model, messages, 0.2))
                 .retrieve()
                 .body(ChatResponse.class);
+        if (response == null) {
+            throw new UpstreamServiceException("AI provider returned an empty response");
+        }
         String text = extractText(response);
-        String responseModel = response.model() != null && !response.model().isBlank()
-                ? response.model()
-                : model;
+        String reportedModel = response.model();
+        String responseModel = reportedModel != null && !reportedModel.isBlank() ? reportedModel : model;
         return new LlmResponse(text, responseModel);
     }
 
     private boolean hasFallback() {
-        return properties.fallbackModel() != null
-                && !properties.fallbackModel().isBlank()
-                && !properties.fallbackModel().equals(properties.model());
+        return !properties.fallbackModel().isBlank() && !properties.fallbackModel().equals(properties.model());
     }
 
     private static boolean isRetryable(int status) {
@@ -110,27 +111,27 @@ public class OpenAiCompatibleLlmClient implements LlmClient {
     }
 
     private static String extractText(ChatResponse response) {
-        if (response == null || response.choices() == null || response.choices().isEmpty()
-                || response.choices().getFirst().message() == null
-                || response.choices().getFirst().message().content() == null
-                || response.choices().getFirst().message().content().isBlank()) {
+        List<Choice> choices = response.choices();
+        ChatMessage message = choices == null || choices.isEmpty() ? null : choices.getFirst().message();
+        String content = message == null ? null : message.content();
+        if (content == null || content.isBlank()) {
             throw new UpstreamServiceException("AI provider returned an empty response");
         }
-        return response.choices().getFirst().message().content().trim();
+        return content.trim();
     }
 
     record ChatRequest(String model, List<ChatMessage> messages, double temperature) {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    record ChatMessage(String role, String content) {
+    record ChatMessage(String role, @Nullable String content) {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    record Choice(ChatMessage message) {
+    record Choice(@Nullable ChatMessage message) {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    record ChatResponse(String model, List<Choice> choices) {
+    record ChatResponse(@Nullable String model, @Nullable List<Choice> choices) {
     }
 }

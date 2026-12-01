@@ -6,10 +6,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import io.swagger.v3.oas.models.OpenAPI;
-import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.media.Content;
 import io.swagger.v3.oas.models.media.Schema;
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.Operation;
+import org.jspecify.annotations.Nullable;
 import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.stereotype.Component;
 
@@ -125,7 +126,7 @@ public class ApiContractCustomizer implements OpenApiCustomizer {
     }
 
     // Walks a schema and every schema it references, recording the names of the referenced component schemas
-    private static void collect(Schema<?> schema, Map<String, Schema> schemas, Set<String> found) {
+    private static void collect(@Nullable Schema<?> schema, Map<String, Schema> schemas, Set<String> found) {
         if (schema == null) {
             return;
         }
