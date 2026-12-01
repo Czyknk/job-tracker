@@ -16,6 +16,10 @@ import type { AttentionReason, DashboardResponse } from '../dashboardTypes'
 import { attentionCue } from '../todayCues'
 import styles from './TodayPage.module.css'
 
+// Short lists, so the page is the only thing that scrolls (a list scrolling inside a panel catches the mouse wheel)
+const ATTENTION_VISIBLE = 3
+const ACTIVITY_VISIBLE = 5
+
 /** The attention groups in the order the API sends them, with the list view that shows all of them. */
 const ATTENTION_GROUPS: { reason: AttentionReason, title: string, seeAll: string }[] = [
   { reason: 'DEADLINE_SOON', title: 'Deadline soon', seeAll: '/applications?cue=deadline&sort=deadline' },
@@ -100,8 +104,7 @@ function TodaySection({ title, titleId, aside, children }: {
         <h2 id={titleId}>{title}</h2>
         {aside}
       </div>
-      {/* On a desktop the panels have a set height and this part scrolls, under a heading that stays */}
-      <div className={styles.body}>{children}</div>
+      {children}
     </section>
   )
 }
@@ -234,7 +237,7 @@ function NeedsAttention({ dashboard, canWrite, onChanged }: {
             <Link to={group.seeAll}>See all</Link>
           </div>
           <ul className={styles.list}>
-            {group.items.map(({ application }) => (
+            {group.items.slice(0, ATTENTION_VISIBLE).map(({ application }) => (
               <li key={application.id} className={styles.row}>
                 <ApplicationLink application={application} />
                 <div className={styles.side}>
@@ -262,6 +265,11 @@ function NeedsAttention({ dashboard, canWrite, onChanged }: {
               </li>
             ))}
           </ul>
+          {group.items.length > ATTENTION_VISIBLE && (
+            <Link className={styles.more} to={group.seeAll}>
+              {group.items.length - ATTENTION_VISIBLE} more in the list
+            </Link>
+          )}
         </div>
       ))}
     </TodaySection>
@@ -305,13 +313,16 @@ function Upcoming({ items }: { items: ApplicationListItem[] }) {
 }
 
 function RecentActivity({ items }: { items: DashboardResponse['recentActivity'] }) {
+  const [expanded, setExpanded] = useState(false)
+  const visible = expanded ? items : items.slice(0, ACTIVITY_VISIBLE)
+
   return (
     <TodaySection title="Recent activity" titleId="today-activity">
       {items.length === 0 ? (
         <SectionEmpty>Status changes will show up here.</SectionEmpty>
       ) : (
         <ul className={`${styles.list} ${styles.activityList}`}>
-          {items.map((item) => (
+          {visible.map((item) => (
             <li key={item.entryId} className={styles.activity}>
               <Link className={styles.activityTitle} to={`/applications/${item.applicationId}`}>
                 {item.position}
@@ -322,6 +333,11 @@ function RecentActivity({ items }: { items: DashboardResponse['recentActivity'] 
             </li>
           ))}
         </ul>
+      )}
+      {items.length > ACTIVITY_VISIBLE && (
+        <button type="button" className={`button-link ${styles.more}`} onClick={() => setExpanded(!expanded)}>
+          {expanded ? 'Show less' : `Show ${items.length - ACTIVITY_VISIBLE} more`}
+        </button>
       )}
     </TodaySection>
   )
