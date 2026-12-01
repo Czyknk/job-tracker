@@ -15,10 +15,15 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.DefaultApplicationArguments;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 @ExtendWith(MockitoExtension.class)
 class AdminBootstrapTest {
+
+    // The runner ignores its arguments; an empty set stands in for the command line
+    private static final ApplicationArguments NO_ARGS = new DefaultApplicationArguments();
 
     @Mock
     private AppUserRepository userRepository;
@@ -38,7 +43,7 @@ class AdminBootstrapTest {
         when(userRepository.count()).thenReturn(0L);
         when(passwordEncoder.encode("a-long-enough-password")).thenReturn("hashed");
 
-        bootstrapWith("  Owner@Example.com ", "a-long-enough-password").run(null);
+        bootstrapWith("  Owner@Example.com ", "a-long-enough-password").run(NO_ARGS);
 
         ArgumentCaptor<AppUser> saved = ArgumentCaptor.forClass(AppUser.class);
         verify(userRepository).save(saved.capture());
@@ -51,7 +56,7 @@ class AdminBootstrapTest {
     void doesNothingWhenUsersAlreadyExist() {
         when(userRepository.count()).thenReturn(1L);
 
-        bootstrapWith("owner@example.com", "a-long-enough-password").run(null);
+        bootstrapWith("owner@example.com", "a-long-enough-password").run(NO_ARGS);
 
         verify(userRepository, never()).save(any());
     }
@@ -60,7 +65,7 @@ class AdminBootstrapTest {
     void doesNothingWhenAdminIsNotConfigured() {
         when(userRepository.count()).thenReturn(0L);
 
-        bootstrapWith(null, null).run(null);
+        bootstrapWith(null, null).run(NO_ARGS);
 
         verify(userRepository, never()).save(any());
     }
@@ -69,7 +74,7 @@ class AdminBootstrapTest {
     void refusesToStartWithAWeakAdminPassword() {
         when(userRepository.count()).thenReturn(0L);
 
-        assertThatThrownBy(() -> bootstrapWith("owner@example.com", "short").run(null))
+        assertThatThrownBy(() -> bootstrapWith("owner@example.com", "short").run(NO_ARGS))
                 .isInstanceOf(IllegalStateException.class);
 
         verify(userRepository, never()).save(any());

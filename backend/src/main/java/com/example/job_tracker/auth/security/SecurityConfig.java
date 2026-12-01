@@ -19,8 +19,7 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http,
                                                    ProblemDetailSecurityHandler problemHandler,
-                                                   JwtAuthenticationConverter jwtAuthenticationConverter)
-            throws Exception {
+                                                   JwtAuthenticationConverter jwtAuthenticationConverter) {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))

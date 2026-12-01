@@ -2,6 +2,7 @@ package com.example.job_tracker.auth.user;
 
 import com.example.job_tracker.auth.user.dto.ChangePasswordRequest;
 import com.example.job_tracker.auth.user.dto.CurrentUserResponse;
+import com.example.job_tracker.common.exceptions.UnauthorizedException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -41,6 +42,11 @@ public class AccountController {
 
     // The token subject is the user id (see TokenService).
     private static Long userId(Jwt jwt) {
-        return Long.valueOf(jwt.getSubject());
+        String subject = jwt.getSubject();
+        if (subject == null) {
+            // Tokens issued by this application always carry it; a token without one is not a valid session
+            throw new UnauthorizedException("Access token without a subject");
+        }
+        return Long.valueOf(subject);
     }
 }
