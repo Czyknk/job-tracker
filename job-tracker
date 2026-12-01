@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Job Tracker on Linux: ./job-tracker [command]; without a command it shows a menu. See docs/self-hosting.md.
+exec bash "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/scripts/linux/job-tracker.sh" "$@"
