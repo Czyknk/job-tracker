@@ -45,7 +45,7 @@ class DocumentApiTest {
                 .andExpect(status().isNoContent());
         mockMvc.perform(put("/api/applications/{a}/documents/{d}", applicationId, cvId))
                 .andExpect(status().isNoContent());
-        // ponowne podpięcie jest idempotentne
+        // attaching it again is idempotent
         mockMvc.perform(put("/api/applications/{a}/documents/{d}", applicationId, cvId))
                 .andExpect(status().isNoContent());
 

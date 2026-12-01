@@ -1,7 +1,7 @@
 package com.example.job_tracker.common.exceptions;
 
 /**
- * Funkcja niedostępna, bo nie jest skonfigurowana (mapowane na HTTP 503).
+ * A feature that is unavailable because it is not configured (mapped to HTTP 503).
  */
 public class ServiceUnavailableException extends RuntimeException {
 

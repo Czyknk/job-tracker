@@ -1,7 +1,7 @@
 package com.example.job_tracker.common.exceptions;
 
 /**
- * Niepoprawne żądanie wykryte poza Bean Validation (mapowane na HTTP 400).
+ * An invalid request detected outside Bean Validation (mapped to HTTP 400).
  */
 public class BadRequestException extends RuntimeException {
 

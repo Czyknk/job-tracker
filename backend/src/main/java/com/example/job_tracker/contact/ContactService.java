@@ -43,7 +43,7 @@ public class ContactService {
     @Transactional
     public Contact update(Long id, ContactRequest request) {
         Contact contact = get(id);
-        // Kontakt można przenieść do innej firmy, np. rekruter zmienił pracodawcę.
+        // A contact can move to another company, e.g. when a recruiter changes employers.
         if (!contact.getCompany().getId().equals(request.companyId())) {
             contact.setCompany(findCompany(request.companyId()));
         }
@@ -53,7 +53,7 @@ public class ContactService {
     }
 
     /**
-     * Usunięcie kontaktu usuwa też jego powiązania z wpisami historii (ON DELETE CASCADE w bazie).
+     * Deleting a contact also removes its links to history entries (ON DELETE CASCADE in the database).
      */
     @Transactional
     public void delete(Long id) {

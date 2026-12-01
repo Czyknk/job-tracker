@@ -2,8 +2,8 @@ package com.example.job_tracker.auth.user;
 
 import java.time.Clock;
 
-import com.example.job_tracker.auth.token.RefreshTokenRepository;
 import com.example.job_tracker.auth.security.SecurityProperties;
+import com.example.job_tracker.auth.token.RefreshTokenRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;

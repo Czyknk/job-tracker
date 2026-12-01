@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 /**
- * Pełna zamiana edytowalnych pól (semantyka PUT).
+ * Replaces all editable fields (PUT semantics).
  */
 public record UpdateDocumentRequest(
         @NotBlank @Size(max = 255) String name,

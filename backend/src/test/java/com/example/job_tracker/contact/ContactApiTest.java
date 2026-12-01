@@ -113,7 +113,7 @@ class ContactApiTest {
                 .andExpect(jsonPath("$[1].contacts.length()").value(1))
                 .andExpect(jsonPath("$[1].contacts[0].firstName").value("Anna"));
 
-        // ponowne dodanie jest idempotentne
+        // adding it again is idempotent
         mockMvc.perform(put("/api/applications/{a}/history/{e}/contacts/{c}", applicationId, entryId, piotr))
                 .andExpect(status().isNoContent());
         mockMvc.perform(put("/api/applications/{a}/history/{e}/contacts/{c}", applicationId, entryId, piotr))
@@ -164,7 +164,7 @@ class ContactApiTest {
                         .content("{\"status\":\"HR_SCREEN\",\"contactIds\":[" + contactId + "]}"))
                 .andExpect(status().isCreated());
 
-        // zapisujemy zmiany i czyścimy kontekst, żeby usunięcie szło prosto do bazy (ON DELETE CASCADE)
+        // flush and clear the context, so the delete goes straight to the database (ON DELETE CASCADE)
         entityManager.flush();
         entityManager.clear();
 

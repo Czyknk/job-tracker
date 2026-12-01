@@ -1,8 +1,8 @@
 package com.example.job_tracker.ai;
 
 /**
- * Cienka abstrakcja nad modelem językowym: "wyślij prompt, dostań tekst".
- * Prompty należą do funkcji biznesowych (np. streszczenie oferty), a nie do klienta.
+ * A thin abstraction over a language model: "send a prompt, get text back".
+ * Prompts belong to the business features (e.g. the offer summary), not to the client.
  */
 public interface LlmClient {
 

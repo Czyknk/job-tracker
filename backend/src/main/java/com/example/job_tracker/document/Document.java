@@ -1,7 +1,7 @@
 package com.example.job_tracker.document;
 
-import com.example.job_tracker.document.enums.DocumentType;
 import com.example.job_tracker.common.BaseEntity;
+import com.example.job_tracker.document.enums.DocumentType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -14,7 +14,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * Dokument aplikacyjny oraz jego metadane w magazynie obiektowym.
+ * A document used in applications (CV, cover letter) with its metadata; the file itself is in object storage.
  */
 @Entity
 @Table(name = "document")
@@ -33,7 +33,7 @@ public class Document extends BaseEntity {
     @Column(nullable = false)
     private LocalDate uploadDate;
 
-    // Zarchiwizowanych dokumentów nie da się już podpiąć do nowych aplikacji.
+    // An archived document can no longer be attached to new applications.
     @Column(nullable = false)
     private boolean archived;
 

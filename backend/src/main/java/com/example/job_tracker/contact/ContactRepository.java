@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 /**
- * Wszystkie zapytania doładowują firmę (EntityGraph), bo mapowanie na DTO odbywa się poza transakcją.
+ * Every query also loads the company (EntityGraph), because mapping to DTOs happens outside the transaction.
  */
 public interface ContactRepository extends JpaRepository<Contact, Long> {
 

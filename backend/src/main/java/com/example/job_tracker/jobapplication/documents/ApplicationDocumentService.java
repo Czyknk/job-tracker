@@ -28,7 +28,7 @@ public class ApplicationDocumentService {
     }
 
     /**
-     * Idempotentne: ponowne podpięcie tego samego dokumentu nic nie zmienia.
+     * Idempotent: attaching the same document again changes nothing.
      */
     @Transactional
     public void attach(Long applicationId, Long documentId) {
@@ -46,7 +46,7 @@ public class ApplicationDocumentService {
     }
 
     /**
-     * Idempotentne: odpięcie dokumentu, którego nie ma na aplikacji, nic nie robi.
+     * Idempotent: detaching a document that is not on the application does nothing.
      */
     @Transactional
     public void detach(Long applicationId, Long documentId) {

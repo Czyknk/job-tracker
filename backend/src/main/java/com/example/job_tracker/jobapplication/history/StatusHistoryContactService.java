@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Zarządzanie osobami powiązanymi z konkretnym wpisem historii (np. kto prowadził rozmowę techniczną).
+ * Manages the people linked to a specific history entry (e.g. who ran the technical interview).
  */
 @Service
 @RequiredArgsConstructor
@@ -18,7 +18,7 @@ public class StatusHistoryContactService {
     private final ContactRepository contactRepository;
 
     /**
-     * Idempotentne: ponowne dodanie tego samego kontaktu nic nie zmienia.
+     * Idempotent: adding the same contact again changes nothing.
      */
     @Transactional
     public void attach(Long applicationId, Long entryId, Long contactId) {
@@ -29,14 +29,14 @@ public class StatusHistoryContactService {
     }
 
     /**
-     * Idempotentne: odpięcie kontaktu, którego nie ma we wpisie, nic nie robi.
+     * Idempotent: removing a contact that is not on the entry does nothing.
      */
     @Transactional
     public void detach(Long applicationId, Long entryId, Long contactId) {
         findEntry(applicationId, entryId).removeContactById(contactId);
     }
 
-    // Wpis musi należeć do wskazanej aplikacji, inaczej 404 (nie ujawniamy cudzych id).
+    // The entry must belong to the given application, otherwise 404 (ids of other records are not revealed).
     private StatusHistory findEntry(Long applicationId, Long entryId) {
         return statusHistoryRepository.findByIdAndApplicationId(entryId, applicationId)
                 .orElseThrow(() -> new ResourceNotFoundException("StatusHistory entry", entryId));

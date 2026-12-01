@@ -12,8 +12,8 @@ import lombok.NoArgsConstructor;
 import java.math.BigDecimal;
 
 /**
- * Value object: widełki wynagrodzenia niezmienne.
- * Nazwy kolumn nadpisuje JobApplication (@AttributeOverrides).
+ * Value object: an immutable salary range.
+ * JobApplication sets the column names (@AttributeOverrides).
  */
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
