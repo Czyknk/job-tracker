@@ -84,6 +84,12 @@ sequenceDiagram
 ## Design decisions
 
 - **Flyway owns the schema**; `ddl-auto: validate` fails fast on any entity/migration mismatch.
+- **Null-safety is checked at build time.** Every backend package is `@NullMarked` (JSpecify): nothing is null unless
+  marked `@Nullable`, as for the optional columns, request fields and query parameters. NullAway, an Error Prone
+  check, fails the build when null can reach a place that does not allow it, and Spring Data checks the same
+  annotations on repository results at runtime. Entities get one exception: fields that Hibernate or the service
+  set before the first save (`version`, the derived `lastStatusChangedAt`, `dateFound`) are marked as initialized
+  outside the constructor.
 - **Optimistic locking** on applications: a full update carries the version the client read, and a conflict is a
   `409` that the UI explains with a way to reload.
 - **One clock**: services take an injected `Clock` and a configured time zone, so "today", deadlines and relative

@@ -45,12 +45,12 @@ brings the sample back.
 
 ## Tech stack
 
-- **Backend**: Java 25, Spring Boot 4.1 (Web MVC, Data JPA, Validation, Security, OAuth2 resource server),
+- **Backend**: Java 25, Spring Boot 4.2 (Web MVC, Data JPA, Validation, Security, OAuth2 resource server),
   PostgreSQL 17 with Flyway, S3-compatible storage, springdoc-openapi, Gemini through an OpenAI-compatible client.
 - **Frontend**: React 19, TypeScript, Vite, React Router, CSS Modules with design tokens, types generated from the
   OpenAPI document, [MSW](https://mswjs.io/) for the in-browser demo, IBM Plex Sans.
-- **Quality and delivery**: JUnit 5, Mockito, Testcontainers, oxlint, Docker Compose, GitHub Actions (tests, frontend
-  build, Docker image to GHCR, demo to GitHub Pages), Dependabot.
+- **Quality and delivery**: JUnit 5, Mockito, Testcontainers, null-safety with JSpecify and NullAway, oxlint, Docker
+  Compose, GitHub Actions (tests, frontend build, Docker image to GHCR, demo to GitHub Pages), Dependabot.
 
 ## Architecture
 
