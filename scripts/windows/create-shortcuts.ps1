@@ -32,6 +32,8 @@ function New-AppShortcut([string] $Folder, [string] $Name, [string] $Script, [st
 New-AppShortcut $DesktopFolder 'Job Tracker' 'start.ps1' 'Start Job Tracker and open it in the browser'
 New-AppShortcut $StartMenuFolder 'Job Tracker' 'start.ps1' 'Start Job Tracker and open it in the browser'
 New-AppShortcut $StartMenuFolder 'Stop Job Tracker' 'stop.ps1' 'Stop Job Tracker (the data is kept)'
+New-AppShortcut $StartMenuFolder 'Update Job Tracker' 'update.ps1' 'Back up, then update Job Tracker to the newest version'
+New-AppShortcut $StartMenuFolder 'Back up Job Tracker' 'backup.ps1' 'Back up the Job Tracker data now'
 
 Write-Host ''
 Write-Host "  The shortcuts start Job Tracker from $RepoRoot" -ForegroundColor Green

@@ -99,3 +99,160 @@ function Get-LanAddress {
     }
     return $null
 }
+
+# A value from the .env file of the repository ($Default when it is missing); values with spaces are not supported
+function Get-DotEnvValue([string] $Name, [string] $Default) {
+    $file = Join-Path $RepoRoot '.env'
+    if (Test-Path $file) {
+        foreach ($line in Get-Content $file) {
+            if ($line -match "^\s*$Name\s*=\s*(.*)$") {
+                $value = ($Matches[1] -replace '\s+#.*$', '').Trim()
+                if ($value) { return $value }
+            }
+        }
+    }
+    return $Default
+}
+
+# git in the repository folder; returns its output lines and fails on a non-zero exit code
+function Invoke-Git {
+    $arguments = $args
+    $previous = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    Push-Location $RepoRoot
+    try {
+        $output = & git @arguments 2>&1 | ForEach-Object { "$_" }
+        $exitCode = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $previous
+        Pop-Location
+    }
+    if ($exitCode -ne 0) {
+        throw "git $($arguments -join ' ') failed: $($output -join ' ')"
+    }
+    return $output
+}
+
+# The services of the app that are running now (db, minio, app, web)
+function Get-RunningServices {
+    $previous = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    Push-Location $RepoRoot
+    try {
+        $services = & docker compose ps --status running --services 2>$null
+    } finally {
+        $ErrorActionPreference = $previous
+        Pop-Location
+    }
+    return @($services | Where-Object { $_ })
+}
+
+# Where backups go: -Destination, else BACKUP_DIR from .env, else Documents\Job Tracker backups
+function Get-BackupRoot([string] $Destination) {
+    if ($Destination) { return $Destination }
+    $configured = Get-DotEnvValue 'BACKUP_DIR' ''
+    if ($configured) { return $configured }
+    return Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Job Tracker backups'
+}
+
+# The backups in a folder, newest first
+function Get-Backups([string] $Root) {
+    if (-not (Test-Path $Root)) { return @() }
+    return @(Get-ChildItem -Path $Root -Directory -Filter 'job-tracker_*' |
+        Where-Object { Test-Path (Join-Path $_.FullName 'database.dump') } |
+        Sort-Object Name -Descending)
+}
+
+# "key=value" lines of a backup's info.txt
+function Get-BackupInfo([string] $Backup) {
+    $info = @{}
+    $file = Join-Path $Backup 'info.txt'
+    if (Test-Path $file) {
+        foreach ($line in Get-Content $file) {
+            if ($line -match '^(\w+)=(.*)$') { $info[$Matches[1]] = $Matches[2] }
+        }
+    }
+    return $info
+}
+
+# Asks before a step that replaces data; only the word "yes" goes on
+function Confirm-Replace([string] $Message) {
+    Write-Host ''
+    Write-Host "  $Message" -ForegroundColor Yellow
+    $answer = Read-Host '  Type yes to go on'
+    return $answer -eq 'yes'
+}
+
+# A backup of the database (pg_dump) and the uploaded files (mc mirror) into a new dated folder under $Root.
+# The database and the storage are started for it when they are not running, and stopped again afterwards.
+# Returns the folder.
+function New-Backup([string] $Root, [string] $Reason) {
+    $bucket = Get-DotEnvValue 'S3_BUCKET' 'job-tracker'
+    $running = Get-RunningServices
+    Invoke-Compose up -d --wait db minio
+
+    $folder = Join-Path $Root ('job-tracker_' + (Get-Date -Format 'yyyy-MM-dd_HHmmss'))
+    New-Item -ItemType Directory -Force -Path $folder | Out-Null
+    try {
+        Write-Step 'Backing up the database...'
+        Invoke-Compose exec -T db sh -c 'pg_dump -U $POSTGRES_USER -d $POSTGRES_DB -Fc -f /tmp/job-tracker.dump'
+        Invoke-Compose cp db:/tmp/job-tracker.dump (Join-Path $folder 'database.dump')
+        Invoke-Compose exec -T db rm -f /tmp/job-tracker.dump
+
+        Write-Step 'Backing up the uploaded files...'
+        # Plain files, one per document, so the backup does not depend on the storage's own format
+        $export = "mc alias set backup http://localhost:9000 `$MINIO_ROOT_USER `$MINIO_ROOT_PASSWORD > /dev/null && " +
+            "rm -rf /tmp/files && mkdir -p /tmp/files && " +
+            "if mc ls backup/$bucket > /dev/null 2>&1; then mc mirror --quiet backup/$bucket /tmp/files; fi"
+        Invoke-Compose exec -T minio sh -c $export
+        Invoke-Compose cp minio:/tmp/files (Join-Path $folder 'files')
+        Invoke-Compose exec -T minio rm -rf /tmp/files
+
+        $commit = ''
+        try { $commit = (Invoke-Git rev-parse HEAD | Select-Object -First 1) } catch { }
+        Set-Content -Path (Join-Path $folder 'info.txt') -Encoding ascii -Value @(
+            "created=$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')",
+            "reason=$Reason",
+            "commit=$commit",
+            "bucket=$bucket")
+    } catch {
+        Remove-Item -Recurse -Force $folder -ErrorAction SilentlyContinue
+        throw
+    } finally {
+        $toStop = @('db', 'minio') | Where-Object { $running -notcontains $_ }
+        if ($toStop) { Invoke-Compose stop @toStop }
+    }
+    return $folder
+}
+
+# Replaces the database and the uploaded files with the ones in a backup folder, then starts the whole app again
+function Restore-Backup([string] $Backup) {
+    $info = Get-BackupInfo $Backup
+    $bucket = if ($info['bucket']) { $info['bucket'] } else { Get-DotEnvValue 'S3_BUCKET' 'job-tracker' }
+
+    Write-Step 'Stopping the app...'
+    Invoke-Compose stop web app
+    Invoke-Compose up -d --wait db minio
+
+    Write-Step 'Restoring the database...'
+    Invoke-Compose cp (Join-Path $Backup 'database.dump') db:/tmp/job-tracker.dump
+    Invoke-Compose exec -T db sh -c 'pg_restore -U $POSTGRES_USER -d $POSTGRES_DB --clean --if-exists --no-owner /tmp/job-tracker.dump'
+    Invoke-Compose exec -T db rm -f /tmp/job-tracker.dump
+
+    Write-Step 'Restoring the uploaded files...'
+    Invoke-Compose exec -T minio rm -rf /tmp/files
+    $files = Join-Path $Backup 'files'
+    if (Test-Path $files) {
+        Invoke-Compose cp $files minio:/tmp/files
+    } else {
+        Invoke-Compose exec -T minio mkdir -p /tmp/files
+    }
+    # --remove: files added after the backup go, so storage matches the restored database
+    $import = "mc alias set backup http://localhost:9000 `$MINIO_ROOT_USER `$MINIO_ROOT_PASSWORD > /dev/null && " +
+        "mc mb --ignore-existing backup/$bucket > /dev/null && " +
+        "mc mirror --quiet --overwrite --remove /tmp/files backup/$bucket && rm -rf /tmp/files"
+    Invoke-Compose exec -T minio sh -c $import
+
+    Write-Step 'Starting the app...'
+    Invoke-Compose up -d --wait
+}
