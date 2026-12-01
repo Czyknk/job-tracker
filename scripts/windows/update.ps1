@@ -58,6 +58,7 @@ try {
         }
     }
 
+    Set-AppVersion
     Write-Step 'Building and starting the new version (a few minutes)...'
     try {
         Invoke-Compose up -d --build --wait

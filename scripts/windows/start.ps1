@@ -21,6 +21,7 @@ try {
     }
 
     Start-DockerIfNeeded
+    Set-AppVersion
     Write-Step 'Starting the app (the first time it is built, which takes a few minutes)...'
     # --wait returns once every service reports healthy, so the app answers when the browser opens
     Invoke-Compose up -d --wait
