@@ -5,8 +5,9 @@ import com.example.job_tracker.company.Company;
 import com.example.job_tracker.document.Document;
 import com.example.job_tracker.jobapplication.model.*;
 import jakarta.persistence.*;
-import org.hibernate.annotations.Formula;
 import lombok.*;
+import org.hibernate.annotations.Formula;
+import org.jspecify.annotations.Nullable;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -37,25 +38,25 @@ public class JobApplication extends BaseEntity {
     private String position;
 
     @Column(length = 1000)
-    private String offerUrl;
+    private @Nullable String offerUrl;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
     private JobSource source = JobSource.OTHER;
 
-    private String location;
+    private @Nullable String location;
 
     @Enumerated(EnumType.STRING)
     @Column(length = 20)
-    private WorkMode workMode;
+    private @Nullable WorkMode workMode;
 
     @Enumerated(EnumType.STRING)
     @Column(length = 20)
-    private EmploymentType employmentType;
+    private @Nullable EmploymentType employmentType;
 
     @Enumerated(EnumType.STRING)
     @Column(length = 20)
-    private SeniorityLevel seniorityLevel;
+    private @Nullable SeniorityLevel seniorityLevel;
 
     @Embedded
     @AttributeOverrides({
@@ -65,18 +66,20 @@ public class JobApplication extends BaseEntity {
             @AttributeOverride(name = "period", column = @Column(name = "salary_period", length = 10)),
             @AttributeOverride(name = "basis", column = @Column(name = "salary_basis", length = 10))
     })
-    private SalaryRange salary;
+    private @Nullable SalaryRange salary;
 
     @Column(columnDefinition = "text")
-    private String rawDescription;
+    private @Nullable String rawDescription;
 
-    private LocalDate deadline;
+    private @Nullable LocalDate deadline;
 
     // Required; JobApplicationService.create defaults it to today from the Clock (app.timezone)
+    // Set by JobApplicationService.create before the first save
+    @SuppressWarnings("NullAway.Init")
     @Column(nullable = false)
     private LocalDate dateFound;
 
-    private LocalDate dateApplied;
+    private @Nullable LocalDate dateApplied;
 
     // Denormalized "current" status; the source of truth is the status history.
     @Enumerated(EnumType.STRING)
@@ -84,19 +87,20 @@ public class JobApplication extends BaseEntity {
     private RecruitmentStatus currentStatus = RecruitmentStatus.FOUND;
 
     @Column(columnDefinition = "text")
-    private String notes;
+    private @Nullable String notes;
 
     @Column(nullable = false)
     private boolean archived;
 
     // Next planned action (interview, task, follow-up). Optional; status changes never touch it.
-    private Instant nextStepAt;
+    private @Nullable Instant nextStepAt;
 
     @Column(length = 200)
-    private String nextStepNote;
+    private @Nullable String nextStepNote;
 
     @Version
     @Setter(AccessLevel.NONE)
+    @SuppressWarnings("NullAway.Init") // set by Hibernate on save
     private Long version;
 
     // Derived, read-only: time of the most recent status history entry (FOUND included). Computed by a
@@ -105,6 +109,7 @@ public class JobApplication extends BaseEntity {
     // changes the history and returns the entity must flush and refresh it.
     @Formula("(select max(sh.changed_at) from status_history sh where sh.application_id = id)")
     @Setter(AccessLevel.NONE)
+    @SuppressWarnings("NullAway.Init") // read by Hibernate with the entity
     private Instant lastStatusChangedAt;
     
     

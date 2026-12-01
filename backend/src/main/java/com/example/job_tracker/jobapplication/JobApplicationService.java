@@ -1,15 +1,10 @@
 package com.example.job_tracker.jobapplication;
 
+
 import com.example.job_tracker.common.exceptions.BadRequestException;
 import com.example.job_tracker.common.exceptions.ConflictException;
 import com.example.job_tracker.common.exceptions.ResourceNotFoundException;
 import com.example.job_tracker.common.exceptions.StaleVersionException;
-import java.time.Clock;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.util.*;
-import java.util.stream.Collectors;
-
 import com.example.job_tracker.company.Company;
 import com.example.job_tracker.company.CompanyRepository;
 import com.example.job_tracker.contact.Contact;
@@ -22,10 +17,16 @@ import com.example.job_tracker.jobapplication.history.StatusHistory;
 import com.example.job_tracker.jobapplication.history.StatusHistoryRepository;
 import com.example.job_tracker.jobapplication.model.ArchiveScope;
 import com.example.job_tracker.jobapplication.model.RecruitmentStatus;
-import jakarta.persistence.EntityManager;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.EntityManager;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.*;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -91,13 +92,14 @@ public class JobApplicationService {
      */
     @Transactional
     public StatusHistory changeStatus(Long applicationId, RecruitmentStatus newStatus,
-                                      Instant changedAt, String note) {
+                                      @Nullable Instant changedAt, @Nullable String note) {
         return changeStatus(applicationId, newStatus, changedAt, note, Set.of());
     }
 
     @Transactional
     public StatusHistory changeStatus(Long applicationId, RecruitmentStatus newStatus,
-                                      Instant changedAt, String note, Set<Long> contactIds) {
+                                      @Nullable Instant changedAt, @Nullable String note,
+                                      @Nullable Set<Long> contactIds) {
         JobApplication application = applicationRepository.findById(applicationId)
                 .orElseThrow(() -> new ResourceNotFoundException("JobApplication", applicationId));
 
@@ -131,7 +133,7 @@ public class JobApplicationService {
         return saved;
     }
 
-    private Set<Contact> resolveContacts(Set<Long> contactIds) {
+    private Set<Contact> resolveContacts(@Nullable Set<Long> contactIds) {
         if (contactIds == null || contactIds.isEmpty()) {
             return Set.of();
         }
@@ -155,7 +157,7 @@ public class JobApplicationService {
     }
 
     @Transactional
-    public JobApplication updateNotes(Long id, String notes) {
+    public JobApplication updateNotes(Long id, @Nullable String notes) {
         JobApplication application = get(id);
         application.setNotes(blankToNull(notes));
         return application;
@@ -166,7 +168,7 @@ public class JobApplicationService {
      * fields a full update could overwrite.
      */
     @Transactional
-    public JobApplication updateNextStep(Long id, Instant nextStepAt, String nextStepNote) {
+    public JobApplication updateNextStep(Long id, @Nullable Instant nextStepAt, @Nullable String nextStepNote) {
         JobApplication application = get(id);
         application.setNextStepAt(nextStepAt);
         application.setNextStepNote(blankToNull(nextStepNote));
@@ -215,16 +217,15 @@ public class JobApplicationService {
      * otherwise a new one). Creating it here keeps it in the application's transaction: if saving the
      * application fails, no company is left behind.
      */
-    private Company resolveCompany(Long companyId, String companyName) {
-        boolean byName = companyName != null && !companyName.isBlank();
-        if ((companyId == null) == !byName) {
+    private Company resolveCompany(@Nullable Long companyId, @Nullable String companyName) {
+        String name = companyName == null ? "" : companyName.trim();
+        if ((companyId == null) == name.isEmpty()) {
             throw new BadRequestException("Give either companyId or companyName");
         }
         if (companyId != null) {
             return companyRepository.findById(companyId)
                     .orElseThrow(() -> new ResourceNotFoundException("Company", companyId));
         }
-        String name = companyName.trim();
         return companyRepository.findFirstByNameIgnoreCase(name)
                 .orElseGet(() -> companyRepository.save(new Company(name)));
     }
@@ -278,9 +279,6 @@ public class JobApplicationService {
     private void synchronizeHistoryDates(JobApplication application) {
         List<StatusHistory> entries =
                 statusHistoryRepository.findByApplicationIdOrderByChangedAtAscIdAsc(application.getId());
-        if (entries == null) {
-            entries = List.of();
-        }
         List<StatusHistory> timeline = new ArrayList<>(entries);
 
         entries.stream()
@@ -331,7 +329,7 @@ public class JobApplicationService {
         return application;
     }
 
-    private static String blankToNull(String value) {
+    private static @Nullable String blankToNull(@Nullable String value) {
         return value == null || value.isBlank() ? null : value.strip();
     }
 

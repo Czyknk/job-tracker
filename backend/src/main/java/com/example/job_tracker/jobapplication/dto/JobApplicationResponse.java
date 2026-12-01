@@ -3,6 +3,7 @@ package com.example.job_tracker.jobapplication.dto;
 import com.example.job_tracker.jobapplication.JobApplication;
 import com.example.job_tracker.jobapplication.model.*;
 import io.swagger.v3.oas.annotations.media.Schema;
+import org.jspecify.annotations.Nullable;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -12,23 +13,23 @@ public record JobApplicationResponse(
         Long companyId,
         String companyName,
         String position,
-        @Schema(nullable = true) String offerUrl,
+        @Schema(nullable = true) @Nullable String offerUrl,
         JobSource source,
-        @Schema(nullable = true) String location,
-        @Schema(nullable = true) WorkMode workMode,
-        @Schema(nullable = true) EmploymentType employmentType,
-        @Schema(nullable = true) SeniorityLevel seniorityLevel,
-        @Schema(nullable = true) SalaryRangeDto salary,
-        @Schema(nullable = true) String rawDescription,
-        @Schema(nullable = true) LocalDate deadline,
+        @Schema(nullable = true) @Nullable String location,
+        @Schema(nullable = true) @Nullable WorkMode workMode,
+        @Schema(nullable = true) @Nullable EmploymentType employmentType,
+        @Schema(nullable = true) @Nullable SeniorityLevel seniorityLevel,
+        @Schema(nullable = true) @Nullable SalaryRangeDto salary,
+        @Schema(nullable = true) @Nullable String rawDescription,
+        @Schema(nullable = true) @Nullable LocalDate deadline,
         LocalDate dateFound,
-        @Schema(nullable = true) LocalDate dateApplied,
+        @Schema(nullable = true) @Nullable LocalDate dateApplied,
         RecruitmentStatus currentStatus,
         Instant lastStatusChangedAt,
-        @Schema(nullable = true) String notes,
+        @Schema(nullable = true) @Nullable String notes,
         boolean archived,
-        @Schema(nullable = true) Instant nextStepAt,
-        @Schema(nullable = true) String nextStepNote,
+        @Schema(nullable = true) @Nullable Instant nextStepAt,
+        @Schema(nullable = true) @Nullable String nextStepNote,
         Long version,
         Instant createdAt,
         Instant updatedAt) {

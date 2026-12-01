@@ -20,15 +20,16 @@ import com.example.job_tracker.document.DocumentService;
 import com.example.job_tracker.document.dto.DocumentRequest;
 import com.example.job_tracker.document.dto.UpdateDocumentRequest;
 import com.example.job_tracker.document.enums.DocumentType;
-import com.example.job_tracker.jobapplication.JobApplication;
-import com.example.job_tracker.jobapplication.JobApplicationService;
 import com.example.job_tracker.jobapplication.documents.ApplicationDocumentService;
 import com.example.job_tracker.jobapplication.dto.CreateJobApplicationRequest;
 import com.example.job_tracker.jobapplication.dto.SalaryRangeDto;
+import com.example.job_tracker.jobapplication.JobApplication;
+import com.example.job_tracker.jobapplication.JobApplicationService;
 import com.example.job_tracker.jobapplication.model.*;
 import com.example.job_tracker.summary.OfferSummary;
 import com.example.job_tracker.summary.OfferSummaryRepository;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
@@ -157,7 +158,8 @@ public class DemoDataSeeder {
         return companyService.create(new CompanyRequest(name, industry, website, null));
     }
 
-    private Contact contact(Company company, String firstName, String lastName, String position, String email) {
+    private Contact contact(Company company, String firstName, String lastName, String position,
+                            @Nullable String email) {
         return contactService.create(
                 new ContactRequest(company.getId(), firstName, lastName, position, email, null, null, null));
     }
@@ -173,17 +175,17 @@ public class DemoDataSeeder {
 
     private JobApplication application(Company company, String position, JobSource source, String location,
                                        WorkMode workMode, EmploymentType employmentType,
-                                       SeniorityLevel seniority, SalaryRangeDto salary, String description,
-                                       Integer deadlineInDays, int foundDaysAgo) {
+                                       SeniorityLevel seniority, @Nullable SalaryRangeDto salary, String description,
+                                       @Nullable Integer deadlineInDays, int foundDaysAgo) {
         return application(company, position, source, location, workMode, employmentType, seniority, salary,
                 description, deadlineInDays, foundDaysAgo, null, null);
     }
 
     private JobApplication application(Company company, String position, JobSource source, String location,
                                        WorkMode workMode, EmploymentType employmentType,
-                                       SeniorityLevel seniority, SalaryRangeDto salary, String description,
-                                       Integer deadlineInDays, int foundDaysAgo,
-                                       Instant nextStepAt, String nextStepNote) {
+                                       SeniorityLevel seniority, @Nullable SalaryRangeDto salary, String description,
+                                       @Nullable Integer deadlineInDays, int foundDaysAgo,
+                                       @Nullable Instant nextStepAt, @Nullable String nextStepNote) {
         LocalDate today = LocalDate.now(clock);
         return applicationService.create(new CreateJobApplicationRequest(
                 company.getId(), null, position,
@@ -199,7 +201,7 @@ public class DemoDataSeeder {
         return LocalDate.now(clock).plusDays(days).atTime(hour, 0).atZone(clock.getZone()).toInstant();
     }
 
-    private void status(JobApplication application, RecruitmentStatus status, int daysAgo, String note,
+    private void status(JobApplication application, RecruitmentStatus status, int daysAgo, @Nullable String note,
                         Contact... contacts) {
         Instant changedAt = clock.instant().minus(Duration.ofDays(daysAgo));
         Set<Long> contactIds = Arrays.stream(contacts).map(Contact::getId).collect(Collectors.toSet());

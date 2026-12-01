@@ -4,6 +4,8 @@ import java.net.URI;
 import java.util.Locale;
 import java.util.Optional;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Comparison key of an offer URL: the same page reached via another scheme, with or without "www.", with tracking
  * parameters or a trailing slash gives the same key.
@@ -14,7 +16,7 @@ final class OfferUrls {
     }
 
     /** "https://www.LinkedIn.com/jobs/view/123/?refId=x" becomes "linkedin.com/jobs/view/123". */
-    static Optional<String> key(String url) {
+    static Optional<String> key(@Nullable String url) {
         if (url == null || url.isBlank()) {
             return Optional.empty();
         }

@@ -12,6 +12,7 @@ import java.time.Instant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.jspecify.annotations.Nullable;
 
 /**
  * One version of an AI summary of an application's posting. Every generation adds a version; the user may edit its
@@ -35,20 +36,20 @@ public class OfferSummary extends BaseEntity {
     private Instant generatedAt;
 
     @Column(length = 100)
-    private String modelUsed;
+    private @Nullable String modelUsed;
 
     /** BCP 47 tag of the language the summary is written in, e.g. "pl" or "en". */
     @Column(nullable = false, length = 35)
     private String language;
 
     /** When the user last changed the text; null for an untouched AI output. */
-    private Instant editedAt;
+    private @Nullable Instant editedAt;
 
     @Column(nullable = false)
     private boolean pinned;
 
-    public OfferSummary(JobApplication application, String summaryText, Instant generatedAt, String modelUsed,
-                        String language) {
+    public OfferSummary(JobApplication application, String summaryText, Instant generatedAt,
+                        @Nullable String modelUsed, String language) {
         this.application = application;
         this.summaryText = summaryText;
         this.generatedAt = generatedAt;
