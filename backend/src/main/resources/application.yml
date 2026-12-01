@@ -13,6 +13,12 @@ spring:
       ddl-auto: validate
   flyway:
     enabled: true
+
+  # Documents: a CV or a cover letter with images fits; nginx in front (frontend/nginx.conf) allows a little more
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
     
 app:
   security:

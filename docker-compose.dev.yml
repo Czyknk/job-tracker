@@ -1,0 +1,21 @@
+# Development setup: the same services under the project name "job-tracker", with their own database and storage
+# (the volumes job-tracker_pgdata and job-tracker_miniodata), so test data never mixes with the data you use.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db minio
+#
+# PostgreSQL (5432) and the storage (9000, console 9001) are open to this computer only, for the backend started with
+# ./mvnw spring-boot:run or from the IDE. The full stack in Docker (up -d --build) serves the app on port 8082, next to
+# the everyday app on 8081.
+name: job-tracker
+
+services:
+  db:
+    ports:
+      - "127.0.0.1:5432:5432"
+  minio:
+    ports:
+      - "127.0.0.1:9000:9000" # S3 API
+      - "127.0.0.1:9001:9001" # console
+  web:
+    ports: !override
+      - "127.0.0.1:8082:80"

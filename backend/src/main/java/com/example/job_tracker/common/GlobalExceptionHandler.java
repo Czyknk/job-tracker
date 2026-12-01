@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 /**
  * Place to map exceptions to RFC 9457 (ProblemDetail) error responses.
@@ -107,6 +108,16 @@ public class GlobalExceptionHandler {
     public ProblemDetail handleMissingStorageObject() {
         return problem(HttpStatus.NOT_FOUND, "Document file not found",
                 "The document metadata exists, but its file is missing from object storage");
+    }
+
+    // An upload over spring.servlet.multipart.max-file-size or max-request-size
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ProblemDetail handleUploadTooLarge(MaxUploadSizeExceededException ex) {
+        long limit = ex.getMaxUploadSize();
+        String detail = limit > 0
+                ? "The file is too large; the limit is " + limit / (1024 * 1024) + " MB"
+                : "The file is too large";
+        return problem(HttpStatus.CONTENT_TOO_LARGE, "File too large", detail);
     }
 
     @ExceptionHandler(UnauthorizedException.class)

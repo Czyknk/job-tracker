@@ -7,7 +7,8 @@
 Requires Java 25 and Docker (for the database, the storage and the tests).
 
 ```bash
-docker compose up -d db minio     # PostgreSQL and S3-compatible storage only
+# PostgreSQL (5432) and S3-compatible storage (9000, console 9001), open to this computer only
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db minio
 cd backend
 ./mvnw spring-boot:run            # http://localhost:8080; on Windows .\mvnw.cmd
 ./mvnw verify                     # full build and tests (what CI runs); Docker must be running
@@ -18,6 +19,11 @@ cd backend
 `APP_ADMIN_EMAIL` and `APP_ADMIN_PASSWORD` (at least 12 characters) as environment variables. The refresh cookie is
 `Secure` by default; Compose turns that off with `COOKIE_SECURE`, and outside Compose the variable is
 `APP_SECURITY_REFRESH_COOKIE_SECURE`.
+
+The development setup is its own Compose project (`job-tracker`, from `docker-compose.dev.yml`) with its own
+database and storage, so test data never mixes with the everyday app (`job-tracker-app`, plain
+`docker compose up -d`, on port 8081). The full stack can also run in Docker for development
+(`... -f docker-compose.dev.yml up -d --build`): its app is on http://localhost:8082.
 
 Flyway migrations run automatically on startup. A schema change is always a new `V<n>__*.sql`; committed migrations
 are never edited.
