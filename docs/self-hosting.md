@@ -90,6 +90,9 @@ Settings in the app shows which version is running.
 3. **Add it to the home screen**: in Chrome, the menu > Add to home screen (on an iPhone, in Safari: Share > Add to
    Home Screen). You stay signed in for 30 days (`SESSION_TTL` in `.env`).
 
+The browser marks the address as "Not secure" because it is plain HTTP. Within your home Wi-Fi, with your own
+devices, that is acceptable; outside it, the app is not reachable at all.
+
 The router may give the computer a different address after a while. To keep it, reserve the address for the computer
 in the router's settings (often called "DHCP reservation" or "static lease").
 
@@ -146,6 +149,23 @@ powershell -ExecutionPolicy Bypass -File scripts\windows\restore.ps1 -Destinatio
 - **The shortcut shows an error**: the window stays open with the message and the last lines of the app's log.
 - **Port 8081 is in use**: another copy of Job Tracker (another folder) or another program runs on it. Stop the other
   copy with `docker compose down` in its folder.
+- **The app keeps restarting with `password authentication failed for user "jobtracker"`** (in the log, or in the
+  error window): the database was created earlier with another password. PostgreSQL keeps the password it got on its
+  first start and ignores a later `DB_PASSWORD`, and every folder shares the same data (the project name
+  `job-tracker-app`), so a trial run from another folder counts too. Either start over with an empty database, which
+  **deletes everything in it**:
+
+  ```powershell
+  docker compose down -v
+  ```
+
+  or keep the data and give the database the password from `.env` (assuming the default `DB_USER` and `DB_NAME`):
+
+  ```powershell
+  $password = ((Get-Content .env) -match '^\s*DB_PASSWORD\s*=' | Select-Object -First 1) -replace '^\s*DB_PASSWORD\s*=\s*', '' -replace '\s+#.*$', ''
+  docker compose exec -T db psql -U jobtracker -d jobtracker -c "ALTER USER jobtracker WITH PASSWORD '$password';"
+  docker compose restart app
+  ```
 - **The phone cannot connect**: check that the app runs on the computer, the phone is on the same Wi-Fi, the Wi-Fi is
   a private network in Windows, and `allow-phone-access.ps1` was run.
 - **Forgot the password**: set `APP_ADMIN_RESET_PASSWORD=true` and a new `APP_ADMIN_PASSWORD` in `.env`, start the
