@@ -1,0 +1,44 @@
+# One-time setup for everyday use (.\job-tracker setup), from the folder you use the app from:
+#   - the shortcuts "Job Tracker" (desktop, Start menu) and "Job Tracker - manage" (Start menu, the menu of actions)
+#   - a daily backup at 20:00 (Task Scheduler)
+#   - on request, access from phones in your home network (a firewall rule; asks for administrator rights)
+# Running it again is safe: it replaces what it made before.
+param(
+    # Time of the daily backup
+    [string] $BackupAt = '20:00',
+    [switch] $NoPause
+)
+
+. "$PSScriptRoot\common.ps1"
+$Host.UI.RawUI.WindowTitle = 'Job Tracker setup'
+
+try {
+    Write-Host ''
+    Write-Host '  Job Tracker setup' -ForegroundColor Green
+    Write-Host ''
+
+    Write-Step 'Shortcuts:'
+    & "$PSScriptRoot\create-shortcuts.ps1"
+    if ($LASTEXITCODE) { throw 'Creating the shortcuts failed.' }
+
+    Write-Host ''
+    Write-Step 'Daily backup:'
+    & "$PSScriptRoot\schedule-backup.ps1" -At $BackupAt
+    if ($LASTEXITCODE) { throw 'Scheduling the backup failed.' }
+
+    Write-Host ''
+    $answer = Read-Host '  Open Job Tracker to phones on your home Wi-Fi? (asks for administrator rights) [y/N]'
+    if ($answer -match '^[yY]') {
+        & "$PSScriptRoot\allow-phone-access.ps1"
+    } else {
+        Write-Step 'Skipped; run .\job-tracker setup again to change it.'
+    }
+
+    Write-Host ''
+    Write-Host '  Done. Start Job Tracker with its shortcut, or: .\job-tracker start' -ForegroundColor Green
+    Wait-BeforeClosing -NoPause:$NoPause
+} catch {
+    Write-Problem $_.Exception.Message
+    Wait-BeforeClosing -NoPause:$NoPause
+    exit 1
+}

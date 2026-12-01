@@ -64,13 +64,13 @@ try {
         Invoke-Compose up -d --build --wait
     } catch {
         throw "The new version did not start: $($_.Exception.Message) " +
-            'To go back to the previous version and its data, run scripts\windows\rollback.ps1.'
+            'To go back to the previous version and its data: .\job-tracker rollback'
     }
 
     $updated = Invoke-Git rev-parse --short HEAD | Select-Object -First 1
     Write-Host ''
     Write-Host "  Job Tracker is updated ($current -> $updated) and running: http://localhost:$AppPort" -ForegroundColor Green
-    Write-Step 'If something is wrong with it, rollback.ps1 goes back to the previous version and its data.'
+    Write-Step 'If something is wrong with it, .\job-tracker rollback goes back to the previous version and its data.'
     Wait-BeforeClosing -NoPause:$NoPause
 } catch {
     Write-Problem $_.Exception.Message

@@ -49,7 +49,7 @@ try {
 
     Write-Host ''
     Write-Host "  Back on version $previous with the data from $($info['created']): http://localhost:$AppPort" -ForegroundColor Green
-    Write-Step 'The next update.ps1 brings the newest version again; wait for a fix if it was the broken one.'
+    Write-Step 'The next update brings the newest version again; wait for a fix if it was the broken one.'
     Wait-BeforeClosing -NoPause:$NoPause
 } catch {
     Write-Problem $_.Exception.Message
