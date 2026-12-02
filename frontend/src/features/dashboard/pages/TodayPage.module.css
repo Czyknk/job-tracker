@@ -29,9 +29,9 @@
 }
 
 /*
- * Two columns: Needs attention with Recent activity under it, Upcoming beside them, so both lists of what to do
- * are in view without scrolling. The second row takes what is left, so Upcoming spanning both rows never pushes
- * Recent activity down.
+ * Two columns: Needs attention and Upcoming side by side, so both lists of what to do are in view without
+ * scrolling, and Recent activity under the shorter of them (TodayPage measures them and sets data-activity). The
+ * second row takes what is left, so the column spanning both rows never pushes Recent activity down.
  */
 @media (min-width: 900px) {
   .grid {
@@ -40,6 +40,12 @@
     grid-template-areas:
       'attention upcoming'
       'activity upcoming';
+  }
+
+  .grid[data-activity='upcoming'] {
+    grid-template-areas:
+      'attention upcoming'
+      'attention activity';
   }
 }
 
