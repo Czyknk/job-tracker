@@ -6,6 +6,7 @@ import { ErrorState, LoadingState } from '../../../shared/ui/PageStates'
 import facts from '../../../shared/ui/DetailList.module.css'
 import { useAuth } from '../../auth/useAuth'
 import { deleteCompany, getCompany } from '../companyApi'
+import { CompanyApplications, CompanyContacts } from '../components/CompanyRelatedSections'
 import type { CompanyResponse } from '../companyTypes'
 
 export function CompanyDetailsPage() {
@@ -113,6 +114,9 @@ export function CompanyDetailsPage() {
               <dd>{company.notes || '-'}</dd>
             </div>
           </dl>
+
+          <CompanyApplications companyId={company.id} />
+          <CompanyContacts companyId={company.id} />
 
           {canWrite && (
             <button
