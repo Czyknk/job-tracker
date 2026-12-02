@@ -10,6 +10,7 @@ import type { ApplicationListItem } from '../../applications/applicationTypes'
 import { useAuth } from '../../auth/useAuth'
 import { listContacts } from '../../contacts/contactApi'
 import type { ContactResponse } from '../../contacts/contactTypes'
+import { newContactLink } from '../../contacts/newContactLink'
 import styles from './CompanyRelatedSections.module.css'
 
 /** How many applications the company page lists; the rest are one link away, in the filtered list. */
@@ -125,12 +126,19 @@ function initials(contact: ContactResponse): string {
 }
 
 /** The people at the company, as on the contacts page. */
-export function CompanyContacts({ companyId }: { companyId: number }) {
+export function CompanyContacts({ companyId, canWrite }: { companyId: number, canWrite: boolean }) {
   const load = useCallback((accessToken: string) => listContacts(accessToken, companyId), [companyId])
   const { data, error, retry } = useSectionData(load)
 
   return (
-    <RelatedSection id="company-contacts" title="Contacts" count={data?.length}>
+    <RelatedSection
+      id="company-contacts"
+      title="Contacts"
+      count={data?.length}
+      aside={canWrite && (
+        <Link to={newContactLink(companyId, `/companies/${companyId}`)}>Add contact</Link>
+      )}
+    >
       {error ? (
         <ErrorState message={error} onRetry={retry} />
       ) : !data ? (
