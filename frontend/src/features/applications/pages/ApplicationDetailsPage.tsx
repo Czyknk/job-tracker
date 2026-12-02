@@ -160,6 +160,7 @@ export function ApplicationDetailsPage() {
             canWrite={canWrite}
           />
           <CompanyContactsSection
+            companyId={application.companyId}
             companyName={application.companyName}
             contacts={details.contacts}
             canWrite={canWrite}

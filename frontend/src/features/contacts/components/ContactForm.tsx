@@ -5,6 +5,8 @@ import type { ContactRequest, ContactResponse } from '../contactTypes'
 interface ContactFormProps {
   contact?: ContactResponse
   companies: CompanyResponse[]
+  /** The company to start with for a new contact (opened from that company or one of its applications). */
+  presetCompanyId?: number
   submitting: boolean
   error: string
   onSubmit: (request: ContactRequest) => Promise<void>
@@ -15,13 +17,16 @@ interface ContactFormProps {
 export function ContactForm({
   contact,
   companies,
+  presetCompanyId,
   submitting,
   error,
   onSubmit,
   onCancel,
   readOnly,
 }: ContactFormProps) {
-  const [companyId, setCompanyId] = useState(contact?.companyId ?? companies[0]?.id ?? 0)
+  // A preset that is not among the companies (deleted meanwhile, a hand-edited link) falls back to the first one
+  const preset = companies.find((company) => company.id === presetCompanyId)?.id
+  const [companyId, setCompanyId] = useState(contact?.companyId ?? preset ?? companies[0]?.id ?? 0)
   const [firstName, setFirstName] = useState(contact?.firstName ?? '')
   const [lastName, setLastName] = useState(contact?.lastName ?? '')
   const [position, setPosition] = useState(contact?.position ?? '')

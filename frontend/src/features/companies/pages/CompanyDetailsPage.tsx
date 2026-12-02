@@ -119,7 +119,7 @@ export function CompanyDetailsPage() {
           />
 
           <CompanyApplications companyId={company.id} />
-          <CompanyContacts companyId={company.id} />
+          <CompanyContacts companyId={company.id} canWrite={canWrite} />
         </>
       )}
     </section>

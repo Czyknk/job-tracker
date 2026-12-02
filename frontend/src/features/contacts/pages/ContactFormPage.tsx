@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { problemMessage } from '../../../shared/api/http'
 import { PageHeader } from '../../../shared/layout/PageHeader'
 import { useAuth } from '../../auth/useAuth'
@@ -8,9 +8,14 @@ import type { CompanyResponse } from '../../companies/companyTypes'
 import { createContact, getContact, updateContact } from '../contactApi'
 import type { ContactRequest, ContactResponse } from '../contactTypes'
 import { ContactForm } from '../components/ContactForm'
+import { safeReturnTo } from '../newContactLink'
 
 export function ContactFormPage() {
   const { contactId } = useParams()
+  const [searchParams] = useSearchParams()
+  // Opened from a company or an application: that company is chosen, and saving or cancelling goes back there
+  const presetCompanyId = Number(searchParams.get('company')) || undefined
+  const returnTo = safeReturnTo(searchParams.get('returnTo'))
   const isEdit = contactId !== undefined
   const numericContactId = Number(contactId)
   const invalidId = isEdit && !Number.isInteger(numericContactId)
@@ -58,7 +63,7 @@ export function ContactFormPage() {
       const saved = isEdit
         ? await updateContact(numericContactId, request, accessToken)
         : await createContact(request, accessToken)
-      navigate(`/contacts/${saved.id}`)
+      navigate(returnTo ?? `/contacts/${saved.id}`)
     } catch (requestError) {
       setError(problemMessage(requestError, 'Unable to save the contact.'))
     } finally {
@@ -96,10 +101,11 @@ export function ContactFormPage() {
               key={contact?.id ?? 'new'}
               contact={contact}
               companies={companies}
+              presetCompanyId={presetCompanyId}
               submitting={submitting}
               error={error}
               onSubmit={handleSubmit}
-              onCancel={() => navigate(isEdit ? `/contacts/${numericContactId}` : '/contacts')}
+              onCancel={() => navigate(returnTo ?? (isEdit ? `/contacts/${numericContactId}` : '/contacts'))}
               readOnly={false}
             />
           )}
