@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { problemMessage } from '../../../shared/api/http'
 import { formatDayHeading, formatLongDate, formatTime, relativeTime, toIsoDate } from '../../../shared/dates'
@@ -27,6 +27,36 @@ const ATTENTION_GROUPS: { reason: AttentionReason, title: string, seeAll: string
   { reason: 'NOT_APPLIED_YET', title: 'Not applied yet', seeAll: '/applications?status=FOUND&sort=found' },
 ]
 
+/**
+ * Which of the two desktop columns is shorter, so Recent activity can fill the space under it instead of leaving a
+ * gap there. CSS cannot place an item by the height of other items, so a ResizeObserver measures them: their own
+ * content, since the grid aligns items to the top. Moving Recent activity changes neither height, so the choice does
+ * not flip back and forth. On a phone the grid has one column and the CSS ignores the answer.
+ */
+function useShorterColumn(
+  attention: RefObject<HTMLElement | null>,
+  upcoming: RefObject<HTMLElement | null>,
+  ready: boolean,
+): 'attention' | 'upcoming' {
+  const [shorter, setShorter] = useState<'attention' | 'upcoming'>('attention')
+
+  // Before paint, so the first frame already has Recent activity in its place
+  useLayoutEffect(() => {
+    const left = attention.current
+    const right = upcoming.current
+    if (!ready || !left || !right) return
+    const update = () => setShorter(right.offsetHeight < left.offsetHeight ? 'upcoming' : 'attention')
+    update()
+    const observer = new ResizeObserver(update)
+    // The border box is what offsetHeight measures (the default content box would miss a change of padding)
+    observer.observe(left, { box: 'border-box' })
+    observer.observe(right, { box: 'border-box' })
+    return () => observer.disconnect()
+  }, [attention, upcoming, ready])
+
+  return shorter
+}
+
 export function TodayPage() {
   const { accessToken, canWrite } = useAuth()
   const [dashboard, setDashboard] = useState<DashboardResponse | null>(null)
@@ -34,6 +64,9 @@ export function TodayPage() {
   const [reloadKey, setReloadKey] = useState(0)
   // Read once: the heading stays put while the page is open
   const [today] = useState(() => new Date())
+  const attentionRef = useRef<HTMLDivElement>(null)
+  const upcomingRef = useRef<HTMLDivElement>(null)
+  const activityUnder = useShorterColumn(attentionRef, upcomingRef, dashboard !== null)
 
   useEffect(() => {
     if (!accessToken) return
@@ -74,12 +107,13 @@ export function TodayPage() {
       ) : (
         <>
           <Pipeline counts={dashboard.activeByStatus} />
-          {/* What to do comes first: on a phone in this order; on a desktop Upcoming moves up beside Needs attention */}
-          <div className={styles.grid}>
-            <div className={styles.attention}>
+          {/* What to do comes first: on a phone in this order; on a desktop Upcoming moves up beside Needs attention,
+              and Recent activity goes under whichever of the two is shorter */}
+          <div className={styles.grid} data-activity={activityUnder}>
+            <div className={styles.attention} ref={attentionRef}>
               <NeedsAttention dashboard={dashboard} canWrite={canWrite} onChanged={refresh} />
             </div>
-            <div className={styles.upcoming}>
+            <div className={styles.upcoming} ref={upcomingRef}>
               <Upcoming items={dashboard.upcoming} />
             </div>
             <div className={styles.activityArea}>
