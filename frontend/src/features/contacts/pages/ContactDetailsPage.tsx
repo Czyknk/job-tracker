@@ -6,6 +6,7 @@ import { ErrorState, LoadingState } from '../../../shared/ui/PageStates'
 import facts from '../../../shared/ui/DetailList.module.css'
 import { useAuth } from '../../auth/useAuth'
 import { deleteContact, getContact } from '../contactApi'
+import { emailHref, phoneHref } from '../contactLinks'
 import type { ContactResponse } from '../contactTypes'
 
 export function ContactDetailsPage() {
@@ -97,8 +98,14 @@ export function ContactDetailsPage() {
 
           <dl className={facts.details}>
             <div><dt>Position</dt><dd>{contact.position || '-'}</dd></div>
-            <div><dt>Email</dt><dd>{contact.email || '-'}</dd></div>
-            <div><dt>Phone</dt><dd>{contact.phone || '-'}</dd></div>
+            <div>
+              <dt>Email</dt>
+              <dd>{contact.email ? <a href={emailHref(contact.email)}>{contact.email}</a> : '-'}</dd>
+            </div>
+            <div>
+              <dt>Phone</dt>
+              <dd>{contact.phone ? <a href={phoneHref(contact.phone)}>{contact.phone}</a> : '-'}</dd>
+            </div>
             <div>
               <dt>LinkedIn</dt>
               <dd>
