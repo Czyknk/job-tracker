@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { DOCUMENT_TYPE_LABELS, optionsOf } from '../../../shared/labels'
+import { formatFileSize, MAX_UPLOAD_MB } from '../documentFormat'
 import type { DocumentType } from '../documentTypes'
 
 interface DocumentUploadFormProps {
@@ -23,10 +24,24 @@ export function DocumentUploadForm({
   const [file, setFile] = useState<File | null>(null)
   const [name, setName] = useState('')
   const [type, setType] = useState<DocumentType>('CV')
+  const [fileError, setFileError] = useState('')
+
+  // A file over the limit is refused here, before it is sent: the server would refuse it only after the upload
+  function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
+    const selected = event.target.files?.[0] ?? null
+    const tooLarge = selected !== null && selected.size > MAX_UPLOAD_MB * 1024 * 1024
+    const message = tooLarge
+      ? `This file is ${formatFileSize(selected.size)}; the limit is ${MAX_UPLOAD_MB} MB.`
+      : ''
+    // The browser then blocks the form's submission and points at the field, like for any other invalid value
+    event.target.setCustomValidity(message)
+    setFileError(message)
+    setFile(selected)
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!file) return
+    if (!file || fileError) return
     await onSubmit(file, name.trim(), type)
   }
 
@@ -39,8 +54,13 @@ export function DocumentUploadForm({
         <input
           type="file"
           required
-          onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+          onChange={handleFileChange}
+          aria-describedby="upload-file-limit"
+          aria-invalid={fileError ? true : undefined}
         />
+        {fileError
+          ? <span id="upload-file-limit" className="field-error" role="alert">{fileError}</span>
+          : <span id="upload-file-limit" className="field-hint">Up to {MAX_UPLOAD_MB} MB</span>}
       </label>
 
       <div className="form-grid">
