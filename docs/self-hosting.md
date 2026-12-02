@@ -98,7 +98,8 @@ which version is running.
 1. **Let the phone in**, once:
    - **Windows:** answer yes when `setup` asks. It needs administrator rights and opens port 8081 on private (home)
      networks only. Your home Wi-Fi must be a **private network**: Settings > Network & internet > Wi-Fi > your network
-     > Network profile type: Private.
+     > Network profile type: Private. If Windows asked whether Docker Desktop may use the network and you allowed public
+     networks, the app is reachable on them too: change it in Windows Security > Firewall > Allow an app.
    - **Linux:** Docker opens the port itself, past firewalls such as ufw or firewalld. That also means any network you
      join can reach the app (a café, a hotel): stop it with `./job-tracker stop` on networks you do not trust.
 
@@ -109,10 +110,16 @@ which version is running.
    Home Screen). You stay signed in for 30 days (`SESSION_TTL` in `.env`).
 
 The browser marks the address as "Not secure" because it is plain HTTP. Within your home Wi-Fi, with your own devices,
-that is acceptable; outside it, the app is not reachable at all.
+that is acceptable.
 
 The router may give the computer a different address after a while. To keep it, reserve the address for the computer in
 the router's settings (often called "DHCP reservation" or "static lease").
+
+## Away from home (optional)
+
+Use a VPN, and open the browser app at the computer's address in that network. On Windows, if the page does not load, the VPN's network may be a public one, which the firewall rule from `setup` does not cover.
+
+Installing it as an app, rather than a home screen shortcut, needs HTTPS. Some VPNs can provide it, or a reverse proxy with your own domain; the app works behind either without changes.
 
 ## Backups
 
