@@ -205,7 +205,9 @@
   font-weight: var(--font-weight-semibold);
 }
 
+/* A container: its rows follow the width of the column they are in, not the width of the screen */
 .list {
+  container-type: inline-size;
   margin: 0;
   list-style: none;
   padding: 0;
@@ -215,10 +217,14 @@
   border-top: 1px solid var(--border-subtle);
 }
 
-/* The title wraps in its own column, so the cue and the action stay in one column on the right */
+/*
+ * Attention rows. In a narrow column (half of a desktop, a phone) the title takes the whole width and the cue and
+ * the action go on a line under it, the cue on the left and the action on the right: beside them, a long title
+ * would be squeezed into a few words per line. With room, all of it stays on one line.
+ */
 .row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
   gap: var(--space-1) var(--space-4);
   padding: var(--space-2) 0;
@@ -248,8 +254,19 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   gap: var(--space-2) var(--space-3);
+}
+
+/* After .row and .side, so these win over them (a container query adds no specificity) */
+@container (min-width: 640px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .side {
+    justify-content: flex-end;
+  }
 }
 
 .cue {
@@ -268,13 +285,6 @@
 .row.upcomingRow {
   grid-template-columns: auto minmax(0, 1fr);
   align-items: baseline;
-}
-
-/* On a phone the cue and the action go under the title, still aligned to the right */
-@media (max-width: 560px) {
-  .row {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 .time {
