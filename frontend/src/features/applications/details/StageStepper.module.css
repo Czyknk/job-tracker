@@ -2,6 +2,7 @@
   display: grid;
   gap: var(--space-3);
   margin: var(--space-4) 0;
+  container-type: inline-size;
 }
 
 .phases {
@@ -93,6 +94,44 @@
 .skipped .label {
   color: var(--text-subtle);
   text-decoration: line-through;
+}
+
+/*
+ * Too narrow for five labelled phases (a phone): the phases share the width and only the current one keeps its
+ * label, so the whole line fits without scrolling sideways. The markers still show what is done, current and to
+ * come, and the other labels stay for screen readers (hidden the way .visually-hidden hides).
+ */
+@container (max-width: 460px) {
+  /* The column as wide as the phase, not as its content: a wider label or outcome chip spills over its
+     neighbours' (hidden) labels instead of widening the line */
+  .phase {
+    flex: 1 1 0;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+
+  .phase:not(.current) .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* The one label may be wider than its share: it uses the room of the hidden ones beside it */
+  .current .label {
+    white-space: nowrap;
+  }
+
+  /* At the ends it grows inwards, so it does not run past the edge */
+  .phase:first-child > :nth-child(2) {
+    justify-self: start;
+  }
+
+  .phase:last-child > :nth-child(2) {
+    justify-self: end;
+  }
 }
 
 /* The interview stages as they happened */
