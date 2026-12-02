@@ -142,137 +142,146 @@ export function ApplicationForm({
     <form className="application-form" onSubmit={handleSubmit}>
       {error && <p className="form-error" role="alert">{error}</p>}
 
-      <div className="form-grid">
-        <div>
-          <CompanyCombobox
-            label="Company"
-            value={company}
-            onChange={(value) => {
-              setCompany(value)
-              setCompanyError('')
-            }}
-            required
-            allowCreate={!application}
-            disabled={readOnly}
-          />
-          {companyError && <p className="field-error" role="alert">{companyError}</p>}
+      {/* Sections in the order the information usually arrives: the offer, its dates, pay, what is next, the text */}
+      <fieldset className="form-section">
+        <legend>Offer</legend>
+        <div className="form-grid">
+          <div>
+            <CompanyCombobox
+              label="Company"
+              value={company}
+              onChange={(value) => {
+                setCompany(value)
+                setCompanyError('')
+              }}
+              required
+              allowCreate={!application}
+              disabled={readOnly}
+            />
+            {companyError && <p className="field-error" role="alert">{companyError}</p>}
+          </div>
+
+          <label>
+            Position
+            <input
+              value={position}
+              onChange={(event) => setPosition(event.target.value)}
+              required
+              maxLength={255}
+              disabled={readOnly}
+            />
+          </label>
+
+          <label>
+            Offer URL
+            <input
+              type="url"
+              value={offerUrl}
+              onChange={(event) => setOfferUrl(event.target.value)}
+              maxLength={1000}
+              disabled={readOnly}
+            />
+          </label>
+
+          <label>
+            Source
+            <select
+              value={source}
+              onChange={(event) => setSource(event.target.value as JobSource)}
+              disabled={readOnly}
+            >
+              {jobSources.map((item) => <option key={item} value={item}>{JOB_SOURCE_LABELS[item]}</option>)}
+            </select>
+          </label>
+
+          <label>
+            Location
+            <input
+              value={location}
+              onChange={(event) => setLocation(event.target.value)}
+              maxLength={255}
+              disabled={readOnly}
+            />
+          </label>
+
+          <label>
+            Work mode
+            <select
+              value={workMode}
+              onChange={(event) => setWorkMode(event.target.value as WorkMode | '')}
+              disabled={readOnly}
+            >
+              <option value="">Not set</option>
+              {workModes.map((item) => <option key={item} value={item}>{WORK_MODE_LABELS[item]}</option>)}
+            </select>
+          </label>
+
+          <label>
+            Employment type
+            <select
+              value={employmentType}
+              onChange={(event) => setEmploymentType(event.target.value as EmploymentType | '')}
+              disabled={readOnly}
+            >
+              <option value="">Not set</option>
+              {employmentTypes.map((item) => (
+                <option key={item} value={item}>{EMPLOYMENT_TYPE_LABELS[item]}</option>
+              ))}
+            </select>
+          </label>
+
+          <label>
+            Seniority
+            <select
+              value={seniorityLevel}
+              onChange={(event) => setSeniorityLevel(event.target.value as SeniorityLevel | '')}
+              disabled={readOnly}
+            >
+              <option value="">Not set</option>
+              {seniorityLevels.map((item) => <option key={item} value={item}>{SENIORITY_LABELS[item]}</option>)}
+            </select>
+          </label>
         </div>
+      </fieldset>
 
-        <label>
-          Position
-          <input
-            value={position}
-            onChange={(event) => setPosition(event.target.value)}
-            required
-            maxLength={255}
-            disabled={readOnly}
-          />
-        </label>
+      <fieldset className="form-section">
+        <legend>Dates</legend>
+        <div className="form-grid">
+          <label>
+            Date found
+            <input
+              type="date"
+              value={dateFound}
+              onChange={(event) => setDateFound(event.target.value)}
+              required
+              disabled={readOnly}
+            />
+          </label>
 
-        <label>
-          Source
-          <select
-            value={source}
-            onChange={(event) => setSource(event.target.value as JobSource)}
-            disabled={readOnly}
-          >
-            {jobSources.map((item) => <option key={item} value={item}>{JOB_SOURCE_LABELS[item]}</option>)}
-          </select>
-        </label>
+          <label>
+            Date applied
+            <input
+              type="date"
+              value={dateApplied}
+              onChange={(event) => setDateApplied(event.target.value)}
+              disabled={readOnly}
+            />
+          </label>
 
-        <label>
-          Location
-          <input
-            value={location}
-            onChange={(event) => setLocation(event.target.value)}
-            maxLength={255}
-            disabled={readOnly}
-          />
-        </label>
+          <label>
+            Deadline
+            <input
+              type="date"
+              value={deadline}
+              onChange={(event) => setDeadline(event.target.value)}
+              disabled={readOnly}
+            />
+          </label>
+        </div>
+      </fieldset>
 
-        <label>
-          Work mode
-          <select
-            value={workMode}
-            onChange={(event) => setWorkMode(event.target.value as WorkMode | '')}
-            disabled={readOnly}
-          >
-            <option value="">Not set</option>
-            {workModes.map((item) => <option key={item} value={item}>{WORK_MODE_LABELS[item]}</option>)}
-          </select>
-        </label>
-
-        <label>
-          Employment type
-          <select
-            value={employmentType}
-            onChange={(event) => setEmploymentType(event.target.value as EmploymentType | '')}
-            disabled={readOnly}
-          >
-            <option value="">Not set</option>
-            {employmentTypes.map((item) => (
-              <option key={item} value={item}>{EMPLOYMENT_TYPE_LABELS[item]}</option>
-            ))}
-          </select>
-        </label>
-
-        <label>
-          Seniority
-          <select
-            value={seniorityLevel}
-            onChange={(event) => setSeniorityLevel(event.target.value as SeniorityLevel | '')}
-            disabled={readOnly}
-          >
-            <option value="">Not set</option>
-            {seniorityLevels.map((item) => <option key={item} value={item}>{SENIORITY_LABELS[item]}</option>)}
-          </select>
-        </label>
-
-        <label>
-          Offer URL
-          <input
-            type="url"
-            value={offerUrl}
-            onChange={(event) => setOfferUrl(event.target.value)}
-            maxLength={1000}
-            disabled={readOnly}
-          />
-        </label>
-
-        <label>
-          Date found
-          <input
-            type="date"
-            value={dateFound}
-            onChange={(event) => setDateFound(event.target.value)}
-            required
-            disabled={readOnly}
-          />
-        </label>
-
-        <label>
-          Date applied
-          <input
-            type="date"
-            value={dateApplied}
-            onChange={(event) => setDateApplied(event.target.value)}
-            disabled={readOnly}
-          />
-        </label>
-
-        <label>
-          Deadline
-          <input
-            type="date"
-            value={deadline}
-            onChange={(event) => setDeadline(event.target.value)}
-            disabled={readOnly}
-          />
-        </label>
-      </div>
-
-      <fieldset className="salary-fields">
-        <legend>Salary range</legend>
+      <fieldset className="form-section">
+        <legend>Salary</legend>
         <div className="form-grid">
           <label>
             Minimum
@@ -335,7 +344,7 @@ export function ApplicationForm({
         </div>
       </fieldset>
 
-      <fieldset className="salary-fields">
+      <fieldset className="form-section">
         <legend>Next step</legend>
         <div className="form-grid">
           <label>
@@ -364,25 +373,28 @@ export function ApplicationForm({
         </div>
       </fieldset>
 
-      <label>
-        Job description
-        <textarea
-          value={rawDescription}
-          onChange={(event) => setRawDescription(event.target.value)}
-          rows={8}
-          disabled={readOnly}
-        />
-      </label>
+      <fieldset className="form-section">
+        <legend>Description and notes</legend>
+        <label>
+          Job description
+          <textarea
+            value={rawDescription}
+            onChange={(event) => setRawDescription(event.target.value)}
+            rows={8}
+            disabled={readOnly}
+          />
+        </label>
 
-      <label>
-        Notes
-        <textarea
-          value={notes}
-          onChange={(event) => setNotes(event.target.value)}
-          rows={5}
-          disabled={readOnly}
-        />
-      </label>
+        <label>
+          Notes
+          <textarea
+            value={notes}
+            onChange={(event) => setNotes(event.target.value)}
+            rows={5}
+            disabled={readOnly}
+          />
+        </label>
+      </fieldset>
 
       <div className="form-actions">
         <button type="button" className="button-secondary" onClick={onCancel}>
