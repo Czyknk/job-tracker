@@ -56,6 +56,12 @@ is updated with one command; you never edit it. That keeps unfinished changes an
    openssl rand -base64 32
    ```
 
+   Avoid `$` in the values (a password from a password manager may have one). Docker Compose reads `$NAME` in `.env`
+   as a variable and puts an empty text in its place, with a warning `The "NAME" variable is not set`. The values made
+   above never contain `$`. If a value already in use has one, delete just `$NAME` from it: that removes the warning
+   and leaves the value the app gets unchanged. Escaping it (`$$`) or quoting it would change the value, which the
+   database and the storage do not accept once set.
+
 3. **Set it up once:** `.\job-tracker setup` on Windows, `./job-tracker setup` on Linux. It does the following:
 
    | | Windows | Linux |
