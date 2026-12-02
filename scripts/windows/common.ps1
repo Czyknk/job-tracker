@@ -202,8 +202,15 @@ function New-Backup([string] $Root, [string] $Reason) {
     Invoke-Compose up -d --wait db minio
 
     $folder = Join-Path $Root ('job-tracker_' + (Get-Date -Format 'yyyy-MM-dd_HHmmss'))
-    New-Item -ItemType Directory -Force -Path $folder | Out-Null
     try {
+        New-Item -ItemType Directory -Force -Path $folder | Out-Null
+        # Controlled folder access (Windows Security) blocks new folders in Documents and Desktop without an error,
+        # so the folder is checked here, before Docker fails on it with a less helpful message
+        if (-not (Test-Path -LiteralPath $folder)) {
+            throw ("Could not create the backup folder $folder. If Controlled folder access is on in Windows " +
+                'Security, it blocks Documents and Desktop: set BACKUP_DIR in .env to a folder outside them, ' +
+                'for example C:\Users\<you>\OneDrive\Job Tracker backups.')
+        }
         Write-Step 'Backing up the database...'
         Invoke-Compose exec -T db sh -c 'pg_dump -U $POSTGRES_USER -d $POSTGRES_DB -Fc -f /tmp/job-tracker.dump'
         Invoke-Compose cp db:/tmp/job-tracker.dump (Join-Path $folder 'database.dump')
