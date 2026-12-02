@@ -4,6 +4,7 @@ import { formatDateTime, fromDateTimeLocal, relativeTime, toDateTimeLocal } from
 import { isFinalStatus, RECRUITMENT_STATUSES, STATUS_META, statusLabel } from '../../../shared/status/status'
 import { StatusBadge } from '../../../shared/status/StatusBadge'
 import { ActionMenu } from '../../../shared/ui/ActionMenu'
+import { useConfirm } from '../../../shared/ui/useConfirm'
 import { useAuth } from '../../auth/useAuth'
 import type { ContactResponse } from '../../contacts/contactTypes'
 import {
@@ -31,6 +32,7 @@ interface PipelineSectionProps {
  */
 export function PipelineSection({ application, history, contacts, canWrite, onChanged }: PipelineSectionProps) {
   const { accessToken } = useAuth()
+  const confirm = useConfirm()
   const [error, setError] = useState('')
   const [editingId, setEditingId] = useState<number | null>(null)
   const [editingStatus, setEditingStatus] = useState<RecruitmentStatus>('FOUND')
@@ -102,7 +104,14 @@ export function PipelineSection({ application, history, contacts, canWrite, onCh
   async function deleteEntry(entry: StatusHistoryResponse) {
     if (!accessToken) return
     const entryName = `${statusLabel(entry.status)} (${formatDateTime(entry.changedAt)})`
-    if (!window.confirm(`Remove the ${entryName} entry from the history? This cannot be undone.`)) return
+    const confirmed = await confirm({
+      title: `Remove the ${entryName} entry?`,
+      message: 'It is removed from the history, and the current status follows the entries that are left. '
+        + 'This cannot be undone.',
+      confirmLabel: 'Remove entry',
+      danger: true,
+    })
+    if (!confirmed) return
     setError('')
     try {
       await deleteHistoryEntry(application.id, entry.id, accessToken)
