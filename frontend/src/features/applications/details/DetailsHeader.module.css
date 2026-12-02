@@ -34,10 +34,12 @@
   overflow-wrap: anywhere;
 }
 
+/* A little more room above the chips than between the company and the title, so they do not touch the title */
 .badges {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1);
+  margin-top: var(--space-1);
 }
 
 .actions {

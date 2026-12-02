@@ -2,6 +2,7 @@
   display: grid;
   gap: var(--space-4);
   margin-top: var(--space-4);
+  container-type: inline-size;
 }
 
 .offer {
@@ -35,6 +36,16 @@
   border-radius: var(--radius-md);
   background: var(--surface-muted);
   padding: var(--space-2) var(--space-3);
+}
+
+/*
+ * "12,000–16,000 PLN per month · net" reads on one or two lines instead of three. Only when the grid has two
+ * columns (2 × 140px and the gap): in a single column, span 2 would add a column past the edge.
+ */
+@container (min-width: 288px) {
+  .fact.wide {
+    grid-column: span 2;
+  }
 }
 
 .fact dt {

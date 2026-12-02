@@ -21,6 +21,8 @@ const LONG_DESCRIPTION = 600
 interface Fact {
   label: string
   value: ReactNode
+  /** Two columns wide: a value that would otherwise wrap over three lines (the salary with its period and type) */
+  wide?: boolean
 }
 
 /** "pracuj.pl" from a full offer URL; the whole URL if it cannot be read. */
@@ -58,12 +60,12 @@ export function OverviewSection({
 
   const facts: Fact[] = []
   const missing: string[] = []
-  function add(label: string, value: ReactNode | null | undefined) {
+  function add(label: string, value: ReactNode | null | undefined, wide = false) {
     if (value === null || value === undefined || value === '') missing.push(label.toLowerCase())
-    else facts.push({ label, value })
+    else facts.push({ label, value, wide })
   }
 
-  add('Salary', salary)
+  add('Salary', salary, true)
   add('Location', application.location)
   add('Work mode', application.workMode && WORK_MODE_LABELS[application.workMode])
   add('Employment', application.employmentType && EMPLOYMENT_TYPE_LABELS[application.employmentType])
@@ -87,7 +89,7 @@ export function OverviewSection({
 
       <dl className={styles.facts}>
         {facts.map((fact) => (
-          <div key={fact.label} className={styles.fact}>
+          <div key={fact.label} className={fact.wide ? `${styles.fact} ${styles.wide}` : styles.fact}>
             <dt>{fact.label}</dt>
             <dd>{fact.value}</dd>
           </div>
