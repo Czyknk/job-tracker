@@ -32,11 +32,6 @@
   width: auto;
 }
 
-.list {
-  display: grid;
-  gap: var(--space-3);
-}
-
 @media (max-width: 520px) {
   .typeFilter {
     flex: 1 1 100%;

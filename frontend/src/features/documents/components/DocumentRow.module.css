@@ -1,23 +1,30 @@
+/*
+ * The documents of the library or of an application: one bordered block, rows divided by hairlines, as in the
+ * application, company and contact lists. No overflow: hidden, which would cut off a row's "⋯" menu.
+ */
+.list {
+  display: grid;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.list > * + * {
+  border-top: 1px solid var(--border-subtle);
+}
+
 .row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
   gap: var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface);
   padding: var(--space-3) var(--space-4);
 }
 
 .row:focus-visible {
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 
-/* Archived documents stay readable but step back */
-.row[data-archived] {
-  border-style: dashed;
-  background: var(--surface-muted);
-}
+/* Archived documents stay readable but step back: muted text and the "Archived" chip */
 
 .row[data-archived] .name,
 .row[data-archived] .meta {

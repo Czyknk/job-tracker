@@ -3,11 +3,6 @@
   color: var(--text-muted);
 }
 
-.list {
-  display: grid;
-  gap: var(--space-3);
-}
-
 /* Label above, then the select and the button side by side */
 .attach {
   display: grid;
