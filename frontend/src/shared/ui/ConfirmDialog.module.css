@@ -1,0 +1,13 @@
+/* A short question: narrower than the form dialogs */
+.dialog {
+  width: min(440px, calc(100% - 24px));
+}
+
+.title {
+  font-size: var(--font-size-lg);
+}
+
+.message {
+  margin: var(--space-2) 0 0;
+  color: var(--text-secondary);
+}

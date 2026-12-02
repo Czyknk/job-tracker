@@ -5,6 +5,7 @@ import { PageHeader } from '../../../shared/layout/PageHeader'
 import { ErrorState, LoadingState } from '../../../shared/ui/PageStates'
 import { ActionMenu } from '../../../shared/ui/ActionMenu'
 import { DetailFacts } from '../../../shared/ui/DetailFacts'
+import { useConfirm } from '../../../shared/ui/useConfirm'
 import { useAuth } from '../../auth/useAuth'
 import { deleteCompany, getCompany } from '../companyApi'
 import { CompanyApplications, CompanyContacts } from '../components/CompanyRelatedSections'
@@ -14,6 +15,7 @@ export function CompanyDetailsPage() {
   const { companyId } = useParams()
   const numericCompanyId = Number(companyId)
   const { accessToken, canWrite } = useAuth()
+  const confirm = useConfirm()
   const navigate = useNavigate()
   const [company, setCompany] = useState<CompanyResponse | null>(null)
   const [loading, setLoading] = useState(true)
@@ -53,7 +55,13 @@ export function CompanyDetailsPage() {
   async function handleDelete() {
     if (!accessToken || !company) return
     // The database deletes the contacts with the company; a company with applications is refused by the server
-    if (!window.confirm(`Delete "${company.name}" and its contacts? This cannot be undone.`)) return
+    const confirmed = await confirm({
+      title: `Delete "${company.name}"?`,
+      message: 'Its contacts are deleted with it. This cannot be undone.',
+      confirmLabel: 'Delete company',
+      danger: true,
+    })
+    if (!confirmed) return
 
     setDeleting(true)
     setError('')

@@ -5,6 +5,7 @@ import { PageHeader } from '../../../shared/layout/PageHeader'
 import { ErrorState, LoadingState } from '../../../shared/ui/PageStates'
 import { ActionMenu } from '../../../shared/ui/ActionMenu'
 import { DetailFacts } from '../../../shared/ui/DetailFacts'
+import { useConfirm } from '../../../shared/ui/useConfirm'
 import { useAuth } from '../../auth/useAuth'
 import { deleteContact, getContact } from '../contactApi'
 import { emailHref, phoneHref } from '../contactLinks'
@@ -15,6 +16,7 @@ export function ContactDetailsPage() {
   const numericContactId = Number(contactId)
   const invalidId = !Number.isInteger(numericContactId)
   const { accessToken, canWrite } = useAuth()
+  const confirm = useConfirm()
   const navigate = useNavigate()
   const [contact, setContact] = useState<ContactResponse | null>(null)
   const [loading, setLoading] = useState(!invalidId)
@@ -53,7 +55,13 @@ export function ContactDetailsPage() {
     if (!accessToken || !contact) return
     const name = `${contact.firstName} ${contact.lastName ?? ''}`.trim()
     // The database also removes the person from the pipeline entries they were linked to
-    if (!window.confirm(`Delete "${name}"? They are also removed from the pipeline entries they were linked to.`)) return
+    const confirmed = await confirm({
+      title: `Delete "${name}"?`,
+      message: 'They are also removed from the pipeline entries they were linked to. This cannot be undone.',
+      confirmLabel: 'Delete contact',
+      danger: true,
+    })
+    if (!confirmed) return
     setDeleting(true)
     setError('')
     try {

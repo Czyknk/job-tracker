@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { problemMessage } from '../../../shared/api/http'
 import { formatDateTime } from '../../../shared/dates'
 import { useToast } from '../../../shared/ui/useToast'
+import { useConfirm } from '../../../shared/ui/useConfirm'
 import { useAuth } from '../../auth/useAuth'
 import {
   deleteOfferSummary,
@@ -30,6 +31,7 @@ export interface SummaryVersions {
 export function useSummaryVersions(details: ApplicationDetails): SummaryVersions {
   const { accessToken } = useAuth()
   const toast = useToast()
+  const confirm = useConfirm()
   const [busyId, setBusyId] = useState<number | null>(null)
   const { application, summaries, setSummaries } = details
   const current = summaries.find((summary) => summary.pinned) ?? summaries[0] ?? null
@@ -75,11 +77,14 @@ export function useSummaryVersions(details: ApplicationDetails): SummaryVersions
     }, 'Unable to unpin the summary.')
   }
 
-  function remove(summary: OfferSummaryResponse) {
+  async function remove(summary: OfferSummaryResponse) {
     if (!accessToken || !application) return
-    const confirmed = window.confirm(
-      `Delete the summary version from ${formatDateTime(summary.generatedAt)}? This cannot be undone.`,
-    )
+    const confirmed = await confirm({
+      title: `Delete the summary from ${formatDateTime(summary.generatedAt)}?`,
+      message: 'This version is deleted; the other versions stay. This cannot be undone.',
+      confirmLabel: 'Delete version',
+      danger: true,
+    })
     if (!confirmed) return
     void run(summary, async () => {
       await deleteOfferSummary(application.id, summary.id, accessToken)

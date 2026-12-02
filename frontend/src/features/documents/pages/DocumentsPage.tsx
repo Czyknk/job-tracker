@@ -4,6 +4,7 @@ import { DOCUMENT_TYPE_LABELS, optionsOf } from '../../../shared/labels'
 import { PageHeader } from '../../../shared/layout/PageHeader'
 import { EmptyState, ErrorState, LoadingState } from '../../../shared/ui/PageStates'
 import { useToast } from '../../../shared/ui/useToast'
+import { useConfirm } from '../../../shared/ui/useConfirm'
 import { useAuth } from '../../auth/useAuth'
 import { DocumentLibraryItem } from '../components/DocumentLibraryItem'
 import rows from '../components/DocumentRow.module.css'
@@ -21,6 +22,7 @@ import styles from './DocumentsPage.module.css'
 
 export function DocumentsPage() {
   const { accessToken, canWrite } = useAuth()
+  const confirm = useConfirm()
   const toast = useToast()
   const [documents, setDocuments] = useState<DocumentResponse[]>([])
   const [type, setType] = useState<DocumentType | ''>('')
@@ -133,7 +135,13 @@ export function DocumentsPage() {
 
   async function handleDelete(document: DocumentResponse) {
     if (!accessToken) return
-    if (!window.confirm(`Delete "${document.name}"? This cannot be undone.`)) return
+    const confirmed = await confirm({
+      title: `Delete "${document.name}"?`,
+      message: 'The document and its file are deleted. This cannot be undone.',
+      confirmLabel: 'Delete document',
+      danger: true,
+    })
+    if (!confirmed) return
 
     try {
       await deleteDocument(document.id, accessToken)

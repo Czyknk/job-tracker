@@ -4,6 +4,7 @@ import { isNotFound, problemMessage } from '../../../shared/api/http'
 import { ErrorState, LoadingState } from '../../../shared/ui/PageStates'
 import { Tabs, type TabItem } from '../../../shared/ui/Tabs'
 import { useMediaQuery } from '../../../shared/ui/useMediaQuery'
+import { useConfirm } from '../../../shared/ui/useConfirm'
 import { useAuth } from '../../auth/useAuth'
 import { archiveApplication, deleteApplication, unarchiveApplication } from '../applicationApi'
 import { NextStepDialog } from '../components/NextStepDialog'
@@ -35,6 +36,7 @@ export function ApplicationDetailsPage() {
   const numericApplicationId = Number(applicationId)
   const invalidId = !Number.isInteger(numericApplicationId)
   const { accessToken, canWrite } = useAuth()
+  const confirm = useConfirm()
   const navigate = useNavigate()
   const location = useLocation()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -85,7 +87,15 @@ export function ApplicationDetailsPage() {
 
   async function handleDelete() {
     if (!accessToken || !application) return
-    if (!window.confirm(`Delete "${application.position}"?`)) return
+    const confirmed = await confirm({
+      title: `Delete "${application.position}"?`,
+      // The database deletes the history and summaries with it; documents only lose the link and stay in the library
+      message: 'Its history, notes and summaries go with it; attached documents stay in the library. This cannot '
+        + 'be undone. To keep it out of the way instead, archive it.',
+      confirmLabel: 'Delete application',
+      danger: true,
+    })
+    if (!confirmed) return
 
     setDeleting(true)
     setError('')

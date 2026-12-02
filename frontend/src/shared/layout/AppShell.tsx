@@ -5,6 +5,7 @@ import { useQuickAdd } from '../../features/applications/quickAdd/useQuickAdd'
 import { IS_STATIC_DEMO, resetDemoData } from '../../demo/demoMode'
 import { useAuth } from '../../features/auth/useAuth'
 import { SHELL_LABELS } from '../labels'
+import { ConfirmProvider } from '../ui/ConfirmProvider'
 import { ToastProvider } from '../ui/ToastProvider'
 import styles from './AppShell.module.css'
 import { NavIcon } from './NavIcon'
@@ -17,9 +18,11 @@ import { PRIMARY_NAV, SECONDARY_NAV, type NavItem } from './navigation'
 export function AppShell() {
   return (
     <ToastProvider>
-      <QuickAddProvider>
-        <ShellLayout />
-      </QuickAddProvider>
+      <ConfirmProvider>
+        <QuickAddProvider>
+          <ShellLayout />
+        </QuickAddProvider>
+      </ConfirmProvider>
     </ToastProvider>
   )
 }
