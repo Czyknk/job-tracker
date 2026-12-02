@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { isNotFound, problemMessage } from '../../../shared/api/http'
 import { PageHeader } from '../../../shared/layout/PageHeader'
 import { ErrorState, LoadingState } from '../../../shared/ui/PageStates'
-import facts from '../../../shared/ui/DetailList.module.css'
+import { DetailFacts } from '../../../shared/ui/DetailFacts'
 import { useAuth } from '../../auth/useAuth'
 import { deleteCompany, getCompany } from '../companyApi'
 import { CompanyApplications, CompanyContacts } from '../components/CompanyRelatedSections'
@@ -96,24 +96,18 @@ export function CompanyDetailsPage() {
             )}
           />
 
-          <dl className={facts.details}>
-            <div>
-              <dt>Industry</dt>
-              <dd>{company.industry || '-'}</dd>
-            </div>
-            <div>
-              <dt>Website</dt>
-              <dd>
-                {company.website
-                  ? <a href={company.website} target="_blank" rel="noreferrer">{company.website}</a>
-                  : '-'}
-              </dd>
-            </div>
-            <div>
-              <dt>Notes</dt>
-              <dd>{company.notes || '-'}</dd>
-            </div>
-          </dl>
+          <DetailFacts
+            editTo={canWrite ? `/companies/${company.id}/edit` : undefined}
+            facts={[
+              { label: 'Industry', value: company.industry },
+              {
+                label: 'Website',
+                value: company.website
+                  && <a href={company.website} target="_blank" rel="noreferrer">{company.website}</a>,
+              },
+              { label: 'Notes', value: company.notes },
+            ]}
+          />
 
           <CompanyApplications companyId={company.id} />
           <CompanyContacts companyId={company.id} />

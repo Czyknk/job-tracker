@@ -23,6 +23,17 @@
   white-space: pre-wrap;
 }
 
+/* The facts that are not set, named in one quiet line under the list */
+.missing {
+  margin: calc(-1 * var(--space-2)) 0 var(--space-5);
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.missing a {
+  color: var(--accent);
+}
+
 @media (max-width: 640px) {
   .details > div {
     grid-template-columns: minmax(0, 1fr);
