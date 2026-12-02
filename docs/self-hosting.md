@@ -172,6 +172,9 @@ If you started using the app from another folder (for example the one you develo
   docker compose restart app
   ```
 
+- **A backup fails with "Could not create the backup folder"**: the backup folder cannot be written to. On Windows,
+  ransomware protection (Controlled folder access) blocks Documents and Desktop. Set `BACKUP_DIR` in `.env` to
+  another folder.
 - **Docker is not running** (Linux): `start` offers to run `sudo systemctl start docker`. A permission error on the
   Docker socket means you are not in the `docker` group yet, or have not logged in again since joining it.
 - **The phone cannot connect**: check that the app runs on the computer and the phone is on the same Wi-Fi. On Windows,
