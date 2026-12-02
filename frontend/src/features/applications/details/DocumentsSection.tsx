@@ -6,6 +6,7 @@ import { useToast } from '../../../shared/ui/useToast'
 import { useAuth } from '../../auth/useAuth'
 import { attachDocument, detachDocument } from '../../documents/applicationDocumentApi'
 import { DocumentRow } from '../../documents/components/DocumentRow'
+import rows from '../../documents/components/DocumentRow.module.css'
 import { downloadDocument } from '../../documents/documentApi'
 import { newestFirst } from '../../documents/documentChoice'
 import type { DocumentResponse } from '../../documents/documentTypes'
@@ -104,7 +105,7 @@ export function DocumentsSection({
       {applicationDocuments.length === 0 ? (
         <p className={styles.empty}>No documents are attached to this application.</p>
       ) : (
-        <div className={styles.list}>
+        <div className={rows.list}>
           {applicationDocuments.map((document) => (
             <DocumentRow key={document.id} document={document} actions={actionsFor(document)} />
           ))}

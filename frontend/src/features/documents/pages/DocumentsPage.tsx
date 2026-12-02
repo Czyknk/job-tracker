@@ -6,6 +6,7 @@ import { EmptyState, ErrorState, LoadingState } from '../../../shared/ui/PageSta
 import { useToast } from '../../../shared/ui/useToast'
 import { useAuth } from '../../auth/useAuth'
 import { DocumentLibraryItem } from '../components/DocumentLibraryItem'
+import rows from '../components/DocumentRow.module.css'
 import { DocumentUploadForm } from '../components/DocumentUploadForm'
 import {
   deleteDocument,
@@ -223,7 +224,7 @@ export function DocumentsPage() {
           />
         )
       ) : (
-        <div className={styles.list}>
+        <div className={rows.list}>
           {documents.map((document) => (
             <DocumentLibraryItem
               key={document.id}
