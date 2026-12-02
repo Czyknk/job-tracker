@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { isNotFound, problemMessage } from '../../../shared/api/http'
 import { PageHeader } from '../../../shared/layout/PageHeader'
 import { ErrorState, LoadingState } from '../../../shared/ui/PageStates'
+import { ActionMenu } from '../../../shared/ui/ActionMenu'
 import { DetailFacts } from '../../../shared/ui/DetailFacts'
 import { useAuth } from '../../auth/useAuth'
 import { deleteContact, getContact } from '../contactApi'
@@ -50,7 +51,9 @@ export function ContactDetailsPage() {
 
   async function handleDelete() {
     if (!accessToken || !contact) return
-    if (!window.confirm(`Delete "${contact.firstName} ${contact.lastName ?? ''}"?`)) return
+    const name = `${contact.firstName} ${contact.lastName ?? ''}`.trim()
+    // The database also removes the person from the pipeline entries they were linked to
+    if (!window.confirm(`Delete "${name}"? They are also removed from the pipeline entries they were linked to.`)) return
     setDeleting(true)
     setError('')
     try {
@@ -92,7 +95,19 @@ export function ContactDetailsPage() {
             title={`${contact.firstName} ${contact.lastName ?? ''}`.trim()}
             description={<Link to={`/companies/${contact.companyId}`}>{contact.companyName}</Link>}
             actions={canWrite && (
-              <Link className="button-primary" to={`/contacts/${contact.id}/edit`}>Edit</Link>
+              <>
+                <Link className="button-primary" to={`/contacts/${contact.id}/edit`}>Edit</Link>
+                {/* Delete in the "⋯" menu, as on the application page, not as a big button under the content */}
+                <ActionMenu
+                  label="More actions for this contact"
+                  actions={[{
+                    label: deleting ? 'Deleting…' : 'Delete contact',
+                    onSelect: () => void handleDelete(),
+                    danger: true,
+                    disabled: deleting,
+                  }]}
+                />
+              </>
             )}
           />
 
@@ -110,17 +125,6 @@ export function ContactDetailsPage() {
               { label: 'Notes', value: contact.notes },
             ]}
           />
-
-          {canWrite && (
-            <button
-              type="button"
-              className="button-danger"
-              onClick={handleDelete}
-              disabled={deleting}
-            >
-              {deleting ? 'Deleting...' : 'Delete contact'}
-            </button>
-          )}
         </>
       )}
     </section>
