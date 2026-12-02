@@ -1,5 +1,12 @@
+import { IS_STATIC_DEMO } from '../../demo/demoMode'
 import { formatDate } from '../../shared/dates'
 import type { DocumentResponse } from './documentTypes'
+
+/**
+ * The largest file an upload takes, in MB: the backend's spring.servlet.multipart.max-file-size. The static demo
+ * keeps files in the browser's storage, so it takes 1 MB (as its mocked upload checks).
+ */
+export const MAX_UPLOAD_MB = IS_STATIC_DEMO ? 1 : 10
 
 // Content types people know by a short name; others show their subtype ("image/png" → "PNG")
 const KNOWN_KINDS: Record<string, string> = {
