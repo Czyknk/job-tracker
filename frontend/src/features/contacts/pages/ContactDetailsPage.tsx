@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { isNotFound, problemMessage } from '../../../shared/api/http'
 import { PageHeader } from '../../../shared/layout/PageHeader'
 import { ErrorState, LoadingState } from '../../../shared/ui/PageStates'
-import facts from '../../../shared/ui/DetailList.module.css'
+import { DetailFacts } from '../../../shared/ui/DetailFacts'
 import { useAuth } from '../../auth/useAuth'
 import { deleteContact, getContact } from '../contactApi'
 import { emailHref, phoneHref } from '../contactLinks'
@@ -90,32 +90,26 @@ export function ContactDetailsPage() {
         <>
           <PageHeader
             title={`${contact.firstName} ${contact.lastName ?? ''}`.trim()}
-            description={contact.companyName}
+            description={<Link to={`/companies/${contact.companyId}`}>{contact.companyName}</Link>}
             actions={canWrite && (
               <Link className="button-primary" to={`/contacts/${contact.id}/edit`}>Edit</Link>
             )}
           />
 
-          <dl className={facts.details}>
-            <div><dt>Position</dt><dd>{contact.position || '-'}</dd></div>
-            <div>
-              <dt>Email</dt>
-              <dd>{contact.email ? <a href={emailHref(contact.email)}>{contact.email}</a> : '-'}</dd>
-            </div>
-            <div>
-              <dt>Phone</dt>
-              <dd>{contact.phone ? <a href={phoneHref(contact.phone)}>{contact.phone}</a> : '-'}</dd>
-            </div>
-            <div>
-              <dt>LinkedIn</dt>
-              <dd>
-                {contact.linkedinUrl
-                  ? <a href={contact.linkedinUrl} target="_blank" rel="noreferrer">{contact.linkedinUrl}</a>
-                  : '-'}
-              </dd>
-            </div>
-            <div><dt>Notes</dt><dd>{contact.notes || '-'}</dd></div>
-          </dl>
+          <DetailFacts
+            editTo={canWrite ? `/contacts/${contact.id}/edit` : undefined}
+            facts={[
+              { label: 'Position', value: contact.position },
+              { label: 'Email', value: contact.email && <a href={emailHref(contact.email)}>{contact.email}</a> },
+              { label: 'Phone', value: contact.phone && <a href={phoneHref(contact.phone)}>{contact.phone}</a> },
+              {
+                label: 'LinkedIn',
+                value: contact.linkedinUrl
+                  && <a href={contact.linkedinUrl} target="_blank" rel="noreferrer">{contact.linkedinUrl}</a>,
+              },
+              { label: 'Notes', value: contact.notes },
+            ]}
+          />
 
           {canWrite && (
             <button
