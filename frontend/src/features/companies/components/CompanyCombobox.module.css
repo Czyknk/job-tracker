@@ -36,7 +36,9 @@
   color: var(--accent-strong);
 }
 
+/* "Create" and the name are separate flex items, which drop the space between them: the gap puts it back */
 .create {
+  gap: 0.3em;
   border-top: 1px solid var(--border-subtle);
   color: var(--accent);
 }

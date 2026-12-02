@@ -29,9 +29,9 @@ function sameName(a: string, b: string): boolean {
 }
 
 /**
- * Company autocomplete following the ARIA combobox pattern: focus stays in the input, arrow keys move through the
- * suggestions (announced via aria-activedescendant), Enter picks one, Escape closes the list. A name that matches
- * no company is offered as "Create" and reported with id null.
+ * Company autocomplete following the ARIA combobox pattern: the list opens on typing, a click or the down arrow;
+ * focus stays in the input, arrow keys move through the suggestions (announced via aria-activedescendant), Enter
+ * picks one, Escape closes the list. A name that matches no company is offered as "Create" and reported with id null.
  */
 export function CompanyCombobox({
   label,
@@ -143,7 +143,9 @@ export function CompanyCombobox({
             // without allowCreate there is no company until one is picked
             onChange(allowCreate && next.trim() ? { id: null, name: next.trim() } : null)
           }}
-          onFocus={() => setOpen(true)}
+          // Not on focus: the dialog focuses this field when it opens, and the whole list would then cover the
+          // fields below before anything is typed. A click or the down arrow shows the list without typing.
+          onClick={() => setOpen(true)}
           onBlur={() => {
             setOpen(false)
             setActiveIndex(-1)
