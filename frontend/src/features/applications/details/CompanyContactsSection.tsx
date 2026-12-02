@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { emailHref, phoneHref } from '../../contacts/contactLinks'
 import type { ContactResponse } from '../../contacts/contactTypes'
 import styles from './CompanyContactsSection.module.css'
 
@@ -30,8 +31,8 @@ export function CompanyContactsSection({ companyName, contacts, canWrite }: Comp
               </Link>
               {contact.position && <span className={styles.position}>{contact.position}</span>}
               <span className={styles.links}>
-                {contact.email && <a href={`mailto:${contact.email}`}>{contact.email}</a>}
-                {contact.phone && <a href={`tel:${contact.phone}`}>{contact.phone}</a>}
+                {contact.email && <a href={emailHref(contact.email)}>{contact.email}</a>}
+                {contact.phone && <a href={phoneHref(contact.phone)}>{contact.phone}</a>}
                 {contact.linkedinUrl && (
                   <a href={contact.linkedinUrl} target="_blank" rel="noreferrer">LinkedIn</a>
                 )}
