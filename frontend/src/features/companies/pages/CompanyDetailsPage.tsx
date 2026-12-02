@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { isNotFound, problemMessage } from '../../../shared/api/http'
 import { PageHeader } from '../../../shared/layout/PageHeader'
 import { ErrorState, LoadingState } from '../../../shared/ui/PageStates'
+import { ActionMenu } from '../../../shared/ui/ActionMenu'
 import { DetailFacts } from '../../../shared/ui/DetailFacts'
 import { useAuth } from '../../auth/useAuth'
 import { deleteCompany, getCompany } from '../companyApi'
@@ -51,7 +52,8 @@ export function CompanyDetailsPage() {
 
   async function handleDelete() {
     if (!accessToken || !company) return
-    if (!window.confirm(`Delete "${company.name}"?`)) return
+    // The database deletes the contacts with the company; a company with applications is refused by the server
+    if (!window.confirm(`Delete "${company.name}" and its contacts? This cannot be undone.`)) return
 
     setDeleting(true)
     setError('')
@@ -87,12 +89,19 @@ export function CompanyDetailsPage() {
           <PageHeader
             title={company.name}
             actions={canWrite && (
-              <Link
-                className="button-primary"
-                to={`/companies/${company.id}/edit`}
-              >
-                Edit
-              </Link>
+              <>
+                <Link className="button-primary" to={`/companies/${company.id}/edit`}>Edit</Link>
+                {/* Delete in the "⋯" menu, as on the application page, not as a big button under the content */}
+                <ActionMenu
+                  label="More actions for this company"
+                  actions={[{
+                    label: deleting ? 'Deleting…' : 'Delete company',
+                    onSelect: () => void handleDelete(),
+                    danger: true,
+                    disabled: deleting,
+                  }]}
+                />
+              </>
             )}
           />
 
@@ -111,17 +120,6 @@ export function CompanyDetailsPage() {
 
           <CompanyApplications companyId={company.id} />
           <CompanyContacts companyId={company.id} />
-
-          {canWrite && (
-            <button
-              type="button"
-              className="button-danger"
-              onClick={handleDelete}
-              disabled={deleting}
-            >
-              {deleting ? 'Deleting...' : 'Delete company'}
-            </button>
-          )}
         </>
       )}
     </section>

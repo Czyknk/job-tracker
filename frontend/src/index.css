@@ -337,6 +337,11 @@ form label {
   text-decoration: none;
 }
 
+/* The page title keeps the same distance from "Back to …" on every details page (the application's header has it) */
+.back-link + header {
+  margin-top: var(--space-4);
+}
+
 /* Loading or error state in place of a details page */
 .detail-state {
   margin-top: var(--space-5);
