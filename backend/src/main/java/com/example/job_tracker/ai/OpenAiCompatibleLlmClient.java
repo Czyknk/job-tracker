@@ -4,9 +4,9 @@ import com.example.job_tracker.common.exceptions.AiUnavailableException;
 import com.example.job_tracker.common.exceptions.UpstreamServiceException;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.util.List;
+import java.util.regex.Pattern;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
@@ -15,10 +15,13 @@ import org.springframework.web.client.RestClientResponseException;
 
 /**
  * Client of an OpenAI-format /chat/completions endpoint. Works with Gemini (its compatibility layer),
- * Ollama, Groq and OpenRouter: only the base URL, the model and the key in the configuration change.
+ * Ollama, LM Studio, llama.cpp, Groq and OpenRouter: only the base URL, the model and the key in the configuration
+ * change. The key is sent only when one is configured, since a local server usually needs none.
  */
 @Slf4j
 public class OpenAiCompatibleLlmClient implements LlmClient {
+
+    private static final Pattern THINKING = Pattern.compile("<think>.*?</think>", Pattern.DOTALL);
 
     private final RestClient restClient;
     private final AiProperties properties;
@@ -30,9 +33,9 @@ public class OpenAiCompatibleLlmClient implements LlmClient {
 
     @Override
     public LlmResponse complete(String systemPrompt, String userPrompt) {
-        if (properties.apiKey() == null || properties.apiKey().isBlank()) {
-            throw new AiUnavailableException(
-                    "AI provider is not configured: set the GEMINI_API_KEY environment variable (app.ai.api-key)");
+        if (!properties.isConfigured()) {
+            throw new AiUnavailableException("AI provider is not configured: set AI_API_KEY for Gemini, "
+                    + "or AI_BASE_URL for a server of your own (app.ai.api-key, app.ai.base-url)");
         }
 
         List<ChatMessage> messages = List.of(
@@ -83,7 +86,12 @@ public class OpenAiCompatibleLlmClient implements LlmClient {
     private LlmResponse completeWithModel(String model, List<ChatMessage> messages) {
         ChatResponse response = restClient.post()
                 .uri("/chat/completions")
-                .header(HttpHeaders.AUTHORIZATION, "Bearer " + properties.apiKey())
+                .headers(headers -> {
+                    String apiKey = properties.apiKey();
+                    if (apiKey != null && !apiKey.isBlank()) {
+                        headers.setBearerAuth(apiKey);
+                    }
+                })
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(new ChatRequest(model, messages, 0.2))
                 .retrieve()
@@ -114,10 +122,12 @@ public class OpenAiCompatibleLlmClient implements LlmClient {
         List<Choice> choices = response.choices();
         ChatMessage message = choices == null || choices.isEmpty() ? null : choices.getFirst().message();
         String content = message == null ? null : message.content();
-        if (content == null || content.isBlank()) {
+        // Reasoning models (Qwen3, DeepSeek-R1) served locally may put their thinking in the answer itself
+        String answer = content == null ? "" : THINKING.matcher(content).replaceAll("").trim();
+        if (answer.isEmpty()) {
             throw new UpstreamServiceException("AI provider returned an empty response");
         }
-        return content.trim();
+        return answer;
     }
 
     record ChatRequest(String model, List<ChatMessage> messages, double temperature) {

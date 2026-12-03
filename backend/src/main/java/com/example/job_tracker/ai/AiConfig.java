@@ -24,7 +24,7 @@ public class AiConfig {
         JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(httpClient);
         requestFactory.setReadTimeout(properties.timeout());
         return RestClient.builder()
-                .baseUrl(properties.baseUrl())
+                .baseUrl(properties.effectiveBaseUrl())
                 .requestFactory(requestFactory)
                 .build();
     }
