@@ -28,7 +28,7 @@ app:
       access-token-ttl: 15m
     admin:
       email: ${APP_ADMIN_EMAIL:}
-      password: ${APP_ADMIN_PASSWORD:admin123}
+      password: ${APP_ADMIN_PASSWORD:}
     refresh:
       ttl: 7d
       cookie-name: refresh_token
