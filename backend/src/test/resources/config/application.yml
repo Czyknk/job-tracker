@@ -7,3 +7,9 @@ app:
     admin:
       email: admin@example.com
       password: test-admin-password
+  # The developer's .env is imported by the main file; tests never call a real AI provider
+  ai:
+    base-url: ""
+    model: ""
+    fallback-model: ""
+    api-key: ""

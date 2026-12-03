@@ -3,7 +3,7 @@
 [Back to the README](../README.md)
 
 Defaults work with the provided `docker-compose.yml`; override them with environment variables or `.env` (which
-Docker Compose reads; Spring does not).
+Docker Compose reads, and the backend too when it runs outside Docker, for development).
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
