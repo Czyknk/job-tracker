@@ -3,7 +3,8 @@
 [Back to the README](../README.md)
 
 All endpoints live under `/api` and require `Authorization: Bearer <token>`, except the ones under `/api/auth`.
-Full request and response details are in Swagger UI at `/swagger-ui/index.html` when the backend runs. Errors use the
+Full request and response details are in Swagger UI at http://localhost:8080/swagger-ui/index.html when the
+backend runs for development (see [Development](development.md)); the everyday app does not serve it. Errors use the
 RFC 9457 `ProblemDetail` format.
 
 ![Swagger UI](swagger-ui.png)
