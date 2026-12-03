@@ -18,9 +18,6 @@ services:
       S3_ACCESS_KEY: ${S3_ACCESS_KEY:-minioadmin}
       S3_SECRET_KEY: ${S3_SECRET_KEY:-minioadmin}
       S3_BUCKET: ${S3_BUCKET:-job-tracker}
-      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.6-flash}
-      GEMINI_FALLBACK_MODEL: ${GEMINI_FALLBACK_MODEL:-gemini-3.5-flash-lite}
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       APP_ADMIN_EMAIL: ${APP_ADMIN_EMAIL:-}
       APP_ADMIN_PASSWORD: ${APP_ADMIN_PASSWORD:-}
@@ -29,10 +26,23 @@ services:
       APP_ADMIN_RESET_PASSWORD: ${APP_ADMIN_RESET_PASSWORD:-false}
       # How long a sign-in lasts without activity (refresh token); a phone stays signed in this long
       APP_SECURITY_REFRESH_TTL: ${SESSION_TTL:-30d}
-      # defaults from application.yml
+      # Passed on only when set in .env or the shell; otherwise the defaults from application.yml apply.
+      # AI: Gemini with a key, or a server of your own (AI_BASE_URL); the GEMINI_* names are the older ones
+      AI_BASE_URL:
+      AI_API_KEY:
+      AI_MODEL:
+      AI_FALLBACK_MODEL:
+      GEMINI_API_KEY:
+      GEMINI_MODEL:
+      GEMINI_FALLBACK_MODEL:
+      APP_AI_TIMEOUT:
+      APP_AI_DEFAULT_LANGUAGE:
       APP_DASHBOARD_STALE_DAYS:
       APP_DASHBOARD_DEADLINE_DAYS:
       APP_DASHBOARD_LIMIT:
+    # A model served on this computer (e.g. Ollama) is at http://host.docker.internal:<port>, on Linux too
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     restart: unless-stopped
     depends_on:
       db:
