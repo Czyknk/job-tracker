@@ -18,7 +18,7 @@ updates:
       # openapi-typescript (the API type generator) supports TypeScript 5 only
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
-      # Node types follow the Node version the app runs on (24, as in CI and the Pages build)
+      # Node types follow the Node version the app runs on (26, as in CI and the Pages build)
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
   - package-ecosystem: "github-actions"

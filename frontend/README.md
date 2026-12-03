@@ -7,7 +7,7 @@ backend, or, in demo mode, entirely in the browser (that is what GitHub Pages se
 
 ## Scripts
 
-Requires Node 24 (the version CI uses).
+Requires Node 26 (the version CI uses).
 
 ```bash
 npm ci
