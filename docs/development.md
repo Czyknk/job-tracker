@@ -44,7 +44,7 @@ request field without `@NotNull`, a `@RequestParam(required = false)`) gets `@Nu
 
 ## Frontend
 
-Requires Node 24 (the version CI uses).
+Requires [Node](https://nodejs.org/en/download) 24 (the version CI uses).
 
 ```bash
 cd frontend

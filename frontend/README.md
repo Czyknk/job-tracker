@@ -34,7 +34,7 @@ src/
     layout/          app shell (sidebar, phone bottom bar), page header, navigation
     status/          recruitment statuses: labels, phase colours, icons, chips
     theme/           light / dark / system preference
-    ui/              page states, toasts, tabs, action menu, conflict notice, shared list styles
+    ui/              page states, toasts, confirm dialog, tabs, action menu, conflict notice, shared list styles
   styles/tokens.css  design tokens for both themes
   demo/              the in-browser API of the demo
 ```

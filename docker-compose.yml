@@ -50,7 +50,7 @@ services:
   web:
     build:
       context: ./frontend
-      # Shown in Settings; the scripts in scripts/windows set them from git
+      # Shown in Settings; the job-tracker command sets them from git
       args:
         APP_VERSION: ${APP_VERSION:-}
         APP_DATE: ${APP_DATE:-}
