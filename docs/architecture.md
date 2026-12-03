@@ -18,7 +18,7 @@ flowchart LR
     SPA -- "/api, JWT" --> Controllers
     Repos --> DB[("PostgreSQL<br/>schema by Flyway")]
     Storage --> S3[("S3-compatible storage<br/>document files")]
-    LLM --> Gemini["Gemini API"]
+    LLM --> AI["Gemini, or a local model<br/>(Ollama, LM Studio, ...)"]
 ```
 
 The backend is organised package-by-feature (`jobapplication`, `company`, `contact`, `document`, `summary`,
