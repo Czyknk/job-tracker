@@ -2,7 +2,7 @@
 
 [Back to the README](../README.md)
 
-This sets Job Tracker up as an app on your own computer, Windows or Linux. You start it from a shortcut and it opens in
+This sets Job Tracker up as an app on your own computer, Linux or Windows. You start it from a shortcut and it opens in
 the browser. A phone on the same Wi-Fi can use it too, and your data is backed up every day. Everything runs in Docker on
 your computer; nothing goes to the internet.
 
@@ -11,30 +11,32 @@ is updated with one command; you never edit it. That keeps unfinished changes an
 
 ## What you need
 
-- **Windows 10 or 11:** [Docker Desktop](https://www.docker.com/products/docker-desktop/) (set it to start with Windows
-  in its settings) and [Git](https://git-scm.com/download/win).
-- **Linux:** Docker with Compose, and Git. On Arch:
+- **Linux:** Git, and Docker with its Compose and Buildx plugins: follow
+  [Install Docker Engine](https://docs.docker.com/engine/install/) for your distribution, or install them from its own
+  packages. Then:
 
   ```bash
-  sudo pacman -S docker docker-compose docker-buildx git
   sudo systemctl enable --now docker      # start Docker now and with the system
   sudo usermod -aG docker $USER           # use Docker without sudo; log out and in again afterwards
   ```
+
+- **Windows 10 or 11:** [Docker Desktop](https://www.docker.com/products/docker-desktop/) (set it to start with Windows
+  in its settings) and [Git](https://git-scm.com/download/win).
 
 - About 2 GB of free disk space for the app, plus room for your documents and backups.
 
 ## Install
 
-1. **Get the app** into a folder of its own (not the one you develop in), for example `C:\Apps\JobTracker` or
-   `~/apps/job-tracker`:
+1. **Get the app** into a folder of its own, for example `~/apps/job-tracker` (on
+   Windows `C:\Apps\JobTracker`):
 
    ```bash
    git clone https://github.com/Czyknk/job-tracker.git ~/apps/job-tracker
    cd ~/apps/job-tracker
    ```
 
-2. **Create your settings.** Copy `.env.example` to `.env` (`Copy-Item` on Windows, `cp` on Linux) and open it in a text
-   editor. Set at least these:
+2. **Create your settings.** Copy `.env.example` to `.env` (`cp .env.example .env`; on Windows `Copy-Item`) and open it
+   in a text editor. Set at least these:
 
    | Setting | What to put |
    | --- | --- |
@@ -46,14 +48,13 @@ is updated with one command; you never edit it. That keeps unfinished changes an
 
    To make a long random value:
 
+   ```bash
+   openssl rand -base64 32
+   ```
+
    ```powershell
    # Windows (PowerShell)
    $b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b)
-   ```
-
-   ```bash
-   # Linux
-   openssl rand -base64 32
    ```
 
    Avoid `$` in the values (a password from a password manager may have one). Docker Compose reads `$NAME` in `.env`
@@ -62,13 +63,13 @@ is updated with one command; you never edit it. That keeps unfinished changes an
    and leaves the value the app gets unchanged. Escaping it (`$$`) or quoting it would change the value, which the
    database and the storage do not accept once set.
 
-3. **Set it up once:** `.\job-tracker setup` on Windows, `./job-tracker setup` on Linux. It does the following:
+3. **Set it up once:** `./job-tracker setup` (on Windows `.\job-tracker setup` in PowerShell). It does the following:
 
-   | | Windows | Linux |
+   | | Linux | Windows |
    | --- | --- | --- |
-   | Shortcuts | **Job Tracker** on the desktop and in the Start menu; **Job Tracker - manage** (the menu of commands) in the Start menu | **Job Tracker** in the app menu; right-click it for Manage, Stop, Back up now and Update |
-   | Daily backup at 20:00 | Task Scheduler | a systemd user timer |
-   | Phone access | asks whether to add a firewall rule for home (private) networks | nothing to add; see [On your phone](#on-your-phone-same-wi-fi) |
+   | Shortcuts | **Job Tracker** in the app menu; right-click it for Manage, Stop, Back up now and Update | **Job Tracker** on the desktop and in the Start menu; **Job Tracker - manage** (the menu of commands) in the Start menu |
+   | Daily backup at 20:00 | a systemd user timer | Task Scheduler |
+   | Phone access | nothing to add; see [On your phone](#on-your-phone-same-wi-fi) | asks whether to add a firewall rule for home (private) networks |
 
    A backup missed while the computer was off runs the next time it is on. Running setup again is safe.
 
@@ -77,8 +78,8 @@ is updated with one command; you never edit it. That keeps unfinished changes an
 
 ## Commands
 
-Everything goes through one command in the app folder: `.\job-tracker` in PowerShell on Windows, `./job-tracker` on
-Linux. Without a command, it shows a menu of these:
+Everything goes through one command in the app folder: `./job-tracker` (on Windows `.\job-tracker` in PowerShell).
+Without a command, it shows a menu of these:
 
 | Command | What it does |
 | --- | --- |
@@ -96,12 +97,11 @@ which version is running.
 ## On your phone (same Wi-Fi)
 
 1. **Let the phone in**, once:
+   - **Linux:** nothing to do. Docker opens the port itself, past firewalls such as ufw or firewalld. That also means
+     any network you join can reach the app (a café, a hotel): stop it with `./job-tracker stop` on networks you do not
+     trust.
    - **Windows:** answer yes when `setup` asks. It needs administrator rights and opens port 8081 on private (home)
-     networks only. Your home Wi-Fi must be a **private network**: Settings > Network & internet > Wi-Fi > your network
-     > Network profile type: Private. If Windows asked whether Docker Desktop may use the network and you allowed public
-     networks, the app is reachable on them too: change it in Windows Security > Firewall > Allow an app.
-   - **Linux:** Docker opens the port itself, past firewalls such as ufw or firewalld. That also means any network you
-     join can reach the app (a café, a hotel): stop it with `./job-tracker stop` on networks you do not trust.
+     networks only. Your home Wi-Fi must be a **private network**: Settings > Network & internet > Wi-Fi > your network > Network profile type: Private. If Windows asked whether Docker Desktop may use the network, and you allowed public networks, the app is reachable on them too: change it in Windows Security > Firewall > Allow an app.
 
 2. **Open the app on the phone** at the address `start` shows, for example `http://192.168.1.19:8081`. The computer has
    to be on and the app running.
@@ -165,16 +165,15 @@ If you started using the app from another folder (for example the one you develo
   (`docker compose down -v`), or keep the data and give the database the password from `.env` (with the default
   `DB_USER` and `DB_NAME`):
 
-  ```powershell
-  # Windows (PowerShell)
-  $password = ((Get-Content .env) -match '^\s*DB_PASSWORD\s*=' | Select-Object -First 1) -replace '^\s*DB_PASSWORD\s*=\s*', '' -replace '\s+#.*$', ''
+  ```bash
+  password=$(sed -n 's/^[[:space:]]*DB_PASSWORD[[:space:]]*=[[:space:]]*//p' .env | head -n 1 | sed 's/[[:space:]]\{1,\}#.*$//')
   docker compose exec -T db psql -U jobtracker -d jobtracker -c "ALTER USER jobtracker WITH PASSWORD '$password';"
   docker compose restart app
   ```
 
-  ```bash
-  # Linux
-  password=$(sed -n 's/^[[:space:]]*DB_PASSWORD[[:space:]]*=[[:space:]]*//p' .env | head -n 1 | sed 's/[[:space:]]\{1,\}#.*$//')
+  ```powershell
+  # Windows (PowerShell)
+  $password = ((Get-Content .env) -match '^\s*DB_PASSWORD\s*=' | Select-Object -First 1) -replace '^\s*DB_PASSWORD\s*=\s*', '' -replace '\s+#.*$', ''
   docker compose exec -T db psql -U jobtracker -d jobtracker -c "ALTER USER jobtracker WITH PASSWORD '$password';"
   docker compose restart app
   ```
@@ -194,7 +193,7 @@ If you started using the app from another folder (for example the one you develo
 `docker compose down` stops the app and keeps the data. `docker compose down -v` **deletes all data** (the database and
 the documents), so make a backup first. Then remove what setup added and delete the folder:
 
+- **Linux:** `./job-tracker setup remove` removes the app menu entry and the daily backup.
 - **Windows:** delete the shortcuts, then run
   `powershell -ExecutionPolicy Bypass -File scripts\windows\schedule-backup.ps1 -Remove` and, if you added the firewall
   rule, `scripts\windows\allow-phone-access.ps1 -Remove` the same way.
-- **Linux:** `./job-tracker setup remove` removes the app menu entry and the daily backup.
