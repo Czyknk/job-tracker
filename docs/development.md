@@ -65,7 +65,7 @@ More in [frontend/README.md](../frontend/README.md).
 - `*ServiceTest` are mostly Mockito unit tests of the business rules.
 - `*ApiTest` are `@SpringBootTest` integration tests through MockMvc against a throwaway PostgreSQL container
   (Testcontainers), never against the development database, with their own configuration (no secrets needed).
-- No AI key is configured in tests, so the Gemini API is never called: summary generation is covered by the
+- No AI key or server is configured in tests, so no AI is ever called: summary generation is covered by the
   access-control and "AI unavailable" tests, and the version endpoints (edit, pin, delete) by tests on stored
   summaries.
 - The frontend has no test runner yet; CI runs lint, the contrast check and both builds.

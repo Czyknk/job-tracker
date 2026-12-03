@@ -44,7 +44,7 @@ is updated with one command; you never edit it. That keeps unfinished changes an
    | `APP_ADMIN_EMAIL`, `APP_ADMIN_PASSWORD` | the account you sign in with (the password needs at least 12 characters) |
    | `DB_PASSWORD`, `S3_SECRET_KEY` | long random values. Set them now: the database and the storage keep the first ones they get |
    | `BACKUP_DIR` | optional: where backups go, for example a cloud-synced folder (default: `Job Tracker backups` in Documents) |
-   | `GEMINI_API_KEY` | optional: a free key from [Google AI Studio](https://aistudio.google.com/) for the AI offer summaries |
+   | `AI_API_KEY` | optional: a free key from [Google AI Studio](https://aistudio.google.com/) for the AI offer summaries, or a model on your own computer instead ([Configuration](configuration.md#a-local-ai-model)) |
 
    To make a long random value:
 
