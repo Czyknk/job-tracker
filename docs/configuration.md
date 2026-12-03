@@ -15,11 +15,13 @@ Docker Compose reads; Spring does not).
 | `COOKIE_SECURE` | `false` in Compose | Set to `true` behind HTTPS so the refresh cookie is sent only over TLS (outside Compose: `APP_SECURITY_REFRESH_COOKIE_SECURE`, `true` by default) |
 | `APP_DEMO_ENABLED` | `false` | Read-only demo instance (see below) |
 | `DB_URL`, `DB_USER`, `DB_PASSWORD` | `localhost`, `jobtracker`, `jobtracker` | PostgreSQL connection |
+| `DB_NAME` | `jobtracker` | Database name in Compose, which builds `DB_URL` from it |
 | `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_BUCKET`, `S3_REGION` | local storage defaults | S3-compatible storage |
 | `GEMINI_API_KEY` | none | AI provider key; without it everything works except the AI summaries (`503`) |
 | `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL` | see `application.yml` | Primary model and fallback for 429/5xx, timeouts and connection errors |
 | `APP_AI_TIMEOUT` | `60s` | How long to wait for an AI answer; the fallback model gets the same time again |
 | `APP_AI_DEFAULT_LANGUAGE` | `pl` | Language of AI summaries (BCP 47 tag) when the request does not choose one |
+| `BACKUP_DIR` | `Job Tracker backups` in Documents | Where the `job-tracker` command puts backups (read by the scripts, not the app) |
 | `APP_DASHBOARD_STALE_DAYS`, `APP_DASHBOARD_DEADLINE_DAYS`, `APP_DASHBOARD_LIMIT` | `14`, `7`, `10` | Thresholds of the dashboard and the list cues (also served by `GET /api/settings`): days without response, days until a deadline, items per list |
 
 Uploaded documents may be up to 10 MB (`spring.servlet.multipart` in `application.yml`; nginx in front allows a
