@@ -15,10 +15,11 @@ cd backend
 ./mvnw test -Dtest=RefreshTokenServiceTest
 ```
 
-`.env` is read by Docker Compose only. When running from a terminal or an IDE, set `JWT_SECRET` (at least 32 bytes),
-`APP_ADMIN_EMAIL` and `APP_ADMIN_PASSWORD` (at least 12 characters) as environment variables. The refresh cookie is
-`Secure` by default; Compose turns that off with `COOKIE_SECURE`, and outside Compose the variable is
-`APP_SECURITY_REFRESH_COOKIE_SECURE`.
+The backend reads the repository's `.env` too when it runs from a terminal or an IDE (`cp .env.example .env`, then
+set at least `JWT_SECRET`, `APP_ADMIN_EMAIL` and `APP_ADMIN_PASSWORD`), so it needs no environment variables of its
+own; any you do set win over the file. Spring reads it as a plain properties file: no quotes around values and no
+comments after them. The refresh cookie is `Secure` by default; Compose turns that off with `COOKIE_SECURE`, and
+outside Compose the setting is `APP_SECURITY_REFRESH_COOKIE_SECURE`. Tests ignore the AI settings from `.env`.
 
 The development setup is its own Compose project (`job-tracker`, from `docker-compose.dev.yml`) with its own
 database and storage, so test data never mixes with the everyday app (`job-tracker-app`, plain

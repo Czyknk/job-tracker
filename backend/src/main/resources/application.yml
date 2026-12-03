@@ -1,6 +1,13 @@
 spring:
   application:
     name: job-tracker
+  # The repository's .env, read as a properties file when the backend runs from an IDE or ./mvnw (from the repository
+  # or from backend/), so it gets the same settings as Docker Compose. Environment variables still win; in the Docker
+  # image there is no such file.
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
     
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/jobtracker}
