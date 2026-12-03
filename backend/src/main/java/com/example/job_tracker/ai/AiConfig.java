@@ -23,10 +23,12 @@ public class AiConfig {
                 .build();
         JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(httpClient);
         requestFactory.setReadTimeout(properties.timeout());
-        return RestClient.builder()
-                .baseUrl(properties.effectiveBaseUrl())
-                .requestFactory(requestFactory)
-                .build();
+        RestClient.Builder builder = RestClient.builder().requestFactory(requestFactory);
+        // Without a base URL AI is not configured and the client sends nothing
+        if (!properties.baseUrl().isBlank()) {
+            builder.baseUrl(properties.baseUrl());
+        }
+        return builder.build();
     }
 
     @Bean

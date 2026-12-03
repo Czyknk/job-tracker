@@ -14,9 +14,9 @@ import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 
 /**
- * Client of an OpenAI-format /chat/completions endpoint. Works with Gemini (its compatibility layer),
- * Ollama, LM Studio, llama.cpp, Groq and OpenRouter: only the base URL, the model and the key in the configuration
- * change. The key is sent only when one is configured, since a local server usually needs none.
+ * Client of an OpenAI-format /chat/completions endpoint, hosted or local (Ollama, LM Studio, llama.cpp, ...): only
+ * the base URL, the model and the key in the configuration change. The key is sent only when one is configured,
+ * since a local server usually needs none.
  */
 @Slf4j
 public class OpenAiCompatibleLlmClient implements LlmClient {
@@ -34,8 +34,8 @@ public class OpenAiCompatibleLlmClient implements LlmClient {
     @Override
     public LlmResponse complete(String systemPrompt, String userPrompt) {
         if (!properties.isConfigured()) {
-            throw new AiUnavailableException("AI provider is not configured: set AI_API_KEY for Gemini, "
-                    + "or AI_BASE_URL for a server of your own (app.ai.api-key, app.ai.base-url)");
+            throw new AiUnavailableException("AI provider is not configured: set AI_BASE_URL and AI_MODEL, and "
+                    + "AI_API_KEY if the provider needs one (app.ai.base-url, app.ai.model, app.ai.api-key)");
         }
 
         List<ChatMessage> messages = List.of(
@@ -88,7 +88,7 @@ public class OpenAiCompatibleLlmClient implements LlmClient {
                 .uri("/chat/completions")
                 .headers(headers -> {
                     String apiKey = properties.apiKey();
-                    if (apiKey != null && !apiKey.isBlank()) {
+                    if (properties.hasApiKey() && apiKey != null) {
                         headers.setBearerAuth(apiKey);
                     }
                 })
