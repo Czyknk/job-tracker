@@ -17,19 +17,20 @@ Docker Compose reads; Spring does not).
 | `DB_URL`, `DB_USER`, `DB_PASSWORD` | `localhost`, `jobtracker`, `jobtracker` | PostgreSQL connection |
 | `DB_NAME` | `jobtracker` | Database name in Compose, which builds `DB_URL` from it |
 | `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_BUCKET`, `S3_REGION` | local storage defaults | S3-compatible storage |
-| `AI_API_KEY` | none | Gemini key, or the key of your own AI server if it wants one. Without a key and without `AI_BASE_URL` everything works except the AI summaries (`503`) |
-| `AI_BASE_URL` | Gemini | Your own server that speaks the OpenAI protocol (see below) |
-| `AI_MODEL`, `AI_FALLBACK_MODEL` | Gemini models, see `application.yml` | Primary model and fallback for 429/5xx, timeouts and connection errors; an empty fallback turns it off |
-| `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL` | | Older names of `AI_API_KEY`, `AI_MODEL` and `AI_FALLBACK_MODEL`; they still work |
+| `AI_BASE_URL`, `AI_MODEL` | none | An OpenAI-compatible API and its model (see [AI summaries](#ai-summaries)); without them everything works except the AI summaries (`503`) |
+| `AI_API_KEY` | none | The provider's key, if it needs one |
+| `AI_FALLBACK_MODEL` | none | A second model for 429/5xx, timeouts and connection errors |
 | `APP_AI_TIMEOUT` | `60s` | How long to wait for an AI answer; the fallback model gets the same time again |
 | `APP_AI_DEFAULT_LANGUAGE` | `pl` | Language of AI summaries (BCP 47 tag) when the request does not choose one |
 | `BACKUP_DIR` | `Job Tracker backups` in Documents | Where the `job-tracker` command puts backups (read by the scripts, not the app) |
 | `APP_DASHBOARD_STALE_DAYS`, `APP_DASHBOARD_DEADLINE_DAYS`, `APP_DASHBOARD_LIMIT` | `14`, `7`, `10` | Thresholds of the dashboard and the list cues (also served by `GET /api/settings`): days without response, days until a deadline, items per list |
 
-## A local AI model
+## AI summaries
 
-The AI summaries work with any server that speaks the OpenAI protocol, such as Ollama, LM Studio or llama.cpp, so the
-job descriptions never leave your computer. Set in `.env`:
+The AI summaries work with any API that speaks the OpenAI protocol: a hosted one, with the provider's base URL, model
+and key (Gemini, for example, has a free tier and an
+[OpenAI-compatible endpoint](https://ai.google.dev/gemini-api/docs/openai)), or a model on your own computer, such as
+Ollama, LM Studio or llama.cpp, so the job descriptions never leave it. For a local one, set in `.env`:
 
 ```bash
 # Ollama on this computer, as the app container sees it

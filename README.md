@@ -29,8 +29,8 @@ brings the sample back.
 - **Documents**: upload CVs and cover letters, attach them to applications, and see which version went where and
   when it was last sent.
 - **Contacts**: recruiters and interviewers linked to the exact stages they took part in.
-- **AI offer summary** of a pasted job description in any language, with versions and a pinned one, from Gemini or
-  a model on your own computer; a second model takes over when the first is unavailable.
+- **AI offer summary** of a pasted job description in any language, with versions and a pinned one, from a hosted
+  AI or a model on your own computer; a second model takes over when the first is unavailable.
 - **Light and dark theme**, a layout built for the phone as well as the desktop, keyboard focus everywhere, and WCAG
   AA contrast checked in CI.
 - **Secure sessions**: short-lived JWT access tokens, rotating refresh tokens with reuse detection, and a read-only
@@ -47,7 +47,7 @@ brings the sample back.
 ## Tech stack
 
 - **Backend**: Java 25, Spring Boot 4.2 (Web MVC, Data JPA, Validation, Security, OAuth2 resource server),
-  PostgreSQL 17 with Flyway, S3-compatible storage, springdoc-openapi, an OpenAI-compatible AI client (Gemini or a local model).
+  PostgreSQL 17 with Flyway, S3-compatible storage, springdoc-openapi, an OpenAI-compatible AI client (hosted or local models).
 - **Frontend**: React 19, TypeScript, Vite, React Router, CSS Modules with design tokens, types generated from the
   OpenAPI document, [MSW](https://mswjs.io/) for the in-browser demo, IBM Plex Sans.
 - **Quality and delivery**: JUnit 5, Mockito, Testcontainers, null-safety with JSpecify and NullAway, oxlint, Docker
@@ -60,7 +60,7 @@ flowchart LR
     SPA["React SPA<br/>(browser)"] -- "REST /api, JWT" --> API["Spring Boot API<br/>controllers → services → repositories"]
     API --> DB[("PostgreSQL<br/>schema by Flyway")]
     API --> S3[("S3-compatible storage<br/>document files")]
-    API --> LLM["AI model<br/>OpenAI-compatible API:<br/>Gemini or local"]
+    API --> LLM["AI model<br/>OpenAI-compatible API,<br/>hosted or local"]
     Demo["GitHub Pages demo<br/>same SPA, API mocked in the browser"] -.-> SPA
 ```
 

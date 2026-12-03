@@ -21,7 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
 /**
- * Without an API key or a server of your own the summary endpoint answers 503 with a stable problem type, so the UI
+ * Without an AI provider configured the summary endpoint answers 503 with a stable problem type, so the UI
  * can tell "AI is not set up here" apart from a failing provider. Both are blanked explicitly, so an AI key or base
  * URL in the developer's environment cannot turn this into a real, paid call. The language of the request is checked
  * before that.

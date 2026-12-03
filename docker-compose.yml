@@ -27,14 +27,11 @@ services:
       # How long a sign-in lasts without activity (refresh token); a phone stays signed in this long
       APP_SECURITY_REFRESH_TTL: ${SESSION_TTL:-30d}
       # Passed on only when set in .env or the shell; otherwise the defaults from application.yml apply.
-      # AI: Gemini with a key, or a server of your own (AI_BASE_URL); the GEMINI_* names are the older ones
+      # AI: OpenAI-compatible API, hosted or on this computer (docs/configuration.md)
       AI_BASE_URL:
       AI_API_KEY:
       AI_MODEL:
       AI_FALLBACK_MODEL:
-      GEMINI_API_KEY:
-      GEMINI_MODEL:
-      GEMINI_FALLBACK_MODEL:
       APP_AI_TIMEOUT:
       APP_AI_DEFAULT_LANGUAGE:
       APP_DASHBOARD_STALE_DAYS:

@@ -52,8 +52,8 @@ class OpenAiCompatibleLlmClientTest {
     }
 
     @Test
-    void withNeitherAKeyNorABaseUrlAiIsUnavailableAndNothingIsSent() {
-        OpenAiCompatibleLlmClient client = client("", " ");
+    void withoutABaseUrlAiIsUnavailableAndNothingIsSent() {
+        OpenAiCompatibleLlmClient client = client("", "test-key");
 
         assertThatThrownBy(() -> client.complete("system", "user")).isInstanceOf(AiUnavailableException.class);
         server.verify();
@@ -61,7 +61,7 @@ class OpenAiCompatibleLlmClientTest {
 
     @Test
     void theKeyIsSentAsABearerToken() {
-        OpenAiCompatibleLlmClient client = client("", "test-key");
+        OpenAiCompatibleLlmClient client = client("https://ai.example/v1", "test-key");
         server.expect(requestTo(endsWith("/chat/completions")))
                 .andExpect(header(HttpHeaders.AUTHORIZATION, "Bearer test-key"))
                 .andRespond(withSuccess(ANSWER.formatted("primary-model"), MediaType.APPLICATION_JSON));
@@ -107,13 +107,12 @@ class OpenAiCompatibleLlmClientTest {
     }
 
     @Test
-    void anEmptyBaseUrlMeansGemini() {
-        AiProperties gemini = new AiProperties("", "m", "", "key", Duration.ofSeconds(60), "pl");
-        AiProperties own = new AiProperties("http://localhost:11434/v1", "m", "", null, Duration.ofSeconds(60), "pl");
+    void aBaseUrlAndAModelAreEnoughAndAKeyIsOptional() {
+        Duration timeout = Duration.ofSeconds(60);
 
-        assertThat(gemini.effectiveBaseUrl()).isEqualTo(AiProperties.GEMINI_BASE_URL);
-        assertThat(own.effectiveBaseUrl()).isEqualTo("http://localhost:11434/v1");
-        assertThat(own.isConfigured()).isTrue();
+        assertThat(new AiProperties("http://localhost:11434/v1", "m", "", null, timeout, "pl").isConfigured()).isTrue();
+        assertThat(new AiProperties("http://localhost:11434/v1", " ", "", "key", timeout, "pl").isConfigured()).isFalse();
+        assertThat(new AiProperties("", "m", "", "key", timeout, "pl").isConfigured()).isFalse();
     }
 
     @Test
