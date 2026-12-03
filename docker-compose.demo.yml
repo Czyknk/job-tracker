@@ -11,6 +11,8 @@ services:
       APP_ADMIN_EMAIL: ""
       APP_ADMIN_PASSWORD: ""
       # The DEMO role cannot call the AI endpoints anyway
+      AI_BASE_URL: ""
+      AI_API_KEY: ""
       GEMINI_API_KEY: ""
   web:
     ports: !override
