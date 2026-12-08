@@ -14,6 +14,8 @@ npm ci
 npm run dev                # http://localhost:5173, proxies /api to the backend on localhost:8080
 npm run dev:demo           # the demo at http://localhost:5173/job-tracker/, no backend needed
 npm run lint               # oxlint
+npm test                   # Vitest in jsdom, once
+npm run test:watch         # Vitest, rerunning on every change
 npm run check:contrast     # WCAG contrast of the colour tokens in both themes
 npm run build              # type check (tsc -b) and production build
 npm run build:demo         # the GitHub Pages build
@@ -21,7 +23,7 @@ npm run screenshots        # redo the README screenshots from the demo (needs Ch
 npm run api:generate       # regenerate src/shared/api/schema.d.ts from a running backend
 ```
 
-CI runs lint, the contrast check and both builds on every push and pull request.
+CI runs lint, the tests, the contrast check and both builds on every push and pull request.
 
 ## Structure
 
@@ -37,7 +39,12 @@ src/
     ui/              page states, toasts, confirm dialog, tabs, action menu, conflict notice, shared list styles
   styles/tokens.css  design tokens for both themes
   demo/              the in-browser API of the demo
+  test/              test setup: jsdom stand-ins for browser APIs (polyfills.ts), checks of the test environment
 ```
+
+Tests sit next to the code they test (`listQuery.ts` → `listQuery.test.ts`) and import from `vitest` explicitly,
+without globals. `vitest.config.ts` adds the test settings to `vite.config.ts` and fixes the time zone to
+`Europe/Warsaw`, since dates are shown in local time.
 
 Pages fetch what they show through small hooks and the typed API functions of their feature; there is no global
 state library. Authentication lives in `features/auth`: the access token is kept in memory only, and a `401` renews
