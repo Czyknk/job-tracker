@@ -63,6 +63,10 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      # Vitest in jsdom, in the Europe/Warsaw time zone whatever the runner uses (vitest.config.ts)
+      - name: Test
+        run: npm test
+
       # WCAG contrast of the colour tokens in both themes (scripts/check-contrast.mjs)
       - name: Contrast check
         run: npm run check:contrast
