@@ -29,8 +29,12 @@ cmd_start() {
     local url="http://localhost:$APP_PORT" lan
     printf '\n'
     success "Job Tracker is running: $url"
-    lan=$(lan_address)
-    [[ -n $lan ]] && say "On your phone (same Wi-Fi): http://$lan:$APP_PORT"
+    lan=$(phone_address)
+    if [[ -n $lan ]]; then
+        say "On your phone (same Wi-Fi): http://$lan:$APP_PORT"
+    elif [[ -n $(app_bind) ]]; then
+        say "Only this computer can open it (APP_BIND=$(app_bind) in .env)."
+    fi
     if [[ $NO_BROWSER -eq 0 ]] && command -v xdg-open > /dev/null 2>&1; then
         xdg-open "$url" > /dev/null 2>&1 &
     fi
@@ -270,11 +274,15 @@ cmd_setup() {
         say '  sudo usermod -aG docker $USER'
     fi
     local lan
-    lan=$(lan_address)
-    lan=${lan:-<this computer\'s IP address>}
+    lan=$(phone_address)
     printf '\n'
-    say "On your phone (same Wi-Fi), while Job Tracker runs: http://$lan:$APP_PORT"
-    say 'Docker opens the port itself; to allow only your home network with a firewall, see docs/self-hosting.md.'
+    if [[ -z $lan && -n $(app_bind) ]]; then
+        say "Phones cannot open it: APP_BIND=$(app_bind) in .env keeps it to this computer."
+    else
+        lan=${lan:-<this computer\'s IP address>}
+        say "On your phone (same Wi-Fi), while Job Tracker runs: http://$lan:$APP_PORT"
+        say 'Docker opens the port past firewalls such as ufw; APP_BIND=127.0.0.1 in .env keeps it to this computer.'
+    fi
     printf '\n'
     success 'Done. Start Job Tracker from the app menu, or: ./job-tracker start'
 }
