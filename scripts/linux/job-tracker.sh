@@ -76,6 +76,7 @@ cmd_restore() {
         backup=$(list_backups "$root" | head -n 1)
         [[ -n $backup ]] || fail "There is no backup in $root."
     fi
+    backup=$(absolute_path "$backup")
     [[ -f $backup/database.dump ]] || fail "$backup is not a Job Tracker backup (it has no database.dump)."
     created=$(backup_info "$backup" created)
     if [[ $FORCE -eq 0 ]] &&
