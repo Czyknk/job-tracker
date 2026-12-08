@@ -72,7 +72,10 @@ export function formatLongDate(date: Date): string {
   return longDateFormat.format(date)
 }
 
-/** "Today", "Tomorrow", or "Tue, 2 Dec": a day heading for an instant or a plain date. */
+/**
+ * "Today", "Tomorrow", or "Tue 2 Dec": a day heading for an instant or a plain date. The browser's ICU decides the
+ * punctuation of the last form, so some show "Tue, 2 Dec".
+ */
 export function formatDayHeading(value: string, now: Date = new Date()): string {
   const offset = -daysAgo(value, now)
   if (offset === 0) return 'Today'
