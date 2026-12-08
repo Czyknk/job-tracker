@@ -173,6 +173,24 @@ form label {
   padding: 10px 12px;
 }
 
+/* A label with its control, and the server's message after it (shared/ui/FormField): spaced like a label */
+.form-field {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* The general form error, and under it the field messages that have no field in the form (shared/ui/FormField) */
+.form-error-text {
+  margin: 0;
+}
+
+.form-error-list {
+  margin: var(--space-1) 0 0;
+  padding-left: var(--space-4);
+}
+
 .field-error {
   margin: var(--space-1) 0 0;
   color: var(--danger-fg);

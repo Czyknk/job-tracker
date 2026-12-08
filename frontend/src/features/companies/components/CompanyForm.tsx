@@ -1,4 +1,6 @@
-import { useId, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
+import { FormError, FormField } from '../../../shared/ui/FormField'
+import { useFieldErrors } from '../../../shared/ui/useFieldErrors'
 import type { CompanyRequest, CompanyResponse } from '../companyTypes'
 import styles from './CompanyForm.module.css'
 
@@ -15,13 +17,14 @@ interface CompanyFormProps {
 
 /** The fields of the form, as the request names them (the keys of the server's field errors). */
 const FIELDS = ['name', 'industry', 'website', 'notes'] as const
-type Field = typeof FIELDS[number]
+
+const NO_FIELD_ERRORS: Record<string, string> = {}
 
 export function CompanyForm({
   company,
   submitting,
   error,
-  fieldErrors = {},
+  fieldErrors = NO_FIELD_ERRORS,
   onSubmit,
   onCancel,
   readOnly,
@@ -30,23 +33,7 @@ export function CompanyForm({
   const [industry, setIndustry] = useState(company?.industry ?? '')
   const [website, setWebsite] = useState(company?.website ?? '')
   const [notes, setNotes] = useState(company?.notes ?? '')
-  const baseId = useId()
-
-  // A message for a field this form does not have would otherwise be lost: it goes under the general error
-  const otherErrors = Object.entries(fieldErrors).filter(([field]) => !(FIELDS as readonly string[]).includes(field))
-
-  /** The props that tie a field to its message: marked invalid, and the message read with it. */
-  function invalidProps(field: Field) {
-    return Object.hasOwn(fieldErrors, field)
-      ? { 'aria-invalid': true, 'aria-describedby': `${baseId}-${field}-error` }
-      : {}
-  }
-
-  function fieldError(field: Field) {
-    return Object.hasOwn(fieldErrors, field) && (
-      <span id={`${baseId}-${field}-error`} className="field-error">{fieldErrors[field]}</span>
-    )
-  }
+  const { errorOf, others } = useFieldErrors(fieldErrors, FIELDS)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -61,49 +48,35 @@ export function CompanyForm({
 
   return (
     <form className={styles.form} onSubmit={handleSubmit}>
-      {error && (
-        <div className="form-error" role="alert">
-          <p className={styles.errorText}>{error}</p>
-          {otherErrors.length > 0 && (
-            <ul className={styles.errorList}>
-              {otherErrors.map(([field, message]) => <li key={field}>{field}: {message}</li>)}
-            </ul>
-          )}
-        </div>
-      )}
+      <FormError message={error} others={others} />
 
-      <div className={styles.field}>
-        <label>
-          Name
+      <FormField label="Name" error={errorOf('name')}>
+        {(aria) => (
           <input
             value={name}
             onChange={(event) => setName(event.target.value)}
             required
             maxLength={255}
             disabled={readOnly}
-            {...invalidProps('name')}
+            {...aria}
           />
-        </label>
-        {fieldError('name')}
-      </div>
+        )}
+      </FormField>
 
-      <div className={styles.field}>
-        <label>
-          Industry
+      <FormField label="Industry" error={errorOf('industry')}>
+        {(aria) => (
           <input
             value={industry}
             onChange={(event) => setIndustry(event.target.value)}
             maxLength={255}
             disabled={readOnly}
-            {...invalidProps('industry')}
+            {...aria}
           />
-        </label>
-        {fieldError('industry')}
-      </div>
+        )}
+      </FormField>
 
-      <div className={styles.field}>
-        <label>
-          Website
+      <FormField label="Website" error={errorOf('website')}>
+        {(aria) => (
           <input
             type="url"
             value={website}
@@ -111,25 +84,22 @@ export function CompanyForm({
             maxLength={500}
             placeholder="https://example.com"
             disabled={readOnly}
-            {...invalidProps('website')}
+            {...aria}
           />
-        </label>
-        {fieldError('website')}
-      </div>
+        )}
+      </FormField>
 
-      <div className={styles.field}>
-        <label>
-          Notes
+      <FormField label="Notes" error={errorOf('notes')}>
+        {(aria) => (
           <textarea
             value={notes}
             onChange={(event) => setNotes(event.target.value)}
             rows={5}
             disabled={readOnly}
-            {...invalidProps('notes')}
+            {...aria}
           />
-        </label>
-        {fieldError('notes')}
-      </div>
+        )}
+      </FormField>
 
       <div className="form-actions">
         <button type="button" className="button-secondary" onClick={onCancel}>
