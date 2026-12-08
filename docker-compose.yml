@@ -61,9 +61,10 @@ services:
       args:
         APP_VERSION: ${APP_VERSION:-}
         APP_DATE: ${APP_DATE:-}
-    # The only port outside Docker; other devices in your network open http://<this computer's address>:8081
+    # The only port outside Docker; other devices in your network open http://<this computer's address>:8081.
+    # APP_BIND limits it to one address (127.0.0.1: this computer only); unset, it listens on all of them.
     ports:
-      - "8081:80"
+      - "${APP_BIND:+${APP_BIND}:}8081:80"
     restart: unless-stopped
     depends_on:
       app:
