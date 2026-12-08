@@ -72,56 +72,64 @@ export function CompanyForm({
         </div>
       )}
 
-      <label>
-        Name
-        <input
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          required
-          maxLength={255}
-          disabled={readOnly}
-          {...invalidProps('name')}
-        />
+      <div className={styles.field}>
+        <label>
+          Name
+          <input
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            required
+            maxLength={255}
+            disabled={readOnly}
+            {...invalidProps('name')}
+          />
+        </label>
         {fieldError('name')}
-      </label>
+      </div>
 
-      <label>
-        Industry
-        <input
-          value={industry}
-          onChange={(event) => setIndustry(event.target.value)}
-          maxLength={255}
-          disabled={readOnly}
-          {...invalidProps('industry')}
-        />
+      <div className={styles.field}>
+        <label>
+          Industry
+          <input
+            value={industry}
+            onChange={(event) => setIndustry(event.target.value)}
+            maxLength={255}
+            disabled={readOnly}
+            {...invalidProps('industry')}
+          />
+        </label>
         {fieldError('industry')}
-      </label>
+      </div>
 
-      <label>
-        Website
-        <input
-          type="url"
-          value={website}
-          onChange={(event) => setWebsite(event.target.value)}
-          maxLength={500}
-          placeholder="https://example.com"
-          disabled={readOnly}
-          {...invalidProps('website')}
-        />
+      <div className={styles.field}>
+        <label>
+          Website
+          <input
+            type="url"
+            value={website}
+            onChange={(event) => setWebsite(event.target.value)}
+            maxLength={500}
+            placeholder="https://example.com"
+            disabled={readOnly}
+            {...invalidProps('website')}
+          />
+        </label>
         {fieldError('website')}
-      </label>
+      </div>
 
-      <label>
-        Notes
-        <textarea
-          value={notes}
-          onChange={(event) => setNotes(event.target.value)}
-          rows={5}
-          disabled={readOnly}
-          {...invalidProps('notes')}
-        />
+      <div className={styles.field}>
+        <label>
+          Notes
+          <textarea
+            value={notes}
+            onChange={(event) => setNotes(event.target.value)}
+            rows={5}
+            disabled={readOnly}
+            {...invalidProps('notes')}
+          />
+        </label>
         {fieldError('notes')}
-      </label>
+      </div>
 
       <div className="form-actions">
         <button type="button" className="button-secondary" onClick={onCancel}>

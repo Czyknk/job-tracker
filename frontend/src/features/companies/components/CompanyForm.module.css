@@ -13,3 +13,11 @@
   margin: var(--space-1) 0 0;
   padding-left: var(--space-4);
 }
+
+/* A field and its message: the message outside the label, so it is not part of the field's name (it is read as
+   its description instead); the same spacing as inside a label */
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
