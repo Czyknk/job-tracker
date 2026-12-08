@@ -6,6 +6,12 @@ import { getSettings, type Settings } from './settingsApi'
 let pending: Promise<Settings> | null = null
 let loaded: Settings | null = null
 
+/** Forgets the loaded thresholds, so the next component asks the server again. For tests, which each have their own. */
+export function resetSettingsCache(): void {
+  pending = null
+  loaded = null
+}
+
 /** The server's UI thresholds; null until they are loaded (or if loading failed). */
 export function useSettings(): Settings | null {
   const { accessToken } = useAuth()
