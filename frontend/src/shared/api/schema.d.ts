@@ -1715,7 +1715,7 @@ export interface operations {
     list: {
         parameters: {
             query?: {
-                type?: "CV" | "COVER_LETTER" | "OTHER";
+                type?: "CV" | "COVER_LETTER" | "OTHER" | null;
                 includeArchived?: boolean;
             };
             header?: never;
@@ -1762,9 +1762,9 @@ export interface operations {
     upload: {
         parameters: {
             query: {
-                name?: string;
+                name?: string | null;
                 type: "CV" | "COVER_LETTER" | "OTHER";
-                uploadDate?: string;
+                uploadDate?: string | null;
             };
             header?: never;
             path?: never;
@@ -1793,7 +1793,7 @@ export interface operations {
     list_1: {
         parameters: {
             query?: {
-                companyId?: number;
+                companyId?: number | null;
             };
             header?: never;
             path?: never;
@@ -1968,26 +1968,26 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Current status; repeat the parameter for several (status=APPLIED&status=HR_SCREEN) */
-                status?: ("FOUND" | "APPLIED" | "HR_SCREEN" | "TECH_TASK" | "TECH_INTERVIEW" | "FINAL_INTERVIEW" | "OFFER_RECEIVED" | "ACCEPTED" | "REJECTED" | "WITHDRAWN" | "GHOSTED")[];
-                companyId?: number;
+                status?: ("FOUND" | "APPLIED" | "HR_SCREEN" | "TECH_TASK" | "TECH_INTERVIEW" | "FINAL_INTERVIEW" | "OFFER_RECEIVED" | "ACCEPTED" | "REJECTED" | "WITHDRAWN" | "GHOSTED")[] | null;
+                companyId?: number | null;
                 /** @description Words to look for in position, company, location, description and notes (case-insensitive, every word must match somewhere) */
-                q?: string;
-                source?: "PRACUJ_PL" | "LINKEDIN" | "THE_PROTOCOL" | "JUST_JOIN_IT" | "OTHER";
-                workMode?: "REMOTE" | "HYBRID" | "ONSITE";
-                employmentType?: "UOP" | "B2B" | "ZLECENIE" | "OTHER";
-                seniorityLevel?: "INTERN" | "JUNIOR" | "MID" | "SENIOR";
-                foundFrom?: string;
-                foundTo?: string;
+                q?: string | null;
+                source?: "PRACUJ_PL" | "LINKEDIN" | "THE_PROTOCOL" | "JUST_JOIN_IT" | "OTHER" | null;
+                workMode?: "REMOTE" | "HYBRID" | "ONSITE" | null;
+                employmentType?: "UOP" | "B2B" | "ZLECENIE" | "OTHER" | null;
+                seniorityLevel?: "INTERN" | "JUNIOR" | "MID" | "SENIOR" | null;
+                foundFrom?: string | null;
+                foundTo?: string | null;
                 /** @description Applications with a deadline on or before this date */
-                deadlineBefore?: string;
+                deadlineBefore?: string | null;
                 /** @description ACTIVE = not archived, ARCHIVED or ALL. When neither this nor `active` is given, ACTIVE is used; when only `active` is given, there is no extra archive filter */
-                archived?: "ACTIVE" | "ARCHIVED" | "ALL";
+                archived?: "ACTIVE" | "ARCHIVED" | "ALL" | null;
                 /** @description true: not archived and the process is still open, i.e. the current status is not ACCEPTED, REJECTED, WITHDRAWN or GHOSTED. GHOSTED counts as finished here, although it is not a final status in the history (a late reply can still move it on). false: archived or finished */
-                active?: boolean;
+                active?: boolean | null;
                 /** @description Applications waiting for the employer: an open status other than FOUND, not archived, and the last status change at least this many calendar days ago */
-                staleDays?: number;
+                staleDays?: number | null;
                 /** @description Applications with a deadline between today and today + N days (inclusive) */
-                deadlineWithinDays?: number;
+                deadlineWithinDays?: number | null;
                 /** @description Zero-based page index (0..N) */
                 page?: number;
                 /** @description The size of the page to be returned */
@@ -2267,8 +2267,8 @@ export interface operations {
     lookup: {
         parameters: {
             query?: {
-                q?: string;
-                limit?: number;
+                q?: string | null;
+                limit?: number | null;
             };
             header?: never;
             path?: never;
@@ -2376,9 +2376,9 @@ export interface operations {
     duplicates: {
         parameters: {
             query?: {
-                offerUrl?: string;
-                companyId?: number;
-                position?: string;
+                offerUrl?: string | null;
+                companyId?: number | null;
+                position?: string | null;
             };
             header?: never;
             path?: never;
