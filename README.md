@@ -82,7 +82,7 @@ Job Tracker runs on your own computer, Linux or Windows, in Docker. One command 
 every day and updates it: see
 [Using Job Tracker every day](docs/self-hosting.md).
 
-To work on the code (the backend from an IDE, the frontend with hot reload), see [Development](docs/development.md).
+To work on the code, see [Development](docs/development.md).
 
 ## Documentation
 
