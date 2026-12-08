@@ -524,7 +524,7 @@ export function createSeed(today: Date): DemoState {
     applicationId,
     summaryText,
     generatedAt: at(days, 18),
-    modelUsed: 'gemini-flash',
+    modelUsed: 'demo (no AI call)',
     language,
     editedAt: null,
     pinned: false,
