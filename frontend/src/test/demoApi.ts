@@ -31,7 +31,7 @@ export function installDemoApi(): void {
  * Answers with these handlers first, until the test ends: before the token check of the demo, so an override also
  * applies to an endpoint that needs a login. A later call goes in front of an earlier one.
  */
-export function useHandlers(...handlers: RequestHandler[]): void {
+export function overrideHandlers(...handlers: RequestHandler[]): void {
   overrides = [...handlers, ...overrides]
 }
 

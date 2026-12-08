@@ -4,7 +4,7 @@ import { DEMO_CREDENTIALS } from '../demo/demoMode'
 import { DEMO_ACCESS_TOKEN } from '../demo/http'
 import { apiFetch } from '../shared/api/http'
 import type { Settings } from '../shared/api/settingsApi'
-import { countRequests, useHandlers } from './demoApi'
+import { countRequests, overrideHandlers } from './demoApi'
 
 // The demo API as the tests' backend (src/test/demoApi.ts, installed by setup.ts). Some tests come in pairs: the
 // second checks that what the first changed is gone.
@@ -37,7 +37,7 @@ describe('overriding an endpoint', () => {
   const settings: Settings = { staleDays: 1, deadlineDays: 2 }
 
   it('answers with the override, even before the token check', async () => {
-    useHandlers(http.get('/api/settings', () => HttpResponse.json(settings)))
+    overrideHandlers(http.get('/api/settings', () => HttpResponse.json(settings)))
     await expect(apiFetch('/settings')).resolves.toEqual(settings)
   })
 
@@ -46,13 +46,13 @@ describe('overriding an endpoint', () => {
   })
 
   it('lets a later override win over an earlier one', async () => {
-    useHandlers(http.get('/api/settings', () => HttpResponse.json(settings)))
-    useHandlers(http.get('/api/settings', () => HttpResponse.json({ staleDays: 30, deadlineDays: 3 })))
+    overrideHandlers(http.get('/api/settings', () => HttpResponse.json(settings)))
+    overrideHandlers(http.get('/api/settings', () => HttpResponse.json({ staleDays: 30, deadlineDays: 3 })))
     await expect(apiFetch('/settings')).resolves.toMatchObject({ staleDays: 30 })
   })
 
   it('can answer with an error the demo never gives', async () => {
-    useHandlers(http.post('/api/companies', () => HttpResponse.json(
+    overrideHandlers(http.post('/api/companies', () => HttpResponse.json(
       { status: 400, title: 'Validation failed', errors: { name: 'must not be blank' } },
       { status: 400 },
     )))
