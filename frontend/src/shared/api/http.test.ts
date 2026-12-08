@@ -86,7 +86,7 @@ describe('responses', () => {
   })
 
   it('makes a problem from the status when the error body is not JSON (a proxy page)', async () => {
-    mockFetch(new Response('<html>Bad gateway</html>', { status: 502, statusText: 'Bad Gateway' }))
+    mockFetch(new Response('<h1>502 Bad Gateway</h1>', { status: 502, statusText: 'Bad Gateway' }))
     await expect(apiFetch('/companies')).rejects.toMatchObject({
       status: 502,
       problem: { title: 'Request failed', status: 502, detail: 'Bad Gateway' },
