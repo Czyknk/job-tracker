@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
-import { useHandlers } from '../../../test/demoApi'
+import { overrideHandlers } from '../../../test/demoApi'
 import { addApplication, daysAgo, inDays } from '../../../test/demoData'
 import { renderApp } from '../../../test/renderApp'
 
@@ -81,7 +81,7 @@ describe('row cues', () => {
 
   // A pair: the second test proves the settings of the first are not cached across tests (resetSettingsCache)
   it('uses the thresholds from the server settings', async () => {
-    useHandlers(http.get('/api/settings', () => HttpResponse.json({ staleDays: 3, deadlineDays: 7 })))
+    overrideHandlers(http.get('/api/settings', () => HttpResponse.json({ staleDays: 3, deadlineDays: 7 })))
     await addApplication({ position: 'Threshold row', dateFound: inDays(-10), dateApplied: inDays(-5) })
     await renderApp({ at: '/applications' })
 
@@ -102,7 +102,7 @@ describe('empty and failed lists', () => {
   const emptyPage = { content: [], page: 0, size: 20, totalElements: 0, totalPages: 0 }
 
   it('explains an empty tab', async () => {
-    useHandlers(http.get('/api/applications', () => HttpResponse.json(emptyPage)))
+    overrideHandlers(http.get('/api/applications', () => HttpResponse.json(emptyPage)))
     await renderApp({ at: '/applications?view=archived' })
     expect(await screen.findByText('No archived applications')).toBeInTheDocument()
   })
@@ -110,7 +110,7 @@ describe('empty and failed lists', () => {
   it('offers to try again after an error, and then shows the list', async () => {
     // Failing until the server "recovers": StrictMode sends the first list request twice, so one failure is not enough
     let serverDown = true
-    useHandlers(http.get('/api/applications', () => (serverDown
+    overrideHandlers(http.get('/api/applications', () => (serverDown
       ? HttpResponse.json({ status: 500, title: 'Server error', detail: 'Database unavailable' }, { status: 500 })
       : undefined)))
     await addApplication({ position: 'After the retry', stages: [['APPLIED', daysAgo(1)]] })

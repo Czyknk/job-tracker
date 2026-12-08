@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { DEMO_ACCESS_TOKEN } from '../../../demo/http'
 import { apiFetch } from '../../../shared/api/http'
-import { useHandlers } from '../../../test/demoApi'
+import { overrideHandlers } from '../../../test/demoApi'
 import { addApplication } from '../../../test/demoData'
 import { renderApp } from '../../../test/renderApp'
 
@@ -63,7 +63,7 @@ describe('editing an application', () => {
   })
 
   it('shows another conflict as an error and keeps the form, with no reload offered', async () => {
-    useHandlers(http.put('/api/applications/:id', () => HttpResponse.json(
+    overrideHandlers(http.put('/api/applications/:id', () => HttpResponse.json(
       { status: 409, title: 'Conflict', detail: 'The application cannot be sent before it was found' },
       { status: 409 },
     )))

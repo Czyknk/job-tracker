@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import { delay, http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { DEMO_CREDENTIALS } from '../../demo/demoMode'
-import { countRequests, useHandlers } from '../../test/demoApi'
+import { countRequests, overrideHandlers } from '../../test/demoApi'
 import { renderApp } from '../../test/renderApp'
 
 // Signing in and out, and an expired session, through the whole app (AuthProvider, ProtectedRoute, apiFetch)
@@ -64,7 +64,7 @@ describe('signing out', () => {
 describe('an expired access token', () => {
   it('is renewed once for requests that fail together, and the page loads', async () => {
     // The applications page asks for the list and the settings at once; both meet the expired token
-    useHandlers(
+    overrideHandlers(
       // A slow refresh, so the second 401 arrives while the first renewal is still on its way
       http.post('/api/auth/refresh', async () => {
         await delay(50)
@@ -87,7 +87,7 @@ describe('an expired access token', () => {
     const { user } = await renderApp()
     await pageHeading('Today')
     // From now on the session is gone: every refresh and the companies list are refused
-    useHandlers(
+    overrideHandlers(
       http.post('/api/auth/refresh', unauthorized),
       http.get('/api/companies', unauthorized),
     )
