@@ -98,8 +98,11 @@ which version is running.
 
 1. **Let the phone in**, once:
    - **Linux:** nothing to do. Docker opens the port itself, past firewalls such as ufw or firewalld. That also means
-     any network you join can reach the app (a café, a hotel): stop it with `./job-tracker stop` on networks you do not
-     trust.
+     any network you join can reach the app (a café, a hotel). To choose who can, set `APP_BIND` in `.env` and start
+     the app again:
+     - `APP_BIND=127.0.0.1`: this computer only, no phone;
+     - `APP_BIND=<the computer's address on your Wi-Fi>`, for example `192.168.1.19`: that network only. Reserve
+       the address in the router (see below), or the app stops answering when it changes.
    - **Windows:** answer yes when `setup` asks. It needs administrator rights and opens port 8081 on private (home)
      networks only. Your home Wi-Fi must be a **private network**: Settings > Network & internet > Wi-Fi > your network > Network profile type: Private. If Windows asked whether Docker Desktop may use the network, and you allowed public networks, the app is reachable on them too: change it in Windows Security > Firewall > Allow an app.
 
@@ -183,8 +186,10 @@ If you started using the app from another folder (for example the one you develo
   another folder.
 - **Docker is not running** (Linux): `start` offers to run `sudo systemctl start docker`. A permission error on the
   Docker socket means you are not in the `docker` group yet, or have not logged in again since joining it.
-- **The phone cannot connect**: check that the app runs on the computer and the phone is on the same Wi-Fi. On Windows,
-  also check that the Wi-Fi is a private network and that the firewall rule was added in `setup`.
+- **The phone cannot connect**: check that the app runs on the computer and the phone is on the same Wi-Fi. On Linux,
+  also check `APP_BIND` in `.env`: `127.0.0.1` keeps the app to the computer, and an address the computer no longer
+  has stops it from starting. On Windows, check that the Wi-Fi is a private network and that the firewall rule was
+  added in `setup`.
 - **Forgot the password**: set `APP_ADMIN_RESET_PASSWORD=true` and a new `APP_ADMIN_PASSWORD` in `.env`, start the app,
   sign in, then remove `APP_ADMIN_RESET_PASSWORD` again. All other sessions are signed out.
 
