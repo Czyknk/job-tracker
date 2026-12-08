@@ -131,6 +131,14 @@ export function db(): DemoState {
   return state
 }
 
+/**
+ * Forgets the data held in memory, so the next db() loads it again: what this browser saved, else a fresh seed
+ * (dated from the current time). The tests call it, with storage cleared, so each starts from the seed.
+ */
+export function resetDemoState(): void {
+  state = null
+}
+
 /** Thrown when the browser's storage is full, e.g. after uploading several large files. */
 export class DemoStorageFullError extends Error {}
 
