@@ -41,7 +41,7 @@ docker_running() { docker info --format '{{.ServerVersion}}' > /dev/null 2>&1; }
 # Docker runs as a system service on Linux; it can be started here only with sudo, so it asks first (in a terminal)
 ensure_docker() {
     if ! command -v docker > /dev/null 2>&1; then
-        fail 'Docker is not installed (on Arch: sudo pacman -S docker docker-compose).'
+        fail 'Docker is not installed (on Arch: sudo pacman -S docker docker-compose docker-buildx).'
     fi
     docker_running && return 0
     if [[ -t 0 ]] && command -v systemctl > /dev/null 2>&1; then
