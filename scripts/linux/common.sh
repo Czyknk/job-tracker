@@ -103,12 +103,17 @@ phone_address() {
     esac
 }
 
-# Where backups go: the given folder, else BACKUP_DIR from .env, else Documents/Job Tracker backups
+# An absolute path, relative to the current folder or to $2. compose() runs in the repository folder, so a relative
+# path would mean one folder to mkdir and [[ -f ]] here and another to docker compose cp.
+absolute_path() { (cd "${2:-.}" && realpath -m -- "$1"); }
+
+# Where backups go, as an absolute path: the given folder (relative to the current one), else BACKUP_DIR from .env
+# (relative to the repository folder, as for Docker Compose), else Documents/Job Tracker backups
 backup_root() {
-    if [[ -n ${1:-} ]]; then printf '%s' "$1"; return; fi
+    if [[ -n ${1:-} ]]; then absolute_path "$1"; return; fi
     local configured
     configured=$(dotenv_value BACKUP_DIR '')
-    if [[ -n $configured ]]; then printf '%s' "$configured"; return; fi
+    if [[ -n $configured ]]; then absolute_path "$configured" "$REPO_ROOT"; return; fi
     local documents
     documents=$(xdg-user-dir DOCUMENTS 2> /dev/null || true)
     printf '%s/Job Tracker backups' "${documents:-$HOME/Documents}"
