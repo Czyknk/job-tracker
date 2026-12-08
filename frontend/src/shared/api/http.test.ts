@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   apiFetch,
   ApiError,
+  fieldErrors,
   isAiUnavailable,
   isNotFound,
   isStaleVersion,
@@ -161,6 +162,19 @@ describe('error helpers', () => {
     expect(problemMessage(apiError(400, { detail: 'Name is required' }), 'Fallback')).toBe('Name is required')
     expect(problemMessage(apiError(400), 'Fallback')).toBe('Title')
     expect(problemMessage(new TypeError('Failed to fetch'), 'Fallback')).toBe('Fallback')
+  })
+
+  it('give the messages of single fields from a validation problem', () => {
+    const validation = apiError(400, { title: 'Validation failed', errors: { name: 'must not be blank' } })
+    expect(fieldErrors(validation)).toEqual({ name: 'must not be blank' })
+    expect(fieldErrors(apiError(400, { detail: 'dateApplied cannot be before dateFound' }))).toEqual({})
+    expect(fieldErrors(new TypeError('Failed to fetch'))).toEqual({})
+  })
+
+  it('give a copy of the field messages, so changing it leaves the error as it was', () => {
+    const validation = apiError(400, { errors: { name: 'must not be blank' } })
+    fieldErrors(validation).name = 'changed'
+    expect(validation.problem.errors).toEqual({ name: 'must not be blank' })
   })
 
   it('recognise a missing resource', () => {

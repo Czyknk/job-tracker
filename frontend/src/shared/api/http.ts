@@ -95,6 +95,14 @@ export function problemMessage(error: unknown, fallback: string): string {
   return error instanceof ApiError ? error.problem.detail ?? error.problem.title : fallback
 }
 
+/**
+ * The messages of single fields in a validation problem (400 with `errors`: field → message, as the backend's
+ * GlobalExceptionHandler sends them); empty for any other error. Keys are the request's field names, e.g. "name".
+ */
+export function fieldErrors(error: unknown): Record<string, string> {
+  return error instanceof ApiError && error.problem.errors ? { ...error.problem.errors } : {}
+}
+
 /** The request failed because the resource does not exist (404). */
 export function isNotFound(error: unknown): boolean {
   return error instanceof ApiError && error.status === 404

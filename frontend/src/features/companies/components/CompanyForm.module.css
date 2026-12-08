@@ -3,3 +3,13 @@
   gap: var(--space-4);
   max-width: 620px;
 }
+
+/* The general error, and under it the field messages that have no field in this form */
+.errorText {
+  margin: 0;
+}
+
+.errorList {
+  margin: var(--space-1) 0 0;
+  padding-left: var(--space-4);
+}
