@@ -57,6 +57,17 @@ describe('parseListQuery', () => {
     expect(parse(query)).toMatchObject(expected)
   })
 
+  it.each([
+    ['view=constructor', { view: 'active' }],
+    ['view=__proto__', { view: 'active' }],
+    ['sort=toString', { sort: 'activity' }],
+    ['cue=hasOwnProperty', { cue: undefined }],
+  ])('rejects %s, a key every object inherits', (query, expected) => {
+    const parsed = parse(query)
+    expect(parsed).toMatchObject(expected)
+    expect(toApiParams(parsed, SETTINGS)).toMatchObject({ active: true, sort: ['lastStatusChangedAt,desc'] })
+  })
+
   it('keeps a quick filter only on the Active tab', () => {
     expect(parse('cue=deadline').cue).toBe('deadline')
     expect(parse('view=active&cue=deadline').cue).toBe('deadline')

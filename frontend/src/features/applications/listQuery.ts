@@ -48,6 +48,14 @@ export const LIST_CUES: Record<ListCue, string> = {
 
 const DEFAULT_QUERY: ListQuery = { view: 'active', q: '', sort: 'activity', page: 0 }
 
+/**
+ * Whether a value from the URL is one of the record's own keys. Not `value in record`: that also accepts what every
+ * object inherits, so "?view=constructor" or "?sort=toString" would pass.
+ */
+function isKeyOf<K extends string>(record: Record<K, unknown>, value: string | null): value is K {
+  return value !== null && Object.hasOwn(record, value)
+}
+
 export function parseListQuery(params: URLSearchParams): ListQuery {
   const view = params.get('view')
   const status = params.get('status')
@@ -56,15 +64,16 @@ export function parseListQuery(params: URLSearchParams): ListQuery {
   const cue = params.get('cue')
   const page = Number(params.get('page'))
 
-  // Unknown values (an old bookmark, a typo) fall back to the defaults instead of failing
+  // Unknown values (an old bookmark, a typo, a crafted link) fall back to the defaults instead of failing
+  const parsedView = isKeyOf(LIST_VIEWS, view) ? view : DEFAULT_QUERY.view
   return {
-    view: view && view in LIST_VIEWS ? view as ListView : DEFAULT_QUERY.view,
+    view: parsedView,
     status: RECRUITMENT_STATUSES.includes(status as RecruitmentStatus) ? status as RecruitmentStatus : undefined,
     companyId: Number.isInteger(companyId) && companyId > 0 ? companyId : undefined,
     q: params.get('q') ?? '',
-    sort: sort && sort in LIST_SORTS ? sort as ListSort : DEFAULT_QUERY.sort,
+    sort: isKeyOf(LIST_SORTS, sort) ? sort : DEFAULT_QUERY.sort,
     // Quick filters belong to the Active tab only
-    cue: cue && cue in LIST_CUES && (!view || view === 'active') ? cue as ListCue : undefined,
+    cue: isKeyOf(LIST_CUES, cue) && parsedView === 'active' ? cue : undefined,
     page: Number.isInteger(page) && page > 1 ? page - 1 : 0,
   }
 }
