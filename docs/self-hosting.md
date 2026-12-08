@@ -147,20 +147,31 @@ New features reach the app when they are on GitHub's `main` branch. `update` the
 If the new version does not work, `rollback` goes back to the previous version **and** the data from just before the
 update. Anything entered since is lost, so it asks first.
 
-## Moving data from another folder
+## Moving to another folder or computer
 
-If you started using the app from another folder (for example the one you develop in), move the data over:
+**Another folder on the same computer** (for example, you first ran the app from the folder you develop in): the data
+stays where it is. It lives in Docker under the project name `job-tracker-app`, which every folder shares, not in the
+folder itself.
 
-1. In the old folder, run `job-tracker backup`, note the folder it prints, then stop the old copy with
-   `docker compose down`, so only one app uses port 8081.
-2. In the new folder, run `job-tracker restore "<that folder>"`.
+1. Copy `.env` from the old folder to the new one. Keep `DB_PASSWORD` and `S3_SECRET_KEY` as they are: the database
+   and the storage keep the first ones they got.
+2. In the new folder, run `./job-tracker setup` (on Windows `.\job-tracker setup`), so the shortcuts and the daily
+   backup start the app from there, then `./job-tracker start`.
+3. Delete the old folder, unless it is the one you develop in.
+
+**Another computer**, or another system on the same one:
+
+1. On the old one, run `./job-tracker backup` and copy the folder it prints to the new one (a cloud-synced
+   `BACKUP_DIR` already has it there). Linux and Windows backups are the same, so this also works between them.
+2. On the new one, [install](#install) the app, start it once, then run `./job-tracker restore "<that folder>"`.
 
 ## When something goes wrong
 
 - **A command shows an error**: the window stays open with the message and, when the app does not start, the last lines
   of its log. The full log: `docker compose logs app` in the app folder.
-- **Port 8081 is in use**: another copy of Job Tracker (another folder) or another program runs on it. Stop the other
-  copy with `docker compose down` in its folder.
+- **Port 8081 is in use**: another program runs on it. Job Tracker from another folder does not count: it is the same
+  app, and starting it from here replaces it. To see which program it is: `sudo ss -ltnp 'sport = :8081'` on Linux,
+  `Get-Process -Id (Get-NetTCPConnection -LocalPort 8081).OwningProcess` in PowerShell on Windows.
 - **The app keeps restarting with `password authentication failed for user "jobtracker"`**: the database was created
   earlier with another password. PostgreSQL keeps the password it got on its first start and ignores a later
   `DB_PASSWORD`. Every folder shares the same data (the project name `job-tracker-app`), so a trial run from another
