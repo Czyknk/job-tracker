@@ -226,4 +226,8 @@ describe('sortRows', () => {
   it('refuses a property it cannot sort by, as the API does', () => {
     expect(order('salary,asc')).toBe('Unsupported sort property: salary')
   })
+
+  it.each(['toString', 'constructor', 'hasOwnProperty'])('refuses %s, which every object inherits', (field) => {
+    expect(order(`${field},asc`)).toBe(`Unsupported sort property: ${field}`)
+  })
 })

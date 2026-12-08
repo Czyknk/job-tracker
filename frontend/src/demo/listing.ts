@@ -89,12 +89,13 @@ const SORT_VALUES: Record<string, (row: Row) => string | null> = {
 
 /** `sort=field,dir` parameters in order; null counts as the largest value, like PostgreSQL. */
 export function sortRows(rows: Row[], sorts: string[]): Row[] | string {
-  const orders = sorts.map((sort) => {
+  const orders: { value: (row: Row) => string | null, descending: boolean }[] = []
+  for (const sort of sorts) {
     const [field, direction = 'asc'] = sort.split(',')
-    return { field, value: SORT_VALUES[field], descending: direction.toLowerCase() === 'desc' }
-  })
-  const unsupported = orders.find((order) => !order.value)
-  if (unsupported) return `Unsupported sort property: ${unsupported.field}`
+    // Own keys only: "sort=toString" must be refused like any other unknown property, not found on the prototype
+    if (!Object.hasOwn(SORT_VALUES, field)) return `Unsupported sort property: ${field}`
+    orders.push({ value: SORT_VALUES[field], descending: direction.toLowerCase() === 'desc' })
+  }
 
   return [...rows].sort((a, b) => {
     for (const { value, descending } of orders) {
