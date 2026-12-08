@@ -232,7 +232,7 @@ Description=Back up Job Tracker
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/env bash "$REPO_ROOT/job-tracker" backup
+ExecStart=/usr/bin/env bash "$REPO_ROOT/job-tracker" backup --reason daily
 EOF
     cat > "$SYSTEMD_USER_DIR/job-tracker-backup.timer" << EOF
 [Unit]
