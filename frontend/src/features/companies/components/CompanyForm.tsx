@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useId, useState, type FormEvent } from 'react'
 import type { CompanyRequest, CompanyResponse } from '../companyTypes'
 import styles from './CompanyForm.module.css'
 
@@ -6,15 +6,22 @@ interface CompanyFormProps {
   company?: CompanyResponse
   submitting: boolean
   error: string
+  /** Messages of single fields from the server's validation (field → message), shown at their fields. */
+  fieldErrors?: Record<string, string>
   onSubmit: (request: CompanyRequest) => Promise<void>
   onCancel: () => void
   readOnly: boolean
 }
 
+/** The fields of the form, as the request names them (the keys of the server's field errors). */
+const FIELDS = ['name', 'industry', 'website', 'notes'] as const
+type Field = typeof FIELDS[number]
+
 export function CompanyForm({
   company,
   submitting,
   error,
+  fieldErrors = {},
   onSubmit,
   onCancel,
   readOnly,
@@ -23,6 +30,23 @@ export function CompanyForm({
   const [industry, setIndustry] = useState(company?.industry ?? '')
   const [website, setWebsite] = useState(company?.website ?? '')
   const [notes, setNotes] = useState(company?.notes ?? '')
+  const baseId = useId()
+
+  // A message for a field this form does not have would otherwise be lost: it goes under the general error
+  const otherErrors = Object.entries(fieldErrors).filter(([field]) => !(FIELDS as readonly string[]).includes(field))
+
+  /** The props that tie a field to its message: marked invalid, and the message read with it. */
+  function invalidProps(field: Field) {
+    return Object.hasOwn(fieldErrors, field)
+      ? { 'aria-invalid': true, 'aria-describedby': `${baseId}-${field}-error` }
+      : {}
+  }
+
+  function fieldError(field: Field) {
+    return Object.hasOwn(fieldErrors, field) && (
+      <span id={`${baseId}-${field}-error`} className="field-error">{fieldErrors[field]}</span>
+    )
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -37,7 +61,16 @@ export function CompanyForm({
 
   return (
     <form className={styles.form} onSubmit={handleSubmit}>
-      {error && <p className="form-error" role="alert">{error}</p>}
+      {error && (
+        <div className="form-error" role="alert">
+          <p className={styles.errorText}>{error}</p>
+          {otherErrors.length > 0 && (
+            <ul className={styles.errorList}>
+              {otherErrors.map(([field, message]) => <li key={field}>{field}: {message}</li>)}
+            </ul>
+          )}
+        </div>
+      )}
 
       <label>
         Name
@@ -47,7 +80,9 @@ export function CompanyForm({
           required
           maxLength={255}
           disabled={readOnly}
+          {...invalidProps('name')}
         />
+        {fieldError('name')}
       </label>
 
       <label>
@@ -57,7 +92,9 @@ export function CompanyForm({
           onChange={(event) => setIndustry(event.target.value)}
           maxLength={255}
           disabled={readOnly}
+          {...invalidProps('industry')}
         />
+        {fieldError('industry')}
       </label>
 
       <label>
@@ -69,7 +106,9 @@ export function CompanyForm({
           maxLength={500}
           placeholder="https://example.com"
           disabled={readOnly}
+          {...invalidProps('website')}
         />
+        {fieldError('website')}
       </label>
 
       <label>
@@ -79,7 +118,9 @@ export function CompanyForm({
           onChange={(event) => setNotes(event.target.value)}
           rows={5}
           disabled={readOnly}
+          {...invalidProps('notes')}
         />
+        {fieldError('notes')}
       </label>
 
       <div className="form-actions">

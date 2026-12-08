@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { problemMessage } from '../../../shared/api/http'
+import { fieldErrors, problemMessage } from '../../../shared/api/http'
 import { PageHeader } from '../../../shared/layout/PageHeader'
 import { useAuth } from '../../auth/useAuth'
 import { createCompany, getCompany, updateCompany } from '../companyApi'
@@ -17,6 +17,7 @@ export function CompanyFormPage() {
   const [loading, setLoading] = useState(isEdit)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
+  const [fieldMessages, setFieldMessages] = useState<Record<string, string>>({})
   const invalidCompanyId = isEdit && !Number.isInteger(numericCompanyId)
 
   useEffect(() => {
@@ -46,6 +47,7 @@ export function CompanyFormPage() {
 
     setSubmitting(true)
     setError('')
+    setFieldMessages({})
 
     try {
       const saved = isEdit
@@ -53,7 +55,12 @@ export function CompanyFormPage() {
         : await createCompany(request, accessToken)
       navigate(`/companies/${saved.id}`)
     } catch (requestError) {
-      setError(problemMessage(requestError, 'Unable to save the company.'))
+      const fields = fieldErrors(requestError)
+      setFieldMessages(fields)
+      // The validation problem's own detail ("Request validation failed") says nothing the fields do not
+      setError(Object.keys(fields).length > 0
+        ? 'Some fields need correcting.'
+        : problemMessage(requestError, 'Unable to save the company.'))
     } finally {
       setSubmitting(false)
     }
@@ -90,6 +97,7 @@ export function CompanyFormPage() {
             company={company}
             submitting={submitting}
             error={error}
+            fieldErrors={fieldMessages}
             onSubmit={handleSubmit}
             onCancel={() => navigate(isEdit ? `/companies/${numericCompanyId}` : '/companies')}
             readOnly={false}
