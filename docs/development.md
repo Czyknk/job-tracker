@@ -4,7 +4,9 @@
 
 ## Backend
 
-Requires Java 25 and Docker (for the database, the storage and the tests).
+Requires Java 25 and Docker with the Compose plugin (for the database, the storage and the tests), and the Buildx
+plugin to build the images of the full stack below. On Linux, set Docker up as in
+[Using it every day](self-hosting.md#what-you-need): Testcontainers needs Docker without sudo (the `docker` group).
 
 ```bash
 # PostgreSQL (5432) and S3-compatible storage (9000, console 9001), open to this computer only
@@ -23,8 +25,9 @@ outside Compose the setting is `APP_SECURITY_REFRESH_COOKIE_SECURE`. Tests ignor
 
 The development setup is its own Compose project (`job-tracker`, from `docker-compose.dev.yml`) with its own
 database and storage, so test data never mixes with the everyday app (`job-tracker-app`, plain
-`docker compose up -d` or `job-tracker start`, on port 8081; see [Using it every day](self-hosting.md)). The full stack can also run in Docker for development
-(`... -f docker-compose.dev.yml up -d --build`): its app is on http://localhost:8082.
+`docker compose up -d` or `./job-tracker start`, on port 8081; see [Using it every day](self-hosting.md)). The full
+stack can also run in Docker for development (`... -f docker-compose.dev.yml up -d --build`): its app is on
+http://localhost:8082.
 
 Flyway migrations run automatically on startup. A schema change is always a new `V<n>__*.sql`; committed migrations
 are never edited.
