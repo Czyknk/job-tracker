@@ -87,6 +87,22 @@ lan_address() {
     fi
 }
 
+# The address APP_BIND limits the app port to (docker-compose.yml); empty means every address. As for Compose, an
+# environment variable wins over .env.
+app_bind() { printf '%s' "${APP_BIND:-$(dotenv_value APP_BIND '')}"; }
+
+# The address a phone opens: the network address, or the one APP_BIND names; empty when APP_BIND keeps the app to
+# this computer, or without a network
+phone_address() {
+    local bind
+    bind=$(app_bind)
+    case $bind in
+        '' | 0.0.0.0 | '::') lan_address ;;
+        127.* | ::1 | localhost) ;;
+        *) printf '%s' "$bind" ;;
+    esac
+}
+
 # Where backups go: the given folder, else BACKUP_DIR from .env, else Documents/Job Tracker backups
 backup_root() {
     if [[ -n ${1:-} ]]; then printf '%s' "$1"; return; fi
