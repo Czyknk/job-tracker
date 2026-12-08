@@ -1,0 +1,119 @@
+import { screen, within } from '@testing-library/react'
+import { delay, http, HttpResponse } from 'msw'
+import { describe, expect, it } from 'vitest'
+import { countRequests, overrideHandlers } from '../../../test/demoApi'
+import { renderApp } from '../../../test/renderApp'
+
+// The company form with the server's validation through the whole app. The demo API does not validate like the
+// backend, so the 400 is the backend's (GlobalExceptionHandler): a generic detail and the messages per field.
+
+function validationProblem(errors: Record<string, string>) {
+  return HttpResponse.json(
+    { status: 400, title: 'Validation failed', detail: 'Request validation failed', errors },
+    { status: 400 },
+  )
+}
+
+async function openNewCompanyForm() {
+  const app = await renderApp({ at: '/companies/new' })
+  await screen.findByRole('heading', { level: 1, name: 'Add company' })
+  return app
+}
+
+describe('the server refusing the company form', () => {
+  it('shows the message at its field, marks the field, and keeps what was typed', async () => {
+    overrideHandlers(http.post('/api/companies', () => validationProblem({ name: 'Company name cannot be blank' })))
+    const { user } = await openNewCompanyForm()
+    await user.type(screen.getByLabelText('Name'), '   ')
+    await user.type(screen.getByLabelText('Industry'), 'Fintech')
+    await user.click(screen.getByRole('button', { name: 'Save company' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Some fields need correcting.')
+    const name = screen.getByRole('textbox', { name: 'Name' })
+    expect(name).toBeInvalid()
+    expect(name).toHaveAccessibleDescription('Company name cannot be blank')
+    // The generic detail of the problem is not shown: the field says more
+    expect(screen.queryByText('Request validation failed')).not.toBeInTheDocument()
+
+    const industry = screen.getByRole('textbox', { name: 'Industry' })
+    expect(industry).toBeValid()
+    expect(industry).toHaveValue('Fintech')
+  })
+
+  it('lists a message for a field the form does not have, instead of losing it', async () => {
+    overrideHandlers(http.post('/api/companies', () => validationProblem({
+      name: 'Company name cannot be blank',
+      externalId: 'must be unique',
+    })))
+    const { user } = await openNewCompanyForm()
+    await user.type(screen.getByLabelText('Name'), 'Acme')
+    await user.click(screen.getByRole('button', { name: 'Save company' }))
+
+    const alert = await screen.findByRole('alert')
+    expect(within(alert).getByRole('listitem')).toHaveTextContent('externalId: must be unique')
+    expect(within(alert).queryByText(/Company name cannot be blank/)).not.toBeInTheDocument()
+  })
+
+  it('shows any other refusal as before, with no field marked', async () => {
+    overrideHandlers(http.post('/api/companies', () => HttpResponse.json(
+      { status: 409, title: 'Conflict', detail: 'A company with this name already exists' },
+      { status: 409 },
+    )))
+    const { user } = await openNewCompanyForm()
+    await user.type(screen.getByLabelText('Name'), 'Acme')
+    await user.click(screen.getByRole('button', { name: 'Save company' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('A company with this name already exists')
+    expect(screen.getByRole('textbox', { name: 'Name' })).toBeValid()
+  })
+
+  it('drops the field messages of an earlier save as soon as the next one starts', async () => {
+    let attempt = 0
+    overrideHandlers(http.post('/api/companies', async () => {
+      attempt += 1
+      if (attempt === 1) return validationProblem({ name: 'Company name cannot be blank' })
+      // The second save is slow, so the form can be seen while it is on its way
+      await delay(100)
+      return HttpResponse.json({ status: 409, title: 'Conflict', detail: 'A company with this name already exists' },
+        { status: 409 })
+    }))
+    const { user } = await openNewCompanyForm()
+    const name = screen.getByRole('textbox', { name: 'Name' })
+    await user.type(name, ' ')
+    await user.click(screen.getByRole('button', { name: 'Save company' }))
+    await screen.findByText('Company name cannot be blank')
+
+    await user.clear(name)
+    await user.type(name, 'Taken Name Corp')
+    await user.click(screen.getByRole('button', { name: 'Save company' }))
+
+    // While saving, the old message is gone already
+    expect(await screen.findByRole('button', { name: 'Saving...' })).toBeInTheDocument()
+    expect(screen.queryByText('Company name cannot be blank')).not.toBeInTheDocument()
+    expect(name).toBeValid()
+
+    expect(await screen.findByText('A company with this name already exists')).toBeInTheDocument()
+    expect(screen.queryByText('Company name cannot be blank')).not.toBeInTheDocument()
+    expect(name).toBeValid()
+  })
+
+  it('saves once the field is corrected', async () => {
+    let refuse = true
+    overrideHandlers(http.post('/api/companies', () => (refuse
+      ? validationProblem({ name: 'Company name cannot be blank' })
+      : undefined)))
+    const { user } = await openNewCompanyForm()
+    const name = screen.getByRole('textbox', { name: 'Name' })
+    await user.type(name, ' ')
+    await user.click(screen.getByRole('button', { name: 'Save company' }))
+    await screen.findByText('Company name cannot be blank')
+
+    refuse = false
+    await user.clear(name)
+    await user.type(name, 'Fixed Name Corp')
+    await user.click(screen.getByRole('button', { name: 'Save company' }))
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Fixed Name Corp' })).toBeInTheDocument()
+    expect(countRequests('POST', '/api/companies')).toBe(2)
+  })
+})
