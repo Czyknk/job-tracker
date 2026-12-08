@@ -56,6 +56,7 @@ npm ci
 npm run dev                       # http://localhost:5173, proxies /api to localhost:8080
 npm run dev:demo                  # the GitHub Pages demo, API mocked in the browser, no backend needed
 npm run lint                      # oxlint
+npm test                          # Vitest in jsdom; npm run test:watch reruns on every change
 npm run check:contrast            # WCAG contrast of the colour tokens in both themes
 npm run build                     # type check and production build
 npm run screenshots               # redo docs/screenshots from the demo, in a headless Chrome, Edge or Chromium
@@ -72,14 +73,17 @@ More in [frontend/README.md](../frontend/README.md).
 - No AI key or server is configured in tests, so no AI is ever called: summary generation is covered by the
   access-control and "AI unavailable" tests, and the version endpoints (edit, pin, delete) by tests on stored
   summaries.
-- The frontend has no test runner yet; CI runs lint, the contrast check and both builds.
+- The frontend tests use Vitest in jsdom with Testing Library, next to the code they test (`*.test.ts(x)`). They
+  run in the `Europe/Warsaw` time zone whatever the machine uses, because the app shows dates in local time.
+  Browser APIs that jsdom lacks and the app calls (`<dialog>`, `matchMedia`, `ResizeObserver` and a few more) get
+  small stand-ins in `frontend/src/test/polyfills.ts`.
 
 ## CI/CD
 
 GitHub Actions runs on every push to `main` and every pull request:
 
 - **Build and test**: `./mvnw verify` for the backend, NullAway included.
-- **Frontend lint and build**: lint, contrast check, the production build and the demo build.
+- **Frontend lint and build**: lint, tests, contrast check, the production build and the demo build.
 - **Docker image**: builds the backend image and publishes it to GitHub Container Registry on `main`.
 
 A separate workflow publishes the demo to GitHub Pages when the frontend changes on `main`. Dependabot proposes
