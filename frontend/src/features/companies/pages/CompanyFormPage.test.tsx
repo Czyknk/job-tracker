@@ -67,6 +67,42 @@ describe('the server refusing the company form', () => {
     expect(screen.getByRole('textbox', { name: 'Name' })).toBeValid()
   })
 
+  it('drops a field\'s message once the user edits that field, and keeps the others', async () => {
+    overrideHandlers(http.post('/api/companies', () => validationProblem({
+      name: 'Company name cannot be blank',
+      website: 'must be a valid URL',
+    })))
+    const { user } = await openNewCompanyForm()
+    await user.type(screen.getByLabelText('Name'), ' ')
+    await user.click(screen.getByRole('button', { name: 'Save company' }))
+    await screen.findByText('Company name cannot be blank')
+
+    const name = screen.getByRole('textbox', { name: 'Name' })
+    await user.type(name, 'A')
+    expect(screen.queryByText('Company name cannot be blank')).not.toBeInTheDocument()
+    expect(name).toBeValid()
+    expect(name).not.toHaveAccessibleDescription()
+
+    const website = screen.getByRole('textbox', { name: 'Website' })
+    expect(website).toBeInvalid()
+    expect(website).toHaveAccessibleDescription('must be a valid URL')
+  })
+
+  it('shows an edited field\'s message again when the next save is refused the same way', async () => {
+    overrideHandlers(http.post('/api/companies', () => validationProblem({ name: 'Company name cannot be blank' })))
+    const { user } = await openNewCompanyForm()
+    const name = screen.getByRole('textbox', { name: 'Name' })
+    await user.type(name, ' ')
+    await user.click(screen.getByRole('button', { name: 'Save company' }))
+    await screen.findByText('Company name cannot be blank')
+
+    await user.type(name, ' ')
+    expect(screen.queryByText('Company name cannot be blank')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Save company' }))
+    expect(await screen.findByText('Company name cannot be blank')).toBeInTheDocument()
+    expect(name).toBeInvalid()
+  })
+
   it('drops the field messages of an earlier save as soon as the next one starts', async () => {
     let attempt = 0
     overrideHandlers(http.post('/api/companies', async () => {
