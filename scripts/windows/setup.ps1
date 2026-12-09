@@ -1,7 +1,7 @@
 # One-time setup for everyday use (.\job-tracker setup), from the folder you use the app from:
 #   - the shortcuts "Job Tracker" (desktop, Start menu) and "Job Tracker - manage" (Start menu, the menu of actions)
 #   - a daily backup at 20:00 (Task Scheduler)
-#   - on request, access from phones in your home network (a firewall rule; asks for administrator rights)
+#   - on request, access from other devices in your home network (a firewall rule; asks for administrator rights)
 # Running it again is safe: it replaces what it made before.
 param(
     # Time of the daily backup
@@ -27,7 +27,7 @@ try {
     if ($LASTEXITCODE) { throw 'Scheduling the backup failed.' }
 
     Write-Host ''
-    $answer = Read-Host '  Open Job Tracker to phones on your home Wi-Fi? (asks for administrator rights) [y/N]'
+    $answer = Read-Host '  Open Job Tracker to other devices on your home network? (needs administrator rights) [y/N]'
     if ($answer -match '^[yY]') {
         & "$PSScriptRoot\allow-phone-access.ps1"
     } else {

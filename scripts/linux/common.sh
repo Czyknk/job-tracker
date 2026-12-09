@@ -91,9 +91,9 @@ lan_address() {
 # environment variable wins over .env.
 app_bind() { printf '%s' "${APP_BIND:-$(dotenv_value APP_BIND '')}"; }
 
-# The address a phone opens: the network address, or the one APP_BIND names; empty when APP_BIND keeps the app to
-# this computer, or without a network
-phone_address() {
+# The address other devices open: the network address, or the one APP_BIND names; empty when APP_BIND keeps the app
+# to this computer, or without a network
+address_for_other_devices() {
     local bind
     bind=$(app_bind)
     case $bind in
