@@ -3,10 +3,12 @@ import { PageHeader } from '../../../shared/layout/PageHeader'
 import { ThemeSwitch } from '../../../shared/theme/ThemeSwitch'
 import { ChangePasswordForm } from '../../auth/components/ChangePasswordForm'
 import { useAuth } from '../../auth/useAuth'
+import { displayVersion } from '../appVersion'
 import styles from './SettingsPage.module.css'
 
-// The commit and its date, set when the app is built (frontend/Dockerfile, the Pages workflow); none in development
-const VERSION = import.meta.env.VITE_APP_VERSION?.slice(0, 7)
+// The release or commit and its date, set when the app is built (frontend/Dockerfile, the release and Pages
+// workflows); none in development
+const VERSION = displayVersion(import.meta.env.VITE_APP_VERSION)
 const VERSION_DATE = import.meta.env.VITE_APP_DATE
 
 /** The account, the theme and the password; signing out is in the navigation (sidebar, or More on a phone). */
