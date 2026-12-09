@@ -24,7 +24,7 @@ cmd_start() {
         say 'Starting the app (the first time it is built, which takes a few minutes)...'
     fi
     # --wait returns once every service reports healthy, so the app answers when the browser opens
-    if ! compose up -d --wait; then
+    if ! compose up -d --wait "${UP_BUILD[@]}"; then
         problem 'Job Tracker did not start. The last lines of its log:'
         compose logs --tail 20 app || true
         pause_if_asked

@@ -107,7 +107,8 @@ function Get-CheckedOutName {
 # The version this folder has checked out decides how the app runs (as use_checked_out_version on Linux). A release
 # tag (v0.1.0) runs that release's published images (APP_IMAGE_TAG for docker-compose.yml); any other commit, e.g. one
 # from before releases or your own, is built from this folder (docker-compose.build.yml), with the commit and its date
-# shown in Settings. Returns the tag, $null when building. Call it again after checking out another version.
+# shown in Settings. Returns the tag, $null when building; then "compose up" needs --build (Invoke-ComposeUp), since
+# an image built earlier may come from other code. Call it again after checking out another version.
 function Use-CheckedOutVersion {
     $release = Get-CheckedOutRelease
     if ($release) {
@@ -125,6 +126,17 @@ function Use-CheckedOutVersion {
         # Not a git folder: the app shows no version
     }
     return $null
+}
+
+# Starts the app, after Use-CheckedOutVersion gave $Release: a release from its images; any other commit built first,
+# so an image from other code (a checkout without a build, a release's images replaced by an older build) never runs.
+# Unchanged code costs seconds, from the build cache.
+function Invoke-ComposeUp([string] $Release) {
+    if ($Release) {
+        Invoke-Compose up -d --wait
+    } else {
+        Invoke-Compose up -d --wait --build
+    }
 }
 
 # The releases on GitHub: their tags, with the commits they point at
@@ -367,6 +379,5 @@ function Restore-Backup([string] $Backup) {
     Invoke-Compose exec -T minio sh -c $import
 
     Write-Step 'Starting the app...'
-    Use-CheckedOutVersion | Out-Null
-    Invoke-Compose up -d --wait
+    Invoke-ComposeUp (Use-CheckedOutVersion)
 }
