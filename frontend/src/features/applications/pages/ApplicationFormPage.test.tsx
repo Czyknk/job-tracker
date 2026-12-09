@@ -42,9 +42,7 @@ describe('the server refusing the application form', () => {
     overrideHandlers(http.put('/api/applications/:id', () => validationProblem(errors)))
     const app = await openEditForm('Refused by the server')
     await app.user.click(screen.getByRole('button', { name: 'Save application' }))
-    // Not the only alert: the company's message has the role too (it also shows the form's own company check)
-    const alerts = await screen.findAllByRole('alert')
-    expect(alerts.map((alert) => alert.textContent)).toContain('Some fields need correcting.')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Some fields need correcting.')
     return app
   }
 
@@ -73,9 +71,25 @@ describe('the server refusing the application form', () => {
     expect(screen.queryByText(/rangeValid/)).not.toBeInTheDocument()
   })
 
-  it('shows a refused company where the form checks the company itself', async () => {
+  it('shows a refused company at the company field, with the general message as the only alert', async () => {
     await saveRefused({ companyId: 'must not be null' })
-    expect(screen.getByText('must not be null')).toBeInTheDocument()
+    const company = screen.getByRole('combobox', { name: 'Company' })
+    expect(company).toBeInvalid()
+    expect(company).toHaveAccessibleDescription('must not be null')
+    expect(screen.getAllByRole('alert')).toHaveLength(1)
+  })
+
+  it('announces the form\'s own company check, which comes with no general message, at the company field', async () => {
+    const { user } = await openEditForm('No company picked')
+    const company = screen.getByRole('combobox', { name: 'Company' })
+    // A name typed but not picked: editing keeps to existing companies (an empty field is the browser's required)
+    await user.clear(company)
+    await user.type(company, 'Not In The List Corp')
+    await user.click(screen.getByRole('button', { name: 'Save application' }))
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Pick an existing company from the list.')
+    expect(company).toBeInvalid()
+    expect(company).toHaveAccessibleDescription('Pick an existing company from the list.')
   })
 })
 

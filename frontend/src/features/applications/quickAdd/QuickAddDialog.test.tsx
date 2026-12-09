@@ -17,8 +17,10 @@ describe('quick add', () => {
   it('adds an application with a new company and opens it', async () => {
     const { user, dialog, url } = await openQuickAdd()
 
-    await user.type(within(dialog).getByRole('combobox', { name: 'Company' }), 'Brand New Company')
+    const company = within(dialog).getByRole('combobox', { name: 'Company' })
+    await user.type(company, 'Brand New Company')
     await user.type(within(dialog).getByLabelText('Position'), 'Platform engineer')
+    expect(company).toHaveAccessibleDescription('New company “Brand New Company” will be created.')
     await user.click(within(dialog).getByRole('button', { name: 'Add application' }))
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Platform engineer' })).toBeInTheDocument()

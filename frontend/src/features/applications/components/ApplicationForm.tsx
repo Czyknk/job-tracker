@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useId, useState, type FormEvent } from 'react'
 import { fromDateTimeLocal, toDateTimeLocal, todayIso } from '../../../shared/dates'
 import {
   EMPLOYMENT_TYPE_LABELS,
@@ -127,6 +127,7 @@ export function ApplicationForm({
   const { errorOf, others, clear, allCleared } = useFieldErrors(fieldErrors, FIELDS)
   // The company has a check of its own before saving; the server's message for it shows in the same place
   const companyMessage = companyError || errorOf('companyId') || errorOf('companyName')
+  const companyMessageId = useId()
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -192,8 +193,14 @@ export function ApplicationForm({
               required
               allowCreate={!application}
               disabled={readOnly}
+              aria={companyMessage ? { 'aria-invalid': true, 'aria-describedby': companyMessageId } : undefined}
             />
-            {companyMessage && <p className="field-error" role="alert">{companyMessage}</p>}
+            {/* An alert only for the form's own check: the server's message comes with the general error's alert */}
+            {companyMessage && (
+              <p id={companyMessageId} className="field-error" role={companyError ? 'alert' : undefined}>
+                {companyMessage}
+              </p>
+            )}
           </div>
 
           <FormField label="Position" error={errorOf('position')}>

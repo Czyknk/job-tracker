@@ -1,4 +1,5 @@
 import { useEffect, useId, useState, type KeyboardEvent } from 'react'
+import type { FieldAria } from '../../../shared/ui/FormField'
 import { useAuth } from '../../auth/useAuth'
 import { lookupCompanies } from '../companyApi'
 import type { CompanyOption } from '../companyTypes'
@@ -19,6 +20,8 @@ interface CompanyComboboxProps {
   /** Offer typed names as new companies (creating an application). Off: only existing ones (editing). */
   allowCreate?: boolean
   disabled?: boolean
+  /** A message about the field shown by the caller (FormField's aria): marks the input and describes it. */
+  aria?: FieldAria
 }
 
 /** Typing pauses this long before the server is asked. */
@@ -41,6 +44,7 @@ export function CompanyCombobox({
   autoFocus,
   allowCreate = true,
   disabled,
+  aria,
 }: CompanyComboboxProps) {
   const { accessToken } = useAuth()
   const baseId = useId()
@@ -115,6 +119,7 @@ export function CompanyCombobox({
 
   const activeId = open && activeIndex >= 0 ? `${baseId}-option-${activeIndex}` : undefined
   const isNew = value !== null && value.id === null && value.name !== ''
+  const describedBy = [aria?.['aria-describedby'], isNew && hintId].filter(Boolean).join(' ')
 
   return (
     <div className={styles.combobox}>
@@ -126,7 +131,8 @@ export function CompanyCombobox({
           aria-controls={listId}
           aria-autocomplete="list"
           aria-activedescendant={activeId}
-          aria-describedby={isNew ? hintId : undefined}
+          aria-describedby={describedBy || undefined}
+          aria-invalid={aria?.['aria-invalid']}
           value={text}
           required={required}
           autoFocus={autoFocus}
