@@ -24,7 +24,7 @@ services:
       APP_TIMEZONE: ${APP_TIMEZONE:-Europe/Warsaw}
       APP_SECURITY_REFRESH_COOKIE_SECURE: ${COOKIE_SECURE:-false}
       APP_ADMIN_RESET_PASSWORD: ${APP_ADMIN_RESET_PASSWORD:-false}
-      # How long a sign-in lasts without activity (refresh token); a phone stays signed in this long
+      # How long a sign-in lasts without activity (refresh token); another device stays signed in this long
       APP_SECURITY_REFRESH_TTL: ${SESSION_TTL:-30d}
       # Passed on only when set in .env or the shell; otherwise the defaults from application.yml apply.
       # AI: OpenAI-compatible API, hosted or on this computer (docs/configuration.md)

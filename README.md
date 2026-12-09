@@ -89,8 +89,8 @@ To work on the code, see [Development](docs/development.md).
 - [Architecture](docs/architecture.md): overview, data model, status history rules, security, design decisions
 - [API](docs/api.md): endpoints, list filters, Swagger UI
 - [Configuration](docs/configuration.md): environment variables and the read-only demo instance
-- [Using it every day](docs/self-hosting.md): install on Linux or Windows, the `job-tracker` command, phone, backups,
-  updates
+- [Using it every day](docs/self-hosting.md): install on Linux or Windows, the `job-tracker` command, other devices,
+  backups, updates
 - [Development](docs/development.md): running the parts separately, tests, CI/CD
 - [Frontend](frontend/README.md): structure, styling, the in-browser demo
 
