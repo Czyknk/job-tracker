@@ -107,8 +107,7 @@ describe('responses', () => {
   })
 
   it('keeps the API\'s own problem for those statuses (e.g. no AI provider)', async () => {
-    const problem = { status: 503, title: 'AI unavailable', detail: 'No AI provider is set up' }
-    mockFetch(Response.json(problem, { status: 503 }))
+    mockFetch(problem(503, 'AI unavailable', { detail: 'No AI provider is set up' }))
     await expect(apiFetch('/companies')).rejects.toMatchObject({ problem: { detail: 'No AI provider is set up' } })
   })
 
