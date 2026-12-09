@@ -100,29 +100,82 @@ require_clean_folder() {
         fail "This folder has local changes ($REPO_ROOT). It should only run the app; develop in another folder. Undo them (git restore / git clean) and try again."
 }
 
-cmd_update() {
-    local branch current new_commits updated have missing
-    require_clean_folder
+# Updates move this folder from release to release (a detached checkout of a tag). A branch other than main means a
+# folder someone develops in, which an update must not move.
+require_release_folder() {
+    local branch
     branch=$(git -C "$REPO_ROOT" rev-parse --abbrev-ref HEAD)
-    [[ $branch == main ]] || fail "This folder is on the branch '$branch'; updates come from main (git switch main)."
+    [[ $branch == HEAD || $branch == main ]] ||
+        fail "This folder is on the branch '$branch'. Updates move it between releases; develop in another folder."
+}
 
-    say 'Looking for a new version...'
-    git -C "$REPO_ROOT" fetch --quiet origin main
-    current=$(git -C "$REPO_ROOT" rev-parse --short HEAD)
-    new_commits=$(git -C "$REPO_ROOT" log --oneline HEAD..origin/main)
-    if [[ -z $new_commits ]]; then
-        success "Job Tracker is up to date ($current)."
+# The releases on GitHub: their tags, with the commits they point at
+fetch_releases() { git -C "$REPO_ROOT" fetch --quiet --tags --force origin; }
+
+# The newest release this folder knows (v0.2.0); empty while there is none. Pre-releases (v0.2.0-rc.1) are left
+# out: they are for trying a version, not for the data you use.
+newest_release() {
+    git -C "$REPO_ROOT" tag --list 'v[0-9]*' --sort=-v:refname | grep -v -- - | head -n 1 || true
+}
+
+# The release this folder has checked out (v0.2.0), else its commit (abc1234)
+checked_out_name() {
+    git -C "$REPO_ROOT" describe --tags --exact-match --match 'v[0-9]*' HEAD 2> /dev/null ||
+        git -C "$REPO_ROOT" rev-parse --short HEAD
+}
+
+# Whether this folder may move to the release $1. Forward always. Otherwise this folder runs code that is not behind
+# the release (it followed main before releases existed, or is a fresh clone of main): that is fine as long as the
+# two have the same database migrations, since the release could not start on a database a newer migration changed.
+can_move_to() {
+    git -C "$REPO_ROOT" merge-base --is-ancestor HEAD "$1" ||
+        git -C "$REPO_ROOT" diff --quiet "$1" HEAD -- backend/src/main/resources/db/migration
+}
+
+# The page of a release on GitHub, from the address of origin
+release_page() {
+    local url
+    url=$(git -C "$REPO_ROOT" remote get-url origin)
+    url=${url%.git}
+    [[ $url == git@github.com:* ]] && url="https://github.com/${url#git@github.com:}"
+    printf '%s/releases/tag/%s' "$url" "$1"
+}
+
+cmd_update() {
+    local current target have missing
+    require_clean_folder
+    require_release_folder
+
+    say 'Looking for a new release...'
+    fetch_releases || fail 'Could not reach GitHub to look for a new release. Check the connection and try again.'
+    target=$(newest_release)
+    current=$(checked_out_name)
+    if [[ -z $target ]]; then
+        success "There is no release yet; Job Tracker stays on $current."
         return 0
     fi
-    say "New changes since $current:"
-    while IFS= read -r line; do say "  $line"; done <<< "$new_commits"
+    if [[ $(git -C "$REPO_ROOT" rev-parse HEAD) == $(git -C "$REPO_ROOT" rev-parse "$target^{commit}") ]]; then
+        success "Job Tracker is up to date ($target)."
+        return 0
+    fi
+    if ! can_move_to "$target"; then
+        success "Job Tracker runs $current, which is newer than the newest release ($target) and changes the database."
+        say 'It moves to releases with the next one.'
+        return 0
+    fi
+    say "New release: $target ($(release_page "$target"))"
+    if git -C "$REPO_ROOT" merge-base --is-ancestor HEAD "$target"; then
+        say "Changes since $current:"
+        while IFS= read -r line; do
+            say "  $line"
+        done < <(git -C "$REPO_ROOT" log --oneline --no-merges "HEAD..$target")
+    fi
 
     ensure_docker
     new_backup "$(backup_root "$DESTINATION")" "update from $current"
     say "Backed up to $BACKUP_FOLDER"
 
-    say 'Getting the new version...'
-    git -C "$REPO_ROOT" merge --ff-only --quiet origin/main
+    git -C "$REPO_ROOT" checkout --quiet --detach "$target"
 
     # New settings in .env.example that this .env does not have yet (they may have defaults, but worth a look)
     if [[ -f $REPO_ROOT/.env.example && -f $REPO_ROOT/.env ]]; then
@@ -136,12 +189,11 @@ cmd_update() {
     fi
 
     use_checked_out_version
-    say 'Building and starting the new version (a few minutes)...'
-    compose up -d --build --wait ||
+    say "Downloading and starting $target..."
+    { compose pull --quiet app web && compose up -d --wait; } ||
         fail 'The new version did not start. To go back to the previous version and its data: ./job-tracker rollback'
-    updated=$(git -C "$REPO_ROOT" rev-parse --short HEAD)
     printf '\n'
-    success "Job Tracker is updated ($current -> $updated) and running: http://localhost:$APP_PORT"
+    success "Job Tracker is updated ($current -> $target) and running: http://localhost:$APP_PORT"
     say 'If something is wrong with it, ./job-tracker rollback goes back to the previous version and its data.'
 }
 
@@ -156,10 +208,12 @@ cmd_rollback() {
     commit=$(backup_info "$backup" commit)
     [[ -n $commit ]] || fail "The backup $(basename "$backup") does not say which version it was made with."
     require_clean_folder
+    require_release_folder
 
     created=$(backup_info "$backup" created)
-    current=$(git -C "$REPO_ROOT" rev-parse --short HEAD)
-    previous=${commit:0:7}
+    current=$(checked_out_name)
+    previous=$(git -C "$REPO_ROOT" describe --tags --exact-match --match 'v[0-9]*' "$commit" 2> /dev/null ||
+        printf '%s' "${commit:0:7}")
     if [[ $FORCE -eq 0 ]] &&
         ! confirm_replace "This goes back from version $current to $previous and to the data from $created. Everything entered since then is lost."; then
         say 'Nothing was changed.'
@@ -168,14 +222,19 @@ cmd_rollback() {
 
     ensure_docker
     say "Going back to version $previous..."
-    git -C "$REPO_ROOT" reset --hard --quiet "$commit"
+    git -C "$REPO_ROOT" checkout --quiet --detach "$commit"
     use_checked_out_version
-    say 'Building the previous version (a few minutes)...'
-    compose build
+    if [[ -n $APP_RELEASE ]]; then
+        say "Downloading $APP_RELEASE..."
+        compose pull --quiet app web
+    else
+        say 'Building the previous version (a few minutes)...'
+        compose build
+    fi
     restore_backup "$backup"
     printf '\n'
     success "Back on version $previous with the data from $created: http://localhost:$APP_PORT"
-    say 'The next update brings the newest version again; wait for a fix if it was the broken one.'
+    say 'The next update brings the newest release again; wait for a fix if it was the broken one.'
 }
 
 # ---------------------------------------------------------------- setup
@@ -265,11 +324,28 @@ remove_setup() {
     success 'Removed the app menu entry and the daily backup.'
 }
 
+# A folder that is not on a release yet, such as a fresh clone of main, starts from the newest one, so the app is
+# downloaded rather than built. Only a clean folder on main moves, by the rule of updates; without a release or a
+# connection, it stays as it is.
+start_from_newest_release() {
+    local target
+    [[ -z $(git -C "$REPO_ROOT" describe --tags --exact-match --match 'v[0-9]*' HEAD 2> /dev/null) ]] || return 0
+    [[ $(git -C "$REPO_ROOT" rev-parse --abbrev-ref HEAD) == main ]] || return 0
+    [[ -z $(git -C "$REPO_ROOT" status --porcelain) ]] || return 0
+    fetch_releases 2> /dev/null || return 0
+    target=$(newest_release)
+    if [[ -n $target ]] && can_move_to "$target"; then
+        git -C "$REPO_ROOT" checkout --quiet --detach "$target"
+        success "This folder now runs the newest release, $target; ./job-tracker update brings later ones."
+    fi
+}
+
 cmd_setup() {
     if [[ ${ARGS[0]:-} == remove ]]; then remove_setup; return; fi
     printf '\n'
     success 'Job Tracker setup'
     printf '\n'
+    start_from_newest_release
     install_desktop_entry
     install_backup_timer
 
@@ -299,7 +375,7 @@ DESCRIPTIONS=(
     'Start Job Tracker and open it in the browser'
     'Stop Job Tracker (the data is kept)'
     'Back up the data now'
-    'Back up, then update to the newest version'
+    'Back up, then update to the newest release'
     'Restore a backup (the newest, or a folder you give)'
     'Undo the last update: the previous version and its data'
     'Set up the app menu entry and the daily backup (once)'
