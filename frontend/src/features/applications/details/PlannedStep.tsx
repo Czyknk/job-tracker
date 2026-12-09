@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { problemMessage } from '../../../shared/api/http'
 import { formatDateTime, fromDateTimeLocal, relativeDays, toDateTimeLocal } from '../../../shared/dates'
+import { FormError } from '../../../shared/ui/FormField'
 import { useToast } from '../../../shared/ui/useToast'
 import { useAuth } from '../../auth/useAuth'
 import { updateApplicationNextStep } from '../applicationApi'
@@ -101,7 +102,7 @@ export function PlannedStep({ application, canWrite, onSaved }: PlannedStepProps
         }}
         aria-label="Edit the planned step"
       >
-        {error && <p className="form-error" role="alert">{error}</p>}
+        <FormError message={error} />
         <div className={styles.fields}>
           <label>
             When

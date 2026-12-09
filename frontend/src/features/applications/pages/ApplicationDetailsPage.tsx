@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { isNotFound, problemMessage } from '../../../shared/api/http'
+import { FormError } from '../../../shared/ui/FormField'
 import { ErrorState, LoadingState } from '../../../shared/ui/PageStates'
 import { Tabs, type TabItem } from '../../../shared/ui/Tabs'
 import { useMediaQuery } from '../../../shared/ui/useMediaQuery'
@@ -219,7 +220,7 @@ export function ApplicationDetailsPage() {
           )}
         </div>
       )}
-      {error && <p className="form-error" role="alert">{error}</p>}
+      <FormError message={error} />
 
       {application && (
         <>

@@ -4,6 +4,7 @@ import { formatDateTime, fromDateTimeLocal, relativeTime, toDateTimeLocal } from
 import { isFinalStatus, RECRUITMENT_STATUSES, STATUS_META, statusLabel } from '../../../shared/status/status'
 import { StatusBadge } from '../../../shared/status/StatusBadge'
 import { ActionMenu } from '../../../shared/ui/ActionMenu'
+import { FormError } from '../../../shared/ui/FormField'
 import { useConfirm } from '../../../shared/ui/useConfirm'
 import { useAuth } from '../../auth/useAuth'
 import type { ContactResponse } from '../../contacts/contactTypes'
@@ -139,7 +140,7 @@ export function PipelineSection({ application, history, contacts, canWrite, onCh
         </div>
       </div>
 
-      {error && editingId === null && <p className="form-error" role="alert">{error}</p>}
+      {editingId === null && <FormError message={error} />}
 
       {isFinalStatus(application.currentStatus) && (
         <p className={styles.final}>
@@ -196,7 +197,7 @@ export function PipelineSection({ application, history, contacts, canWrite, onCh
                     }}
                     aria-label={`Edit the ${statusLabel(entry.status)} entry`}
                   >
-                    {error && <p className="form-error" role="alert">{error}</p>}
+                    <FormError message={error} />
                     <div className="form-grid">
                       <label>
                         Status

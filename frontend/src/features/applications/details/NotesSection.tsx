@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { problemMessage } from '../../../shared/api/http'
+import { FormError } from '../../../shared/ui/FormField'
 import { useToast } from '../../../shared/ui/useToast'
 import { useAuth } from '../../auth/useAuth'
 import { updateApplicationNotes } from '../applicationApi'
@@ -44,7 +45,7 @@ export function NotesSection({ application, canWrite, onSaved }: NotesSectionPro
           <h2 id="application-notes-title">Application notes</h2>
         </div>
       </div>
-      {error && <p className="form-error" role="alert">{error}</p>}
+      <FormError message={error} />
       {canWrite ? (
         <div className={styles.editor}>
           <textarea

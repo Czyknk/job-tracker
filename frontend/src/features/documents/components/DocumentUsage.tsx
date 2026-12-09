@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { problemMessage } from '../../../shared/api/http'
 import { formatDate } from '../../../shared/dates'
 import { StatusBadge } from '../../../shared/status/StatusBadge'
+import { FormError } from '../../../shared/ui/FormField'
 import { useAuth } from '../../auth/useAuth'
 import { listDocumentApplications } from '../documentApi'
 import { usageSummary } from '../documentFormat'
@@ -55,7 +56,7 @@ export function DocumentUsage({ document }: { document: DocumentResponse }) {
 
       <div id={listId} hidden={!open}>
         {loading && <p className={styles.usageNone}>Loading...</p>}
-        {error && <p className="form-error" role="alert">{error}</p>}
+        <FormError message={error} />
         {applications && (
           <ul className={styles.usageList}>
             {applications.map((application) => (

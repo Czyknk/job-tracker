@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { problemMessage } from '../../../shared/api/http'
+import { FormError } from '../../../shared/ui/FormField'
 import { useAuth } from '../useAuth'
 import styles from './ChangePasswordForm.module.css'
 
@@ -37,7 +38,7 @@ export function ChangePasswordForm() {
 
   return (
     <form className={styles.form} onSubmit={handleSubmit}>
-      {error && <p className="form-error" role="alert">{error}</p>}
+      <FormError message={error} />
 
       <label>
         Current password

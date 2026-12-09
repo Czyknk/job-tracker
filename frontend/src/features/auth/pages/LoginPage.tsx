@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { DEMO_CREDENTIALS, IS_STATIC_DEMO } from '../../../demo/demoMode'
 import { ApiError } from '../../../shared/api/http'
+import { FormError } from '../../../shared/ui/FormField'
 import { useAuth } from '../useAuth'
 import styles from './LoginPage.module.css'
 
@@ -57,7 +58,7 @@ export function LoginPage() {
             Password changed successfully. Please sign in with your new password.
           </p>
         )}
-        {error && <p className="form-error" role="alert">{error}</p>}
+        <FormError message={error} />
 
         <label>
           Email

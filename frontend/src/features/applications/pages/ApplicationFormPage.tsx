@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { fieldErrors, isStaleVersion, problemMessage } from '../../../shared/api/http'
 import { PageHeader } from '../../../shared/layout/PageHeader'
 import { ConflictNotice } from '../../../shared/ui/ConflictNotice'
+import { FormError } from '../../../shared/ui/FormField'
 import { useAuth } from '../../auth/useAuth'
 import {
   createApplication,
@@ -134,7 +135,7 @@ export function ApplicationFormPage() {
       {loading
         ? <p>Loading form...</p>
         : isEdit && !application
-          ? error && <p className="form-error" role="alert">{error}</p>
+          ? <FormError message={error} />
           : (
             <ApplicationForm
               key={application ? `${application.id}-${application.version}-${formRevision}` : 'new'}

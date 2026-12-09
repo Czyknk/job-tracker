@@ -2,6 +2,7 @@ import { useId, useState, type Dispatch, type SetStateAction } from 'react'
 import { problemMessage } from '../../../shared/api/http'
 import { DOCUMENT_TYPE_LABELS, optionsOf } from '../../../shared/labels'
 import type { MenuAction } from '../../../shared/ui/ActionMenu'
+import { FormError } from '../../../shared/ui/FormField'
 import { useToast } from '../../../shared/ui/useToast'
 import { useAuth } from '../../auth/useAuth'
 import { attachDocument, detachDocument } from '../../documents/applicationDocumentApi'
@@ -100,7 +101,7 @@ export function DocumentsSection({
         </div>
       </div>
 
-      {error && <p className="form-error" role="alert">{error}</p>}
+      <FormError message={error} />
 
       {applicationDocuments.length === 0 ? (
         <p className={styles.empty}>No documents are attached to this application.</p>

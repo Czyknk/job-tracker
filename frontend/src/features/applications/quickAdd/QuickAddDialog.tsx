@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { problemMessage } from '../../../shared/api/http'
 import { statusLabel } from '../../../shared/status/status'
+import { FormError } from '../../../shared/ui/FormField'
 import { refuseBlank } from '../../../shared/ui/refuseBlank'
 import { useToast } from '../../../shared/ui/useToast'
 import { useAuth } from '../../auth/useAuth'
@@ -120,7 +121,7 @@ export function QuickAddDialog({ onClose }: { onClose: (restoreFocus: boolean) =
           <p className="section-hint">The essentials now; everything else can wait.</p>
         </div>
 
-        {error && <p className="form-error" role="alert">{error}</p>}
+        <FormError message={error} />
 
         <CompanyCombobox label="Company" value={company} onChange={setCompany} required autoFocus />
 

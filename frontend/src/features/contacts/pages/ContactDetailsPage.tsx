@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { isNotFound, problemMessage } from '../../../shared/api/http'
 import { PageHeader } from '../../../shared/layout/PageHeader'
+import { FormError } from '../../../shared/ui/FormField'
 import { ErrorState, LoadingState } from '../../../shared/ui/PageStates'
 import { ActionMenu } from '../../../shared/ui/ActionMenu'
 import { DetailFacts } from '../../../shared/ui/DetailFacts'
@@ -96,7 +97,7 @@ export function ContactDetailsPage() {
           )}
         </div>
       )}
-      {error && <p className="form-error" role="alert">{error}</p>}
+      <FormError message={error} />
       {contact && (
         <>
           <PageHeader

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { problemMessage } from '../../../shared/api/http'
 import { DOCUMENT_TYPE_LABELS, optionsOf } from '../../../shared/labels'
 import type { MenuAction } from '../../../shared/ui/ActionMenu'
+import { FormError } from '../../../shared/ui/FormField'
 import type { DocumentResponse, DocumentType } from '../documentTypes'
 import { DocumentRow } from './DocumentRow'
 import styles from './DocumentRow.module.css'
@@ -108,7 +109,7 @@ export function DocumentLibraryItem({
           }}
           aria-label={mode === 'name' ? `Rename ${document.name}` : `Change the type of ${document.name}`}
         >
-          {error && <p className="form-error" role="alert">{error}</p>}
+          <FormError message={error} />
           {mode === 'name' ? (
             <label className={styles.editorField}>
               Name
