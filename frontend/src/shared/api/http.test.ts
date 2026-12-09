@@ -164,6 +164,19 @@ describe('error helpers', () => {
     expect(problemMessage(new TypeError('Failed to fetch'), 'Fallback')).toBe('Fallback')
   })
 
+  it('give the field messages of a validation problem instead of its detail, which does not say what is wrong', () => {
+    const validation = apiError(400, {
+      title: 'Validation failed',
+      detail: 'Request validation failed',
+      errors: { position: 'must not be blank', 'salary.currency': 'must be a 3-letter currency code, e.g. PLN' },
+    })
+    expect(problemMessage(validation, 'Fallback'))
+      .toBe('position: must not be blank; salary.currency: must be a 3-letter currency code, e.g. PLN')
+    // Without any field message there is nothing better than the detail
+    expect(problemMessage(apiError(400, { detail: 'Request validation failed', errors: {} }), 'Fallback'))
+      .toBe('Request validation failed')
+  })
+
   it('give the messages of single fields from a validation problem', () => {
     const validation = apiError(400, { title: 'Validation failed', errors: { name: 'must not be blank' } })
     expect(fieldErrors(validation)).toEqual({ name: 'must not be blank' })
