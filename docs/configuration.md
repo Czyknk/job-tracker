@@ -56,8 +56,11 @@ Besides the browser-only demo on GitHub Pages, the backend has a demo mode of it
 with fictional sample data and a public demo account (no owner account, no AI key).
 
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d --build    # http://localhost:8083
+docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d    # http://localhost:8083
 ```
+
+It runs the released images; to run this folder's source, add `-f docker-compose.build.yml` before the demo file and
+`--build`.
 
 Log in with `demo@job-tracker.example` / `demo-readonly-pass`. The `DEMO` role can read everything and modify nothing.
 Demo mode refuses to start next to an owner account, because the application has no per-user data isolation and the
