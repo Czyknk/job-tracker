@@ -197,7 +197,8 @@ function Get-OtherDevicesAddress {
     return $bind
 }
 
-# A value from the .env file of the repository ($Default when it is missing); values with spaces are not supported
+# A value from the .env file of the repository: the first line that gives it one, without a comment after a space
+# (" #") and trimmed; spaces inside are kept, quotes are not removed. $Default when no line gives it a value.
 function Get-DotEnvValue([string] $Name, [string] $Default) {
     $file = Join-Path $RepoRoot '.env'
     if (Test-Path $file) {
