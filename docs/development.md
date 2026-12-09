@@ -85,7 +85,33 @@ GitHub Actions runs on every push to `main` and every pull request:
 
 - **Build and test**: `./mvnw verify` for the backend, NullAway included.
 - **Frontend lint and build**: lint, tests, contrast check, the production build and the demo build.
-- **Docker image**: builds the backend image and publishes it to GitHub Container Registry on `main`.
+- **Docker image**: builds both images of the app (`api` from `backend/`, `web` from `frontend/`) without publishing
+  them, so a broken Dockerfile shows on the pull request.
 
 A separate workflow publishes the demo to GitHub Pages when the frontend changes on `main`. Dependabot proposes
 weekly updates of Maven and npm dependencies, GitHub Actions and Docker images.
+
+## Releases
+
+A release is a version tag on `main`; the number is yours to choose ([semantic versioning](https://semver.org): a
+fix raises the last part, a feature the middle one; `1.0.0` marks the app as finished for others).
+
+```bash
+git switch main && git pull
+git tag -a v0.2.0 -m v0.2.0
+git push origin v0.2.0
+```
+
+The tag starts the **Release** workflow (`.github/workflows/release.yml`). It publishes
+`ghcr.io/czyknk/job-tracker-api` and `ghcr.io/czyknk/job-tracker-web` with the tags `0.2.0`, `0.2` and `latest`, then
+a GitHub release with notes from the merged pull requests and `docker-compose.yml` and `env.example` attached. Settings
+in that build shows `v0.2.0`. A tag with a hyphen (`v0.2.0-rc.1`) is a pre-release: its images get only their own
+version, `latest` stays, and `job-tracker update` skips it; it is the way to try a release before making it.
+
+Everyday folders find the new release with `./job-tracker update`. Tag the commit `main` points at: an update refuses to
+move a folder that runs newer database migrations than the release has.
+
+New packages in GitHub Container Registry may start private; a release needs them public (the package's settings,
+Change visibility), or `docker compose pull` asks for a login. A broken release is fixed by the next one; a tag is
+never moved.
+

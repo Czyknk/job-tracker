@@ -91,7 +91,7 @@ To work on the code, see [Development](docs/development.md).
 - [Configuration](docs/configuration.md): environment variables and the read-only demo instance
 - [Using it every day](docs/self-hosting.md): install on Linux or Windows, the `job-tracker` command, other devices,
   backups, updates
-- [Development](docs/development.md): running the parts separately, tests, CI/CD
+- [Development](docs/development.md): running the parts separately, tests, CI/CD, releases
 - [Frontend](frontend/README.md): structure, styling, the in-browser demo
 
 ## Roadmap
