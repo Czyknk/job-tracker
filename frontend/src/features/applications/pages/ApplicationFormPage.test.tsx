@@ -29,6 +29,64 @@ async function openEditForm(position: string) {
   return { ...app, created, positionInput }
 }
 
+describe('the server refusing the application form', () => {
+  // The backend's 400 (GlobalExceptionHandler), with the keys Bean Validation gives nested and class-level checks
+  function validationProblem(errors: Record<string, string>) {
+    return HttpResponse.json(
+      { status: 400, title: 'Validation failed', detail: 'Request validation failed', errors },
+      { status: 400 },
+    )
+  }
+
+  async function saveRefused(errors: Record<string, string>) {
+    overrideHandlers(http.put('/api/applications/:id', () => validationProblem(errors)))
+    const app = await openEditForm('Refused by the server')
+    await app.user.click(screen.getByRole('button', { name: 'Save application' }))
+    // Not the only alert: the company's message has the role too (it also shows the form's own company check)
+    const alerts = await screen.findAllByRole('alert')
+    expect(alerts.map((alert) => alert.textContent)).toContain('Some fields need correcting.')
+    return app
+  }
+
+  it('shows the messages at their fields, salary ones included', async () => {
+    await saveRefused({
+      position: 'must not be blank',
+      'salary.currency': 'must be a 3-letter currency code, e.g. PLN',
+    })
+    expect(screen.getByRole('textbox', { name: 'Position' })).toHaveAccessibleDescription('must not be blank')
+    expect(screen.getByRole('textbox', { name: 'Currency' }))
+      .toHaveAccessibleDescription('must be a 3-letter currency code, e.g. PLN')
+    expect(screen.getByRole('textbox', { name: 'Location' })).toBeValid()
+  })
+
+  it('shows the min-above-max check at the maximum, and drops it when either bound is edited', async () => {
+    const { user } = await saveRefused({ 'salary.rangeValid': 'min must not be greater than max' })
+    const maximum = screen.getByRole('spinbutton', { name: 'Maximum' })
+    expect(maximum).toBeInvalid()
+    expect(maximum).toHaveAccessibleDescription('min must not be greater than max')
+
+    await user.type(screen.getByRole('spinbutton', { name: 'Minimum' }), '1')
+    expect(maximum).toBeValid()
+    // A message for the range has a field to show at, so it is not listed under the general error
+    expect(screen.queryByText(/rangeValid/)).not.toBeInTheDocument()
+  })
+
+  it('shows a refused company where the form checks the company itself', async () => {
+    await saveRefused({ companyId: 'must not be null' })
+    expect(screen.getByText('must not be null')).toBeInTheDocument()
+  })
+})
+
+describe('the next step note', () => {
+  it('is named "What", with its character count read as its description', async () => {
+    const { user } = await openEditForm('Note counter')
+    const note = screen.getByRole('textbox', { name: 'What' })
+    expect(note).toHaveAccessibleDescription('0/200')
+    await user.type(note, 'HR call')
+    expect(note).toHaveAccessibleDescription('7/200')
+  })
+})
+
 describe('editing an application', () => {
   it('saves the changes and opens the application', async () => {
     const { user, positionInput } = await openEditForm('Before the edit')

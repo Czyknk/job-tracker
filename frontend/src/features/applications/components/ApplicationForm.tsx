@@ -9,6 +9,8 @@ import {
   SENIORITY_LABELS,
   WORK_MODE_LABELS,
 } from '../../../shared/labels'
+import { FormError, FormField } from '../../../shared/ui/FormField'
+import { useFieldErrors } from '../../../shared/ui/useFieldErrors'
 import { CompanyCombobox, type CompanyChoice } from '../../companies/components/CompanyCombobox'
 import type {
   ApplicationFormValues,
@@ -28,6 +30,8 @@ interface ApplicationFormProps {
   prefill?: ApplicationPrefill
   submitting: boolean
   error: string
+  /** Messages of single fields from the server's validation (field → message), shown at their fields. */
+  fieldErrors?: Record<string, string>
   onSubmit: (values: ApplicationFormValues) => Promise<void>
   onCancel: () => void
   readOnly: boolean
@@ -43,6 +47,18 @@ const salaryBases = optionsOf(SALARY_BASIS_LABELS)
 // Matches @Size(max = 200) on nextStepNote in the backend
 const NEXT_STEP_NOTE_MAX = 200
 
+/**
+ * The fields of the form, as the create and update requests name them (the keys of the server's field errors).
+ * salary.rangeValid is the backend's min-not-above-max check (@AssertTrue isRangeValid), shown at the maximum.
+ */
+const FIELDS = [
+  'companyId', 'companyName', 'position', 'offerUrl', 'source', 'location', 'workMode', 'employmentType',
+  'seniorityLevel', 'dateFound', 'dateApplied', 'deadline', 'salary.min', 'salary.max', 'salary.currency',
+  'salary.period', 'salary.basis', 'salary.rangeValid', 'nextStepAt', 'nextStepNote', 'rawDescription', 'notes',
+] as const
+
+const NO_FIELD_ERRORS: Record<string, string> = {}
+
 function toAmount(value: string): number | null {
   return value === '' ? null : Number(value)
 }
@@ -52,6 +68,7 @@ export function ApplicationForm({
   prefill,
   submitting,
   error,
+  fieldErrors = NO_FIELD_ERRORS,
   onSubmit,
   onCancel,
   readOnly,
@@ -94,6 +111,9 @@ export function ApplicationForm({
     () => application?.nextStepAt ? toDateTimeLocal(application.nextStepAt) : '',
   )
   const [nextStepNote, setNextStepNote] = useState(application?.nextStepNote ?? '')
+  const { errorOf, others, clear } = useFieldErrors(fieldErrors, FIELDS)
+  // The company has a check of its own before saving; the server's message for it shows in the same place
+  const companyMessage = companyError || errorOf('companyId') || errorOf('companyName')
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -140,7 +160,7 @@ export function ApplicationForm({
 
   return (
     <form className="application-form" onSubmit={handleSubmit}>
-      {error && <p className="form-error" role="alert">{error}</p>}
+      <FormError message={error} others={others} />
 
       {/* Sections in the order the information usually arrives: the offer, its dates, pay, what is next, the text */}
       <fieldset className="form-section">
@@ -153,247 +173,346 @@ export function ApplicationForm({
               onChange={(value) => {
                 setCompany(value)
                 setCompanyError('')
+                clear('companyId')
+                clear('companyName')
               }}
               required
               allowCreate={!application}
               disabled={readOnly}
             />
-            {companyError && <p className="field-error" role="alert">{companyError}</p>}
+            {companyMessage && <p className="field-error" role="alert">{companyMessage}</p>}
           </div>
 
-          <label>
-            Position
-            <input
-              value={position}
-              onChange={(event) => setPosition(event.target.value)}
-              required
-              maxLength={255}
-              disabled={readOnly}
-            />
-          </label>
+          <FormField label="Position" error={errorOf('position')}>
+            {(aria) => (
+              <input
+                value={position}
+                onChange={(event) => {
+                  setPosition(event.target.value)
+                  clear('position')
+                }}
+                required
+                maxLength={255}
+                disabled={readOnly}
+                {...aria}
+              />
+            )}
+          </FormField>
 
-          <label>
-            Offer URL
-            <input
-              type="url"
-              value={offerUrl}
-              onChange={(event) => setOfferUrl(event.target.value)}
-              maxLength={1000}
-              disabled={readOnly}
-            />
-          </label>
+          <FormField label="Offer URL" error={errorOf('offerUrl')}>
+            {(aria) => (
+              <input
+                type="url"
+                value={offerUrl}
+                onChange={(event) => {
+                  setOfferUrl(event.target.value)
+                  clear('offerUrl')
+                }}
+                maxLength={1000}
+                disabled={readOnly}
+                {...aria}
+              />
+            )}
+          </FormField>
 
-          <label>
-            Source
-            <select
-              value={source}
-              onChange={(event) => setSource(event.target.value as JobSource)}
-              disabled={readOnly}
-            >
-              {jobSources.map((item) => <option key={item} value={item}>{JOB_SOURCE_LABELS[item]}</option>)}
-            </select>
-          </label>
+          <FormField label="Source" error={errorOf('source')}>
+            {(aria) => (
+              <select
+                value={source}
+                onChange={(event) => {
+                  setSource(event.target.value as JobSource)
+                  clear('source')
+                }}
+                disabled={readOnly}
+                {...aria}
+              >
+                {jobSources.map((item) => <option key={item} value={item}>{JOB_SOURCE_LABELS[item]}</option>)}
+              </select>
+            )}
+          </FormField>
 
-          <label>
-            Location
-            <input
-              value={location}
-              onChange={(event) => setLocation(event.target.value)}
-              maxLength={255}
-              disabled={readOnly}
-            />
-          </label>
+          <FormField label="Location" error={errorOf('location')}>
+            {(aria) => (
+              <input
+                value={location}
+                onChange={(event) => {
+                  setLocation(event.target.value)
+                  clear('location')
+                }}
+                maxLength={255}
+                disabled={readOnly}
+                {...aria}
+              />
+            )}
+          </FormField>
 
-          <label>
-            Work mode
-            <select
-              value={workMode}
-              onChange={(event) => setWorkMode(event.target.value as WorkMode | '')}
-              disabled={readOnly}
-            >
-              <option value="">Not set</option>
-              {workModes.map((item) => <option key={item} value={item}>{WORK_MODE_LABELS[item]}</option>)}
-            </select>
-          </label>
+          <FormField label="Work mode" error={errorOf('workMode')}>
+            {(aria) => (
+              <select
+                value={workMode}
+                onChange={(event) => {
+                  setWorkMode(event.target.value as WorkMode | '')
+                  clear('workMode')
+                }}
+                disabled={readOnly}
+                {...aria}
+              >
+                <option value="">Not set</option>
+                {workModes.map((item) => <option key={item} value={item}>{WORK_MODE_LABELS[item]}</option>)}
+              </select>
+            )}
+          </FormField>
 
-          <label>
-            Employment type
-            <select
-              value={employmentType}
-              onChange={(event) => setEmploymentType(event.target.value as EmploymentType | '')}
-              disabled={readOnly}
-            >
-              <option value="">Not set</option>
-              {employmentTypes.map((item) => (
-                <option key={item} value={item}>{EMPLOYMENT_TYPE_LABELS[item]}</option>
-              ))}
-            </select>
-          </label>
+          <FormField label="Employment type" error={errorOf('employmentType')}>
+            {(aria) => (
+              <select
+                value={employmentType}
+                onChange={(event) => {
+                  setEmploymentType(event.target.value as EmploymentType | '')
+                  clear('employmentType')
+                }}
+                disabled={readOnly}
+                {...aria}
+              >
+                <option value="">Not set</option>
+                {employmentTypes.map((item) => (
+                  <option key={item} value={item}>{EMPLOYMENT_TYPE_LABELS[item]}</option>
+                ))}
+              </select>
+            )}
+          </FormField>
 
-          <label>
-            Seniority
-            <select
-              value={seniorityLevel}
-              onChange={(event) => setSeniorityLevel(event.target.value as SeniorityLevel | '')}
-              disabled={readOnly}
-            >
-              <option value="">Not set</option>
-              {seniorityLevels.map((item) => <option key={item} value={item}>{SENIORITY_LABELS[item]}</option>)}
-            </select>
-          </label>
+          <FormField label="Seniority" error={errorOf('seniorityLevel')}>
+            {(aria) => (
+              <select
+                value={seniorityLevel}
+                onChange={(event) => {
+                  setSeniorityLevel(event.target.value as SeniorityLevel | '')
+                  clear('seniorityLevel')
+                }}
+                disabled={readOnly}
+                {...aria}
+              >
+                <option value="">Not set</option>
+                {seniorityLevels.map((item) => <option key={item} value={item}>{SENIORITY_LABELS[item]}</option>)}
+              </select>
+            )}
+          </FormField>
         </div>
       </fieldset>
 
       <fieldset className="form-section">
         <legend>Dates</legend>
         <div className="form-grid">
-          <label>
-            Date found
-            <input
-              type="date"
-              value={dateFound}
-              onChange={(event) => setDateFound(event.target.value)}
-              required
-              disabled={readOnly}
-            />
-          </label>
+          <FormField label="Date found" error={errorOf('dateFound')}>
+            {(aria) => (
+              <input
+                type="date"
+                value={dateFound}
+                onChange={(event) => {
+                  setDateFound(event.target.value)
+                  clear('dateFound')
+                }}
+                required
+                disabled={readOnly}
+                {...aria}
+              />
+            )}
+          </FormField>
 
-          <label>
-            Date applied
-            <input
-              type="date"
-              value={dateApplied}
-              onChange={(event) => setDateApplied(event.target.value)}
-              disabled={readOnly}
-            />
-          </label>
+          <FormField label="Date applied" error={errorOf('dateApplied')}>
+            {(aria) => (
+              <input
+                type="date"
+                value={dateApplied}
+                onChange={(event) => {
+                  setDateApplied(event.target.value)
+                  clear('dateApplied')
+                }}
+                disabled={readOnly}
+                {...aria}
+              />
+            )}
+          </FormField>
 
-          <label>
-            Deadline
-            <input
-              type="date"
-              value={deadline}
-              onChange={(event) => setDeadline(event.target.value)}
-              disabled={readOnly}
-            />
-          </label>
+          <FormField label="Deadline" error={errorOf('deadline')}>
+            {(aria) => (
+              <input
+                type="date"
+                value={deadline}
+                onChange={(event) => {
+                  setDeadline(event.target.value)
+                  clear('deadline')
+                }}
+                disabled={readOnly}
+                {...aria}
+              />
+            )}
+          </FormField>
         </div>
       </fieldset>
 
       <fieldset className="form-section">
         <legend>Salary</legend>
         <div className="form-grid">
-          <label>
-            Minimum
-            <input
-              type="number"
-              min="0"
-              step="0.01"
-              value={salaryMin}
-              onChange={(event) => setSalaryMin(event.target.value)}
-              disabled={readOnly}
-            />
-          </label>
-          <label>
-            Maximum
-            <input
-              type="number"
-              min="0"
-              step="0.01"
-              value={salaryMax}
-              onChange={(event) => setSalaryMax(event.target.value)}
-              disabled={readOnly}
-            />
-          </label>
-          <label>
-            Currency
-            <input
-              value={currency}
-              onChange={(event) => setCurrency(event.target.value)}
-              maxLength={3}
-              placeholder="PLN"
-              disabled={readOnly}
-            />
-          </label>
-          <label>
-            Period
-            <select
-              value={salaryPeriod}
-              onChange={(event) => setSalaryPeriod(event.target.value as SalaryPeriod | '')}
-              disabled={readOnly}
-            >
-              <option value="">Not set</option>
-              {salaryPeriods.map((item) => (
-                <option key={item} value={item}>{SALARY_PERIOD_LABELS[item]}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Basis
-            <select
-              value={salaryBasis}
-              onChange={(event) => setSalaryBasis(event.target.value as SalaryBasis | '')}
-              disabled={readOnly}
-            >
-              <option value="">Not set</option>
-              {salaryBases.map((item) => (
-                <option key={item} value={item}>{SALARY_BASIS_LABELS[item]}</option>
-              ))}
-            </select>
-          </label>
+          <FormField label="Minimum" error={errorOf('salary.min')}>
+            {(aria) => (
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                value={salaryMin}
+                onChange={(event) => {
+                  setSalaryMin(event.target.value)
+                  clear('salary.min')
+                  clear('salary.rangeValid')
+                }}
+                disabled={readOnly}
+                {...aria}
+              />
+            )}
+          </FormField>
+          <FormField label="Maximum" error={errorOf('salary.max') ?? errorOf('salary.rangeValid')}>
+            {(aria) => (
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                value={salaryMax}
+                onChange={(event) => {
+                  setSalaryMax(event.target.value)
+                  clear('salary.max')
+                  clear('salary.rangeValid')
+                }}
+                disabled={readOnly}
+                {...aria}
+              />
+            )}
+          </FormField>
+          <FormField label="Currency" error={errorOf('salary.currency')}>
+            {(aria) => (
+              <input
+                value={currency}
+                onChange={(event) => {
+                  setCurrency(event.target.value)
+                  clear('salary.currency')
+                }}
+                maxLength={3}
+                placeholder="PLN"
+                disabled={readOnly}
+                {...aria}
+              />
+            )}
+          </FormField>
+          <FormField label="Period" error={errorOf('salary.period')}>
+            {(aria) => (
+              <select
+                value={salaryPeriod}
+                onChange={(event) => {
+                  setSalaryPeriod(event.target.value as SalaryPeriod | '')
+                  clear('salary.period')
+                }}
+                disabled={readOnly}
+                {...aria}
+              >
+                <option value="">Not set</option>
+                {salaryPeriods.map((item) => (
+                  <option key={item} value={item}>{SALARY_PERIOD_LABELS[item]}</option>
+                ))}
+              </select>
+            )}
+          </FormField>
+          <FormField label="Basis" error={errorOf('salary.basis')}>
+            {(aria) => (
+              <select
+                value={salaryBasis}
+                onChange={(event) => {
+                  setSalaryBasis(event.target.value as SalaryBasis | '')
+                  clear('salary.basis')
+                }}
+                disabled={readOnly}
+                {...aria}
+              >
+                <option value="">Not set</option>
+                {salaryBases.map((item) => (
+                  <option key={item} value={item}>{SALARY_BASIS_LABELS[item]}</option>
+                ))}
+              </select>
+            )}
+          </FormField>
         </div>
       </fieldset>
 
       <fieldset className="form-section">
         <legend>Next step</legend>
         <div className="form-grid">
-          <label>
-            When
-            <input
-              type="datetime-local"
-              value={nextStepAt}
-              onChange={(event) => setNextStepAt(event.target.value)}
-              disabled={readOnly}
-            />
-          </label>
-          <label>
-            What
-            <input
-              value={nextStepNote}
-              onChange={(event) => setNextStepNote(event.target.value)}
-              maxLength={NEXT_STEP_NOTE_MAX}
-              placeholder="e.g. HR call with Anna"
-              aria-describedby="next-step-note-count"
-              disabled={readOnly}
-            />
-            <span id="next-step-note-count" className="field-hint">
-              {nextStepNote.length}/{NEXT_STEP_NOTE_MAX}
-            </span>
-          </label>
+          <FormField label="When" error={errorOf('nextStepAt')}>
+            {(aria) => (
+              <input
+                type="datetime-local"
+                value={nextStepAt}
+                onChange={(event) => {
+                  setNextStepAt(event.target.value)
+                  clear('nextStepAt')
+                }}
+                disabled={readOnly}
+                {...aria}
+              />
+            )}
+          </FormField>
+          <FormField
+            label="What"
+            error={errorOf('nextStepNote')}
+            hint={`${nextStepNote.length}/${NEXT_STEP_NOTE_MAX}`}
+          >
+            {(aria) => (
+              <input
+                value={nextStepNote}
+                onChange={(event) => {
+                  setNextStepNote(event.target.value)
+                  clear('nextStepNote')
+                }}
+                maxLength={NEXT_STEP_NOTE_MAX}
+                placeholder="e.g. HR call with Anna"
+                disabled={readOnly}
+                {...aria}
+              />
+            )}
+          </FormField>
         </div>
       </fieldset>
 
       <fieldset className="form-section">
         <legend>Description and notes</legend>
-        <label>
-          Job description
-          <textarea
-            value={rawDescription}
-            onChange={(event) => setRawDescription(event.target.value)}
-            rows={8}
-            disabled={readOnly}
-          />
-        </label>
+        <FormField label="Job description" error={errorOf('rawDescription')}>
+          {(aria) => (
+            <textarea
+              value={rawDescription}
+              onChange={(event) => {
+                setRawDescription(event.target.value)
+                clear('rawDescription')
+              }}
+              rows={8}
+              disabled={readOnly}
+              {...aria}
+            />
+          )}
+        </FormField>
 
-        <label>
-          Notes
-          <textarea
-            value={notes}
-            onChange={(event) => setNotes(event.target.value)}
-            rows={5}
-            disabled={readOnly}
-          />
-        </label>
+        <FormField label="Notes" error={errorOf('notes')}>
+          {(aria) => (
+            <textarea
+              value={notes}
+              onChange={(event) => {
+                setNotes(event.target.value)
+                clear('notes')
+              }}
+              rows={5}
+              disabled={readOnly}
+              {...aria}
+            />
+          )}
+        </FormField>
       </fieldset>
 
       <div className="form-actions">
