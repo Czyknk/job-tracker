@@ -90,9 +90,16 @@ async function readResponse<T>(response: Response): Promise<T> {
   return await response.json() as T
 }
 
-/** A message for the user: the API's problem detail (or title), or the fallback for network and other errors. */
+/**
+ * A message for the user: the API's problem detail (or title), or the fallback for network and other errors. For a
+ * validation problem it is the messages of its fields ("position: must not be blank; ..."), as the detail ("Request
+ * validation failed") does not say what is wrong; forms that show the messages at their fields use fieldErrors.
+ */
 export function problemMessage(error: unknown, fallback: string): string {
-  return error instanceof ApiError ? error.problem.detail ?? error.problem.title : fallback
+  if (!(error instanceof ApiError)) return fallback
+  const fields = Object.entries(error.problem.errors ?? {})
+  if (fields.length > 0) return fields.map(([field, message]) => `${field}: ${message}`).join('; ')
+  return error.problem.detail ?? error.problem.title
 }
 
 /**
