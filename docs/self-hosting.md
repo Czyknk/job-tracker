@@ -240,11 +240,11 @@ folder itself.
   another folder.
 - **Docker is not running** (Linux): `start` offers to run `sudo systemctl start docker`. A permission error on the
   Docker socket means you are not in the `docker` group yet, or have not logged in again since joining it.
-- **Another device cannot connect**: check that the app runs on the computer and the device, is on the same network. Also
-  check `APP_BIND` in `.env`: `127.0.0.1` keeps the app to the computer, and an address the computer no
-  longer has stops it from starting. On Windows, check that the Wi-Fi is a private network and that the firewall rule
-  was added in `setup`. Through a VPN, check that it is connected on both devices; with `APP_BIND=127.0.0.1` the other
-  device needs the VPN's HTTPS address, at home too.
+- **Another device cannot connect**: check that the app runs on the computer and the device is on the same network. Also
+  check `APP_BIND` in `.env`: `127.0.0.1` keeps the app to the computer, and an address the computer no longer has
+  stops it from starting. On Windows, check that the Wi-Fi is a private network and that the firewall rule was added
+  in `setup`. Through a VPN, check that it is connected on both devices; with `APP_BIND=127.0.0.1` the other device
+  needs the VPN's HTTPS address, at home too.
 - **Forgot the password**: set `APP_ADMIN_RESET_PASSWORD=true` and a new `APP_ADMIN_PASSWORD` in `.env`, start the app,
   sign in, then remove `APP_ADMIN_RESET_PASSWORD` again. All other sessions are signed out.
 
