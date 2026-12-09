@@ -44,7 +44,7 @@ export function ContactForm({
   const [phone, setPhone] = useState(contact?.phone ?? '')
   const [linkedinUrl, setLinkedinUrl] = useState(contact?.linkedinUrl ?? '')
   const [notes, setNotes] = useState(contact?.notes ?? '')
-  const { errorOf, others, clear } = useFieldErrors(fieldErrors, FIELDS)
+  const { errorOf, others, clear, allCleared } = useFieldErrors(fieldErrors, FIELDS)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -62,7 +62,7 @@ export function ContactForm({
 
   return (
     <form className="application-form" onSubmit={handleSubmit}>
-      <FormError message={error} others={others} />
+      <FormError message={allCleared ? '' : error} others={others} />
 
       <div className="form-grid">
         <FormField label="Company" error={errorOf('companyId')}>

@@ -52,7 +52,7 @@ describe('the server refusing the contact form', () => {
     )
   }
 
-  it('shows the messages at their fields, and drops one when its field is edited', async () => {
+  it('shows the messages at their fields, and drops each, then the general one, as fields are edited', async () => {
     overrideHandlers(http.post('/api/contacts', () => validationProblem({
       email: 'must be a well-formed email address',
       phone: 'size must be between 0 and 50',
@@ -70,6 +70,10 @@ describe('the server refusing the contact form', () => {
     await user.type(email, 'anna@example.com')
     expect(email).toBeValid()
     expect(screen.getByRole('textbox', { name: 'Phone' })).toBeInvalid()
+    expect(screen.getByRole('alert')).toHaveTextContent('Some fields need correcting.')
+
+    await user.type(screen.getByRole('textbox', { name: 'Phone' }), '1')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('marks the company when the server refuses it', async () => {

@@ -33,7 +33,7 @@ export function CompanyForm({
   const [industry, setIndustry] = useState(company?.industry ?? '')
   const [website, setWebsite] = useState(company?.website ?? '')
   const [notes, setNotes] = useState(company?.notes ?? '')
-  const { errorOf, others, clear } = useFieldErrors(fieldErrors, FIELDS)
+  const { errorOf, others, clear, allCleared } = useFieldErrors(fieldErrors, FIELDS)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -48,7 +48,7 @@ export function CompanyForm({
 
   return (
     <form className={styles.form} onSubmit={handleSubmit}>
-      <FormError message={error} others={others} />
+      <FormError message={allCleared ? '' : error} others={others} />
 
       <FormField label="Name" error={errorOf('name')}>
         {(aria) => (

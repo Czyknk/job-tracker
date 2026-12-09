@@ -67,6 +67,8 @@ describe('the server refusing the application form', () => {
 
     await user.type(screen.getByRole('spinbutton', { name: 'Minimum' }), '1')
     expect(maximum).toBeValid()
+    // It was the only message, so the general one goes with it
+    expect(screen.queryByText('Some fields need correcting.')).not.toBeInTheDocument()
     // A message for the range has a field to show at, so it is not listed under the general error
     expect(screen.queryByText(/rangeValid/)).not.toBeInTheDocument()
   })

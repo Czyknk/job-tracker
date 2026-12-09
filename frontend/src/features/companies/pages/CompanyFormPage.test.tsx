@@ -88,6 +88,40 @@ describe('the server refusing the company form', () => {
     expect(website).toHaveAccessibleDescription('must be a valid URL')
   })
 
+  it('drops the general message together with the last field message', async () => {
+    overrideHandlers(http.post('/api/companies', () => validationProblem({
+      name: 'Company name cannot be blank',
+      website: 'must be a valid URL',
+    })))
+    const { user } = await openNewCompanyForm()
+    await user.type(screen.getByLabelText('Name'), ' ')
+    await user.click(screen.getByRole('button', { name: 'Save company' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Some fields need correcting.')
+
+    await user.type(screen.getByRole('textbox', { name: 'Name' }), 'A')
+    expect(screen.getByRole('alert')).toHaveTextContent('Some fields need correcting.')
+    await user.type(screen.getByRole('textbox', { name: 'Website' }), 'x')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('keeps the general message while it lists a message the form has no field for', async () => {
+    overrideHandlers(http.post('/api/companies', () => validationProblem({
+      name: 'Company name cannot be blank',
+      externalId: 'must be unique',
+    })))
+    const { user } = await openNewCompanyForm()
+    const name = screen.getByRole('textbox', { name: 'Name' })
+    await user.type(name, ' ')
+    await user.click(screen.getByRole('button', { name: 'Save company' }))
+    await screen.findByText('Company name cannot be blank')
+
+    await user.type(name, 'A')
+    // Editing cannot fix a field the form does not show, so the message saying what is wrong stays
+    const alert = screen.getByRole('alert')
+    expect(alert).toHaveTextContent('Some fields need correcting.')
+    expect(within(alert).getByRole('listitem')).toHaveTextContent('externalId: must be unique')
+  })
+
   it('shows an edited field\'s message again when the next save is refused the same way', async () => {
     overrideHandlers(http.post('/api/companies', () => validationProblem({ name: 'Company name cannot be blank' })))
     const { user } = await openNewCompanyForm()
@@ -98,9 +132,11 @@ describe('the server refusing the company form', () => {
 
     await user.type(name, ' ')
     expect(screen.queryByText('Company name cannot be blank')).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Save company' }))
     expect(await screen.findByText('Company name cannot be blank')).toBeInTheDocument()
     expect(name).toBeInvalid()
+    expect(screen.getByRole('alert')).toHaveTextContent('Some fields need correcting.')
   })
 
   it('drops the field messages of an earlier save as soon as the next one starts', async () => {

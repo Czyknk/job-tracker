@@ -111,7 +111,7 @@ export function ApplicationForm({
     () => application?.nextStepAt ? toDateTimeLocal(application.nextStepAt) : '',
   )
   const [nextStepNote, setNextStepNote] = useState(application?.nextStepNote ?? '')
-  const { errorOf, others, clear } = useFieldErrors(fieldErrors, FIELDS)
+  const { errorOf, others, clear, allCleared } = useFieldErrors(fieldErrors, FIELDS)
   // The company has a check of its own before saving; the server's message for it shows in the same place
   const companyMessage = companyError || errorOf('companyId') || errorOf('companyName')
 
@@ -160,7 +160,7 @@ export function ApplicationForm({
 
   return (
     <form className="application-form" onSubmit={handleSubmit}>
-      <FormError message={error} others={others} />
+      <FormError message={allCleared ? '' : error} others={others} />
 
       {/* Sections in the order the information usually arrives: the offer, its dates, pay, what is next, the text */}
       <fieldset className="form-section">
