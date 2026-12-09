@@ -81,7 +81,9 @@ services:
       retries: 10
 
   minio:
-    image: pgsty/silo:latest
+    # A fixed release, so a pull never changes the storage behind your documents unasked; Dependabot proposes newer
+    # ones, and a backup comes before taking one
+    image: pgsty/silo:RELEASE.2026-11-12T00-00-00Z
     environment:
       MINIO_ROOT_USER: ${S3_ACCESS_KEY:-minioadmin}
       MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-minioadmin}
