@@ -107,7 +107,7 @@ which version is running (the release, such as `v0.2.0`, or the commit when it w
      - `APP_BIND=<the computer's address on your Wi-Fi>`, for example `192.168.1.19`: that network only. Reserve
        the address in the router (see below), or the app stops answering when it changes.
    - **Windows:** answer yes when `setup` asks. It needs administrator rights and opens port 8081 on private (home)
-     networks only. Your home Wi-Fi must be a **private network**: Settings > Network & internet > Wi-Fi > your network > Network profile type: Private. If Windows asked whether Docker Desktop may use the network, and you allowed public networks, the app is reachable on them too: change it in Windows Security > Firewall > Allow an app.
+     networks only. `APP_BIND` works as on Linux; with `APP_BIND=127.0.0.1`, `setup` does not offer the rule. Your home Wi-Fi must be a **private network**: Settings > Network & internet > Wi-Fi > your network > Network profile type: Private. If Windows asked whether Docker Desktop may use the network, and you allowed public networks, the app is reachable on them too: change it in Windows Security > Firewall > Allow an app.
 
 2. **Open the app on the other device** at the address `start` shows, for example `http://192.168.1.19:8081`. The
    computer has to be on and the app running.
@@ -240,8 +240,8 @@ folder itself.
   another folder.
 - **Docker is not running** (Linux): `start` offers to run `sudo systemctl start docker`. A permission error on the
   Docker socket means you are not in the `docker` group yet, or have not logged in again since joining it.
-- **Another device cannot connect**: check that the app runs on the computer and the device, is on the same network. On
-  Linux, also check `APP_BIND` in `.env`: `127.0.0.1` keeps the app to the computer, and an address the computer no
+- **Another device cannot connect**: check that the app runs on the computer and the device, is on the same network. Also
+  check `APP_BIND` in `.env`: `127.0.0.1` keeps the app to the computer, and an address the computer no
   longer has stops it from starting. On Windows, check that the Wi-Fi is a private network and that the firewall rule
   was added in `setup`. Through a VPN, check that it is connected on both devices; with `APP_BIND=127.0.0.1` the other
   device needs the VPN's HTTPS address, at home too.

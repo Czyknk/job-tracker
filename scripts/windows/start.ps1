@@ -33,9 +33,11 @@ try {
     $url = "http://localhost:$AppPort"
     Write-Host ''
     Write-Host "  Job Tracker is running: $url" -ForegroundColor Green
-    $lan = Get-LanAddress
+    $lan = Get-OtherDevicesAddress
     if ($lan) {
         Write-Step "On other devices in the same network: http://${lan}:$AppPort"
+    } elseif (Get-AppBind) {
+        Write-Step "Only this computer can open it (APP_BIND=$(Get-AppBind) in .env)."
     }
     if (-not $NoBrowser) {
         Start-Process $url

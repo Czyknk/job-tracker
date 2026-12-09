@@ -43,11 +43,16 @@ try {
     if ($LASTEXITCODE) { throw 'Scheduling the backup failed.' }
 
     Write-Host ''
-    $answer = Read-Host '  Open Job Tracker to other devices on your home network? (needs administrator rights) [y/N]'
-    if ($answer -match '^[yY]') {
-        & "$PSScriptRoot\allow-phone-access.ps1"
+    if (-not (Get-OtherDevicesAddress) -and (Get-AppBind)) {
+        # No firewall rule to offer: Docker listens on this computer only
+        Write-Step "Other devices cannot open it: APP_BIND=$(Get-AppBind) in .env keeps it to this computer."
     } else {
-        Write-Step 'Skipped; run .\job-tracker setup again to change it.'
+        $answer = Read-Host '  Open Job Tracker to other devices on your home network? (needs administrator rights) [y/N]'
+        if ($answer -match '^[yY]') {
+            & "$PSScriptRoot\allow-phone-access.ps1"
+        } else {
+            Write-Step 'Skipped; run .\job-tracker setup again to change it.'
+        }
     }
 
     Write-Host ''

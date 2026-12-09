@@ -181,6 +181,22 @@ function Get-LanAddress {
     return $null
 }
 
+# The address APP_BIND limits the app port to (docker-compose.yml); empty means every address. As for Compose, an
+# environment variable wins over .env.
+function Get-AppBind {
+    if ($env:APP_BIND) { return $env:APP_BIND }
+    return Get-DotEnvValue 'APP_BIND' ''
+}
+
+# The address other devices open: the network address, or the one APP_BIND names; $null when APP_BIND keeps the app
+# to this computer, or without a network
+function Get-OtherDevicesAddress {
+    $bind = Get-AppBind
+    if (-not $bind -or $bind -eq '0.0.0.0' -or $bind -eq '::') { return Get-LanAddress }
+    if ($bind -like '127.*' -or $bind -eq '::1' -or $bind -eq 'localhost') { return $null }
+    return $bind
+}
+
 # A value from the .env file of the repository ($Default when it is missing); values with spaces are not supported
 function Get-DotEnvValue([string] $Name, [string] $Default) {
     $file = Join-Path $RepoRoot '.env'
