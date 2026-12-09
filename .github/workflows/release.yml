@@ -74,7 +74,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
 
-      # The Compose file and the settings template are attached, so the app can be run from them without a clone
+      # The Compose file and the settings template are attached, so the app can be run from them without a clone. The
+      # template goes as env.example: GitHub renames an asset whose name starts with a dot (to default.env.example).
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -82,5 +83,6 @@ jobs:
         run: |
           prerelease=()
           if [[ $TAG == *-* ]]; then prerelease=(--prerelease); fi
+          cp .env.example env.example
           gh release create "$TAG" --verify-tag --title "$TAG" --generate-notes "${prerelease[@]}" \
-            docker-compose.yml .env.example
+            docker-compose.yml env.example
