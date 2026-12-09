@@ -6,12 +6,13 @@ This sets Job Tracker up as an app on your own computer, Linux or Windows. You s
 the browser. Other devices on the same network, such as a phone, a tablet or another computer, can use it too, and your
 data is backed up every day. Everything runs in Docker on your computer; nothing goes to the internet.
 
-The app you use and the code you develop live in **two folders**. The everyday folder only follows the `main` branch and
-is updated with one command; you never edit it. That keeps unfinished changes and test data away from your real data.
+The app you use and the code you develop live in **two folders**. The everyday folder only follows releases (versions
+such as `v0.2.0`) and is updated with one command; you never edit it. That keeps unfinished changes and test data away
+from your real data.
 
 ## What you need
 
-- **Linux:** Git, and Docker with its Compose and Buildx plugins: follow
+- **Linux:** Git, and Docker with its Compose plugin (and Buildx, used only when the app is built from source): follow
   [Install Docker Engine](https://docs.docker.com/engine/install/) for your distribution, or install them from its own
   packages. Then:
 
@@ -71,10 +72,11 @@ is updated with one command; you never edit it. That keeps unfinished changes an
    | Daily backup at 20:00 | a systemd user timer | Task Scheduler |
    | Access from other devices | nothing to add; see [On other devices](#on-other-devices-same-network) | asks whether to add a firewall rule for home (private) networks |
 
-   A backup missed while the computer was off runs the next time it is on. Running setup again is safe.
+   First, it moves the folder to the newest release, so the app is downloaded rather than built. A backup missed while
+   the computer was off runs the next time it is on. Running setup again is safe.
 
-4. **Start it** with the **Job Tracker** shortcut. The first start builds the app, which takes a few minutes; later
-   starts take seconds. The browser opens http://localhost:8081: sign in with the account from `.env`.
+4. **Start it** with the **Job Tracker** shortcut. The first start downloads the app, which takes a minute or two;
+   later starts take seconds. The browser opens http://localhost:8081: sign in with the account from `.env`.
 
 ## Commands
 
@@ -86,13 +88,13 @@ Without a command, it shows a menu of these:
 | `start` | starts Docker if needed, then the app, opens it in the browser and shows the address for other devices |
 | `stop` | stops the app; the data is kept |
 | `backup` | backs up the data now |
-| `update` | backs up, then updates to the newest version (see [Updates](#updates)) |
+| `update` | backs up, then updates to the newest release (see [Updates](#updates)) |
 | `restore [folder]` | restores a backup: the newest one, or the folder you give (see [Backups](#backups)) |
 | `rollback` | undoes the last update: the previous version and its data |
 | `setup` | the one-time setup above |
 
 Once Docker starts with the system, the app starts with it too, until you stop it with `stop`. Settings in the app shows
-which version is running.
+which version is running (the release, such as `v0.2.0`, or the commit when it was built from source).
 
 ## On other devices (same network)
 
@@ -162,15 +164,31 @@ so it asks first.
 
 ## Updates
 
-New features reach the app when they are on GitHub's `main` branch. `update` then:
+New features reach the app in releases: versions such as `v0.2.0`, listed with their changes on the project's
+[Releases](https://github.com/Czyknk/job-tracker/releases) page. Each one comes as ready images, so nothing is built
+on your computer. `update` then:
 
-1. stops if this folder has local changes or is not on `main` (it only runs the app);
-2. shows what is new and backs up the data;
-3. gets the new version and lists new settings in `.env.example` that your `.env` does not have yet;
-4. builds and starts it. Database changes (Flyway migrations) run on their own.
+1. stops if this folder has local changes or is on a branch (it only runs the app);
+2. looks for the newest release, shows what is new and backs up the data;
+3. moves the folder to that release and lists new settings in `.env.example` that your `.env` does not have yet;
+4. downloads and starts it, in seconds rather than minutes. Database changes (Flyway migrations) run on their own.
+
+Pre-releases (`v0.2.0-rc.1`) are for trying a version and never installed by `update`.
 
 If the new version does not work, `rollback` goes back to the previous version **and** the data from just before the
-update. Anything entered since is lost, so it asks first.
+update. Anything entered since is lost, so it asks first. A previous release is downloaded again; a version from before
+releases is built from source, which takes a few minutes.
+
+A folder set up before releases existed still runs its old `update` once: it gets the newest `main` and starts the
+newest release's images. Every update after that follows releases.
+
+### Without the command
+
+The app also runs with Docker alone: from a release on the [Releases](https://github.com/Czyknk/job-tracker/releases)
+page, download `docker-compose.yml` and `env.example` into a folder, save the second as `.env` and fill it in (see
+[Install](#install)), then run `docker compose up -d`. It runs the newest release; `APP_IMAGE_TAG` in `.env` keeps it
+to one (`0.2.0`). To update, change `APP_IMAGE_TAG` if you set it, then `docker compose pull` and
+`docker compose up -d`. Backups, restore and rollback are left to you then: the `job-tracker` command does them.
 
 ## Moving to another folder or computer
 
