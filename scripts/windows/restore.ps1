@@ -15,7 +15,10 @@ param(
 $Host.UI.RawUI.WindowTitle = 'Job Tracker restore'
 
 try {
-    if (-not $Backup) {
+    if ($Backup) {
+        # Relative to the current folder; Restore-Backup passes it to docker compose cp in the repository folder
+        $Backup = Get-AbsolutePath $Backup
+    } else {
         $root = Get-BackupRoot $Destination
         $newest = Get-Backups $root | Select-Object -First 1
         if (-not $newest) { throw "There is no backup in $root." }
