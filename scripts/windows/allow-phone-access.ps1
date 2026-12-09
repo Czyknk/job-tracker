@@ -12,6 +12,13 @@ param(
 . "$PSScriptRoot\common.ps1"
 $ruleName = "Job Tracker (port $AppPort, home network)"
 
+# With APP_BIND keeping the app to this computer, a rule would let nobody in; asked before administrator rights
+if (-not $Remove -and -not (Get-OtherDevicesAddress) -and (Get-AppBind)) {
+    Write-Step "Other devices cannot open it: APP_BIND=$(Get-AppBind) in .env keeps it to this computer, so no firewall"
+    Write-Step 'rule is added. Remove APP_BIND from .env (or set it to the address on your Wi-Fi) first.'
+    exit 0
+}
+
 $isAdmin = ([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole(
     [Security.Principal.WindowsBuiltInRole]::Administrator)
 if (-not $isAdmin) {
@@ -37,7 +44,7 @@ try {
             Write-Step "Note: '$($network.Name)' ($($network.InterfaceAlias)) is a public network, where the rule does not"
             Write-Step 'apply. For your home Wi-Fi: Settings > Network & internet > Wi-Fi > its properties > Private network.'
         }
-        $lan = Get-LanAddress
+        $lan = Get-OtherDevicesAddress
         if ($lan) {
             Write-Step "On other devices in the same network, while Job Tracker runs: http://${lan}:$AppPort"
         }
