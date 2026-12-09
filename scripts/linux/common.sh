@@ -73,13 +73,17 @@ dotenv_value() {
 # The version this folder has checked out decides how the app runs. A release tag (v0.1.0) runs that release's
 # published images (APP_IMAGE_TAG for docker-compose.yml); any other commit, e.g. one from before releases or your
 # own, is built from this folder (docker-compose.build.yml), with the commit and its date shown in Settings.
-# APP_RELEASE is the tag, empty when building. Call it again after checking out another version.
+# APP_RELEASE is the tag, empty when building. UP_BUILD holds what "compose up" needs for it: --build when building,
+# since an image built earlier may come from other code (a checkout without a build, a release's images replaced by an
+# older build); unchanged code costs seconds, from the build cache. Call it again after checking out another version.
 use_checked_out_version() {
     APP_RELEASE=$(git -C "$REPO_ROOT" describe --tags --exact-match --match 'v[0-9]*' HEAD 2> /dev/null || true)
     if [[ -n $APP_RELEASE ]]; then
         export APP_IMAGE_TAG=${APP_RELEASE#v}
         unset COMPOSE_FILE APP_VERSION APP_DATE
+        UP_BUILD=()
     else
+        UP_BUILD=(--build)
         unset APP_IMAGE_TAG
         # Relative to the repository folder, where compose() runs
         export COMPOSE_FILE=docker-compose.yml:docker-compose.build.yml
@@ -232,5 +236,5 @@ restore_backup() {
 
     say 'Starting the app...'
     use_checked_out_version
-    compose up -d --wait
+    compose up -d --wait "${UP_BUILD[@]}"
 }
