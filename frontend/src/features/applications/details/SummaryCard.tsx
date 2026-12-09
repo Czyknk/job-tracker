@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { problemMessage } from '../../../shared/api/http'
 import { formatDateTime } from '../../../shared/dates'
 import { ActionMenu, type MenuAction } from '../../../shared/ui/ActionMenu'
+import { FormError } from '../../../shared/ui/FormField'
 import type { OfferSummaryResponse } from '../../documents/summaryTypes'
 import styles from './SummariesSection.module.css'
 import { languageName } from './summaryLanguages'
@@ -101,7 +102,7 @@ export function SummaryCard({ summary, versions, canWrite }: SummaryCardProps) {
           }}
           aria-label="Edit the summary"
         >
-          {error && <p className="form-error" role="alert">{error}</p>}
+          <FormError message={error} />
           <textarea
             ref={textareaRef}
             value={text}

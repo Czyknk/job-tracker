@@ -3,6 +3,7 @@ import { problemMessage } from '../../../shared/api/http'
 import { formatDateTime, fromDateTimeLocal, toDateTimeLocal } from '../../../shared/dates'
 import { nextStatusOptions, STATUS_META, statusLabel } from '../../../shared/status/status'
 import { StatusBadge } from '../../../shared/status/StatusBadge'
+import { FormError } from '../../../shared/ui/FormField'
 import type { ContactResponse } from '../../contacts/contactTypes'
 import { DocumentPicker } from '../../documents/components/DocumentPicker'
 import { lastSentCv } from '../../documents/documentChoice'
@@ -168,7 +169,7 @@ export function NextStepDialog({
           <p className="section-hint">{application.position} · {application.companyName}</p>
         </div>
 
-        {error && <p className="form-error" role="alert">{error}</p>}
+        <FormError message={error} />
 
         {confirming ? (
           <div className={styles.confirm}>

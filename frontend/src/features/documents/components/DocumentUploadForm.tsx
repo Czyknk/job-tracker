@@ -1,5 +1,6 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { DOCUMENT_TYPE_LABELS, optionsOf } from '../../../shared/labels'
+import { FormError } from '../../../shared/ui/FormField'
 import { formatFileSize, MAX_UPLOAD_MB } from '../documentFormat'
 import type { DocumentType } from '../documentTypes'
 
@@ -47,7 +48,7 @@ export function DocumentUploadForm({
 
   return (
     <form className="application-form" onSubmit={handleSubmit}>
-      {error && <p className="form-error" role="alert">{error}</p>}
+      <FormError message={error} />
 
       {/* The limit and the message stay out of the label, so they describe the field rather than name it
           (the layout of FormField, which has no alert: this message comes on choosing a file, not on saving) */}

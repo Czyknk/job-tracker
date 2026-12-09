@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { FormError } from '../../../shared/ui/FormField'
 import type { ApplicationResponse } from '../applicationTypes'
 import styles from './SummariesSection.module.css'
 import { SummaryCard } from './SummaryCard'
@@ -51,7 +52,7 @@ export function SummariesSection({ application, versions, generation, canWrite }
       )}
 
       {generation.unavailable && <p className={styles.note}>{SUMMARIES_UNAVAILABLE_MESSAGE}</p>}
-      {generation.error && <p className="form-error" role="alert">{generation.error}</p>}
+      <FormError message={generation.error} />
       {canWrite && !hasDescription && !current && (
         <p className={styles.note}>Add the job description (Edit) to summarize the offer with AI.</p>
       )}
