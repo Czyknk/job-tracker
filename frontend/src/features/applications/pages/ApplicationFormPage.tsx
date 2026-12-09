@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { isStaleVersion, problemMessage } from '../../../shared/api/http'
+import { fieldErrors, isStaleVersion, problemMessage } from '../../../shared/api/http'
 import { PageHeader } from '../../../shared/layout/PageHeader'
 import { ConflictNotice } from '../../../shared/ui/ConflictNotice'
 import { useAuth } from '../../auth/useAuth'
@@ -25,6 +25,7 @@ export function ApplicationFormPage() {
   const [loading, setLoading] = useState(isEdit)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
+  const [fieldMessages, setFieldMessages] = useState<Record<string, string>>({})
   const [conflict, setConflict] = useState(false)
   const [reloading, setReloading] = useState(false)
   // Part of the form's key: "Reload" always remounts the form, even if the version did not change
@@ -58,6 +59,7 @@ export function ApplicationFormPage() {
     setSubmitting(true)
     setError('')
     setConflict(false)
+    setFieldMessages({})
 
     try {
       const { companyId } = values
@@ -72,10 +74,15 @@ export function ApplicationFormPage() {
       if (isStaleVersion(requestError)) {
         setConflict(true)
       } else {
-        setError(problemMessage(
-          requestError,
-          requestError instanceof Error ? requestError.message : 'Unable to save the application.',
-        ))
+        const fields = fieldErrors(requestError)
+        setFieldMessages(fields)
+        // The validation problem's own detail ("Request validation failed") says nothing the fields do not
+        setError(Object.keys(fields).length > 0
+          ? 'Some fields need correcting.'
+          : problemMessage(
+            requestError,
+            requestError instanceof Error ? requestError.message : 'Unable to save the application.',
+          ))
       }
     } finally {
       setSubmitting(false)
@@ -135,6 +142,7 @@ export function ApplicationFormPage() {
               prefill={isEdit ? undefined : prefill}
               submitting={submitting}
               error={error}
+              fieldErrors={fieldMessages}
               onSubmit={handleSubmit}
               onCancel={() => navigate(isEdit
                 ? `/applications/${numericApplicationId}`
