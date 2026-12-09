@@ -66,6 +66,16 @@ function send(path: string, init: RequestInit, accessToken?: string): Promise<Re
   })
 }
 
+/** The detail of an error whose body is no problem JSON: then it did not come from the API but e.g. from a proxy. */
+function detailWithoutProblem(response: Response): string {
+  // What a reverse proxy (Vite in development, the one in front of the app) answers while the API is down or slow
+  if (response.status === 502 || response.status === 503 || response.status === 504) {
+    return 'The server is not responding. Try again in a moment.'
+  }
+  // HTTP/2 has no status text, and an empty detail would show as no message at all
+  return response.statusText || `The server answered with status ${response.status}.`
+}
+
 async function readResponse<T>(response: Response): Promise<T> {
   if (!response.ok) {
     let problem: ProblemDetail
@@ -76,7 +86,7 @@ async function readResponse<T>(response: Response): Promise<T> {
       problem = {
         title: 'Request failed',
         status: response.status,
-        detail: response.statusText,
+        detail: detailWithoutProblem(response),
       }
     }
 

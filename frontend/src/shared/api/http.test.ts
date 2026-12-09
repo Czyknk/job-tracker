@@ -87,10 +87,35 @@ describe('responses', () => {
   })
 
   it('makes a problem from the status when the error body is not JSON (a proxy page)', async () => {
-    mockFetch(new Response('<h1>502 Bad Gateway</h1>', { status: 502, statusText: 'Bad Gateway' }))
+    mockFetch(new Response('<h1>500 Internal Server Error</h1>', { status: 500, statusText: 'Internal Server Error' }))
     await expect(apiFetch('/companies')).rejects.toMatchObject({
-      status: 502,
-      problem: { title: 'Request failed', status: 502, detail: 'Bad Gateway' },
+      status: 500,
+      problem: { title: 'Request failed', status: 500, detail: 'Internal Server Error' },
+    })
+  })
+
+  it.each([
+    [502, 'Bad Gateway'],
+    [503, 'Service Unavailable'],
+    [504, 'Gateway Timeout'],
+  ])('says the server is not responding when a proxy answers %i for it', async (status, statusText) => {
+    mockFetch(new Response(`<h1>${status} ${statusText}</h1>`, { status, statusText }))
+    await expect(apiFetch('/companies')).rejects.toMatchObject({
+      status,
+      problem: { detail: 'The server is not responding. Try again in a moment.' },
+    })
+  })
+
+  it('keeps the API\'s own problem for those statuses (e.g. no AI provider)', async () => {
+    const problem = { status: 503, title: 'AI unavailable', detail: 'No AI provider is set up' }
+    mockFetch(Response.json(problem, { status: 503 }))
+    await expect(apiFetch('/companies')).rejects.toMatchObject({ problem: { detail: 'No AI provider is set up' } })
+  })
+
+  it('gives the status when there is no status text either (HTTP/2)', async () => {
+    mockFetch(new Response('<h1>Teapot</h1>', { status: 418 }))
+    await expect(apiFetch('/companies')).rejects.toMatchObject({
+      problem: { detail: 'The server answered with status 418.' },
     })
   })
 })
