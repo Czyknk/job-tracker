@@ -88,14 +88,85 @@ function Invoke-Compose {
     }
 }
 
-# The version the app shows in Settings: the current commit and its date, for the frontend build (docker-compose.yml)
-function Set-AppVersion {
+# The release this folder has checked out (v0.1.0), or $null for any other commit
+function Get-CheckedOutRelease {
+    try {
+        return Invoke-Git describe --tags --exact-match --match 'v[0-9]*' HEAD | Select-Object -First 1
+    } catch {
+        return $null
+    }
+}
+
+# The release this folder has checked out (v0.1.0), else its commit (abc1234)
+function Get-CheckedOutName {
+    $release = Get-CheckedOutRelease
+    if ($release) { return $release }
+    return Invoke-Git rev-parse --short HEAD | Select-Object -First 1
+}
+
+# The version this folder has checked out decides how the app runs (as use_checked_out_version on Linux). A release
+# tag (v0.1.0) runs that release's published images (APP_IMAGE_TAG for docker-compose.yml); any other commit, e.g. one
+# from before releases or your own, is built from this folder (docker-compose.build.yml), with the commit and its date
+# shown in Settings. Returns the tag, $null when building. Call it again after checking out another version.
+function Use-CheckedOutVersion {
+    $release = Get-CheckedOutRelease
+    if ($release) {
+        $env:APP_IMAGE_TAG = $release.Substring(1)
+        Remove-Item Env:COMPOSE_FILE, Env:APP_VERSION, Env:APP_DATE -ErrorAction SilentlyContinue
+        return $release
+    }
+    Remove-Item Env:APP_IMAGE_TAG -ErrorAction SilentlyContinue
+    # Relative to the repository folder, where Invoke-Compose runs; on Windows the files are separated by ;
+    $env:COMPOSE_FILE = 'docker-compose.yml;docker-compose.build.yml'
     try {
         $env:APP_VERSION = Invoke-Git rev-parse --short HEAD | Select-Object -First 1
         $env:APP_DATE = Invoke-Git log -1 --format=%cs | Select-Object -First 1
     } catch {
         # Not a git folder: the app shows no version
     }
+    return $null
+}
+
+# The releases on GitHub: their tags, with the commits they point at
+function Update-Releases {
+    Invoke-Git fetch --quiet --tags --force origin | Out-Null
+}
+
+# The newest release this folder knows (v0.2.0), $null while there is none. Pre-releases (v0.2.0-rc.1) are left out:
+# they are for trying a version, not for the data you use.
+function Get-NewestRelease {
+    return Invoke-Git tag --list 'v[0-9]*' --sort=-v:refname | Where-Object { $_ -notmatch '-' } |
+        Select-Object -First 1
+}
+
+# Whether the checked-out commit is an ancestor of $Release (the release is ahead of it)
+function Test-ReleaseAhead([string] $Release) {
+    try {
+        Invoke-Git merge-base --is-ancestor HEAD $Release | Out-Null
+        return $true
+    } catch {
+        return $false
+    }
+}
+
+# Whether this folder may move to $Release. Forward always. Otherwise this folder runs code that is not behind the
+# release (it followed main before releases existed, or is a fresh clone of main): that is fine as long as the two
+# have the same database migrations, since the release could not start on a database a newer migration changed.
+function Test-CanMoveTo([string] $Release) {
+    if (Test-ReleaseAhead $Release) { return $true }
+    try {
+        Invoke-Git diff --quiet $Release HEAD -- backend/src/main/resources/db/migration | Out-Null
+        return $true
+    } catch {
+        return $false
+    }
+}
+
+# The page of a release on GitHub, from the address of origin
+function Get-ReleasePage([string] $Release) {
+    $url = (Invoke-Git remote get-url origin | Select-Object -First 1) -replace '\.git$', ''
+    if ($url -like 'git@github.com:*') { $url = 'https://github.com/' + $url.Substring('git@github.com:'.Length) }
+    return "$url/releases/tag/$Release"
 }
 
 # The address other devices in the network use: the IPv4 address of the connection with a default gateway (Wi-Fi or
@@ -271,5 +342,6 @@ function Restore-Backup([string] $Backup) {
     Invoke-Compose exec -T minio sh -c $import
 
     Write-Step 'Starting the app...'
+    Use-CheckedOutVersion | Out-Null
     Invoke-Compose up -d --wait
 }

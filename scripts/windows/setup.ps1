@@ -17,6 +17,22 @@ try {
     Write-Host '  Job Tracker setup' -ForegroundColor Green
     Write-Host ''
 
+    # A folder that is not on a release yet, such as a fresh clone of main, starts from the newest one, so the app is
+    # downloaded rather than built. Only a clean folder on main moves, by the rule of updates; without a release or a
+    # connection, it stays as it is.
+    if (-not (Get-CheckedOutRelease) -and
+        (Invoke-Git rev-parse --abbrev-ref HEAD | Select-Object -First 1) -eq 'main' -and
+        -not (Invoke-Git status --porcelain)) {
+        try { Update-Releases } catch { }
+        $target = Get-NewestRelease
+        if ($target -and (Test-CanMoveTo $target)) {
+            Invoke-Git checkout --quiet --detach $target | Out-Null
+            Write-Host "  This folder now runs the newest release, $target; .\job-tracker update brings later ones." `
+                -ForegroundColor Green
+            Write-Host ''
+        }
+    }
+
     Write-Step 'Shortcuts:'
     & "$PSScriptRoot\create-shortcuts.ps1"
     if ($LASTEXITCODE) { throw 'Creating the shortcuts failed.' }

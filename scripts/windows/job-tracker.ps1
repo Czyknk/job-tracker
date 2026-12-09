@@ -11,7 +11,7 @@ $commands = [ordered]@{
     start    = @{ Script = 'start.ps1';    Text = 'Start Job Tracker and open it in the browser' }
     stop     = @{ Script = 'stop.ps1';     Text = 'Stop Job Tracker (the data is kept)' }
     backup   = @{ Script = 'backup.ps1';   Text = 'Back up the data now' }
-    update   = @{ Script = 'update.ps1';   Text = 'Back up, then update to the newest version' }
+    update   = @{ Script = 'update.ps1';   Text = 'Back up, then update to the newest release' }
     restore  = @{ Script = 'restore.ps1';  Text = 'Restore a backup (the newest, or a folder you give)' }
     rollback = @{ Script = 'rollback.ps1'; Text = 'Undo the last update: the previous version and its data' }
     setup    = @{ Script = 'setup.ps1';    Text = 'Set up shortcuts, the daily backup and network access (once)' }
