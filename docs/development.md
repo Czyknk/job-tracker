@@ -26,8 +26,9 @@ outside Compose the setting is `APP_SECURITY_REFRESH_COOKIE_SECURE`. Tests ignor
 The development setup is its own Compose project (`job-tracker`, from `docker-compose.dev.yml`) with its own
 database and storage, so test data never mixes with the everyday app (`job-tracker-app`, plain
 `docker compose up -d` or `./job-tracker start`, on port 8081; see [Using it every day](self-hosting.md)). The full
-stack can also run in Docker for development (`... -f docker-compose.dev.yml up -d --build`): its app is on
-http://localhost:8082.
+stack can also run in Docker for development, built from this source
+(`docker compose -f docker-compose.yml -f docker-compose.build.yml -f docker-compose.dev.yml up -d --build`): its app
+is on http://localhost:8082.
 
 Flyway migrations run automatically on startup. A schema change is always a new `V<n>__*.sql`; committed migrations
 are never edited.

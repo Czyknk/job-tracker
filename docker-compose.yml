@@ -1,15 +1,15 @@
 # Job Tracker for everyday use: the app at http://localhost:8081 (and from other devices in your network), with the
 # backend, PostgreSQL and S3-compatible storage reachable only inside Docker.
-#   docker compose up -d --build
+#   docker compose up -d
+# The app runs from the released images (APP_IMAGE_TAG in .env picks the version; the job-tracker command sets it).
+# To build them from this folder's source instead, add docker-compose.build.yml:
+#   docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 # The project name keeps its containers and data apart from the development setup (docker-compose.dev.yml).
 name: job-tracker-app
 
 services:
   app:
-    build:
-      context: ./backend
-      args:
-        JAVA_VERSION: ${JAVA_VERSION:-25}
+    image: ghcr.io/czyknk/job-tracker-api:${APP_IMAGE_TAG:-latest}
     environment:
       DB_URL: jdbc:postgresql://db:5432/${DB_NAME:-jobtracker}
       DB_USER: ${DB_USER:-jobtracker}
@@ -55,12 +55,7 @@ services:
 
   # The app in the browser: the frontend, with /api passed on to the backend (frontend/nginx.conf)
   web:
-    build:
-      context: ./frontend
-      # Shown in Settings; the job-tracker command sets them from git
-      args:
-        APP_VERSION: ${APP_VERSION:-}
-        APP_DATE: ${APP_DATE:-}
+    image: ghcr.io/czyknk/job-tracker-web:${APP_IMAGE_TAG:-latest}
     # The only port outside Docker; other devices in your network open http://<this computer's address>:8081.
     # APP_BIND limits it to one address (127.0.0.1: this computer only); unset, it listens on all of them.
     ports:

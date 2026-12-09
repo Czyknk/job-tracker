@@ -1,5 +1,6 @@
 # A dedicated, read-only demo instance (sample data, public demo account, no owner account, no AI key):
-#   docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d --build
+#   docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d
+# (from the released images; add -f docker-compose.build.yml before the demo file, and --build, to build this source)
 # Its own project name gives it its own containers, database and storage; the app is at http://localhost:8083.
 name: job-tracker-demo
 

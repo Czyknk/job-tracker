@@ -4,8 +4,10 @@
 #   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db minio
 #
 # PostgreSQL (5432) and the storage (9000, console 9001) are open to this computer only, for the backend started with
-# ./mvnw spring-boot:run or from the IDE. The full stack in Docker (up -d --build) serves the app on port 8082, next to
-# the everyday app on 8081.
+# ./mvnw spring-boot:run or from the IDE. The full stack in Docker, built from this source, serves the app on port
+# 8082, next to the everyday app on 8081:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.build.yml -f docker-compose.dev.yml up -d --build
 name: job-tracker
 
 services:

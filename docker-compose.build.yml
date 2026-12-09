@@ -1,0 +1,22 @@
+# Builds the app from this folder's source instead of using the released images (docker-compose.yml), e.g. to run a
+# version that has no release, or your own changes:
+#   docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
+# The images get the project's local names (job-tracker-app-app, job-tracker-app-web; job-tracker-app and
+# job-tracker-web for the development project), so a build never takes the place of a released image, and the
+# development setup and the everyday folder do not overwrite each other's builds.
+services:
+  app:
+    image: !reset null
+    build:
+      context: ./backend
+      args:
+        JAVA_VERSION: ${JAVA_VERSION:-25}
+
+  web:
+    image: !reset null
+    build:
+      context: ./frontend
+      # Shown in Settings; the job-tracker command sets them from git
+      args:
+        APP_VERSION: ${APP_VERSION:-}
+        APP_DATE: ${APP_DATE:-}
