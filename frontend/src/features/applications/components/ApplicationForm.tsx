@@ -60,6 +60,18 @@ const FIELDS = [
 
 const NO_FIELD_ERRORS: Record<string, string> = {}
 
+/**
+ * A ref for the currency field: the browser refuses what the backend would ([A-Z]{3} after the form uppercases it),
+ * with a message saying what is expected; a new callback every render keeps it in step with the value (as refuseBlank).
+ */
+function checkCurrency(value: string) {
+  const code = value.trim()
+  const message = code === '' || /^[A-Za-z]{3}$/.test(code) ? '' : 'Enter a 3-letter currency code, e.g. PLN.'
+  return (input: HTMLInputElement | null) => {
+    input?.setCustomValidity(message)
+  }
+}
+
 function toAmount(value: string): number | null {
   return value === '' ? null : Number(value)
 }
@@ -394,6 +406,7 @@ export function ApplicationForm({
           <FormField label="Currency" error={errorOf('salary.currency')}>
             {(aria) => (
               <input
+                ref={checkCurrency(currency)}
                 value={currency}
                 onChange={(event) => {
                   setCurrency(event.target.value)
