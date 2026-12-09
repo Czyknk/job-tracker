@@ -49,19 +49,23 @@ export function DocumentUploadForm({
     <form className="application-form" onSubmit={handleSubmit}>
       {error && <p className="form-error" role="alert">{error}</p>}
 
-      <label>
-        File
-        <input
-          type="file"
-          required
-          onChange={handleFileChange}
-          aria-describedby="upload-file-limit"
-          aria-invalid={fileError ? true : undefined}
-        />
+      {/* The limit and the message stay out of the label, so they describe the field rather than name it
+          (the layout of FormField, which has no alert: this message comes on choosing a file, not on saving) */}
+      <div className="form-field">
+        <label>
+          File
+          <input
+            type="file"
+            required
+            onChange={handleFileChange}
+            aria-describedby="upload-file-limit"
+            aria-invalid={fileError ? true : undefined}
+          />
+        </label>
         {fileError
           ? <span id="upload-file-limit" className="field-error" role="alert">{fileError}</span>
           : <span id="upload-file-limit" className="field-hint">Up to {MAX_UPLOAD_MB} MB</span>}
-      </label>
+      </div>
 
       <div className="form-grid">
         <label>
