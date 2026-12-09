@@ -6,6 +6,7 @@ import { renderApp } from '../../../test/renderApp'
 
 // The company form with the server's validation through the whole app. The demo API does not validate like the
 // backend, so the 400 is the backend's (GlobalExceptionHandler): a generic detail and the messages per field.
+// The browser refuses a blank name before sending it, so these tests type a name and the server refuses it anyway.
 
 function validationProblem(errors: Record<string, string>) {
   return HttpResponse.json(
@@ -24,7 +25,7 @@ describe('the server refusing the company form', () => {
   it('shows the message at its field, marks the field, and keeps what was typed', async () => {
     overrideHandlers(http.post('/api/companies', () => validationProblem({ name: 'Company name cannot be blank' })))
     const { user } = await openNewCompanyForm()
-    await user.type(screen.getByLabelText('Name'), '   ')
+    await user.type(screen.getByLabelText('Name'), 'Acme')
     await user.type(screen.getByLabelText('Industry'), 'Fintech')
     await user.click(screen.getByRole('button', { name: 'Save company' }))
 
@@ -73,7 +74,7 @@ describe('the server refusing the company form', () => {
       website: 'must be a valid URL',
     })))
     const { user } = await openNewCompanyForm()
-    await user.type(screen.getByLabelText('Name'), ' ')
+    await user.type(screen.getByLabelText('Name'), 'Acme')
     await user.click(screen.getByRole('button', { name: 'Save company' }))
     await screen.findByText('Company name cannot be blank')
 
@@ -94,7 +95,7 @@ describe('the server refusing the company form', () => {
       website: 'must be a valid URL',
     })))
     const { user } = await openNewCompanyForm()
-    await user.type(screen.getByLabelText('Name'), ' ')
+    await user.type(screen.getByLabelText('Name'), 'Acme')
     await user.click(screen.getByRole('button', { name: 'Save company' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Some fields need correcting.')
 
@@ -111,7 +112,7 @@ describe('the server refusing the company form', () => {
     })))
     const { user } = await openNewCompanyForm()
     const name = screen.getByRole('textbox', { name: 'Name' })
-    await user.type(name, ' ')
+    await user.type(name, 'Acme')
     await user.click(screen.getByRole('button', { name: 'Save company' }))
     await screen.findByText('Company name cannot be blank')
 
@@ -126,11 +127,11 @@ describe('the server refusing the company form', () => {
     overrideHandlers(http.post('/api/companies', () => validationProblem({ name: 'Company name cannot be blank' })))
     const { user } = await openNewCompanyForm()
     const name = screen.getByRole('textbox', { name: 'Name' })
-    await user.type(name, ' ')
+    await user.type(name, 'Acme')
     await user.click(screen.getByRole('button', { name: 'Save company' }))
     await screen.findByText('Company name cannot be blank')
 
-    await user.type(name, ' ')
+    await user.type(name, 'Acme')
     expect(screen.queryByText('Company name cannot be blank')).not.toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Save company' }))
@@ -151,7 +152,7 @@ describe('the server refusing the company form', () => {
     }))
     const { user } = await openNewCompanyForm()
     const name = screen.getByRole('textbox', { name: 'Name' })
-    await user.type(name, ' ')
+    await user.type(name, 'Acme')
     await user.click(screen.getByRole('button', { name: 'Save company' }))
     await screen.findByText('Company name cannot be blank')
 
@@ -176,7 +177,7 @@ describe('the server refusing the company form', () => {
       : undefined)))
     const { user } = await openNewCompanyForm()
     const name = screen.getByRole('textbox', { name: 'Name' })
-    await user.type(name, ' ')
+    await user.type(name, 'Acme')
     await user.click(screen.getByRole('button', { name: 'Save company' }))
     await screen.findByText('Company name cannot be blank')
 
@@ -187,5 +188,26 @@ describe('the server refusing the company form', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Fixed Name Corp' })).toBeInTheDocument()
     expect(countRequests('POST', '/api/companies')).toBe(2)
+  })
+})
+
+describe('a name of only spaces', () => {
+  it('is refused by the browser, like an empty one, before anything is sent', async () => {
+    const { user } = await openNewCompanyForm()
+    const name = screen.getByRole<HTMLInputElement>('textbox', { name: 'Name' })
+    await user.type(name, '   ')
+    await user.click(screen.getByRole('button', { name: 'Save company' }))
+
+    expect(name).toBeInvalid()
+    expect(name.validationMessage).toBe('Enter more than spaces.')
+    expect(countRequests('POST', '/api/companies')).toBe(0)
+
+    // An empty name keeps the browser's own message for a required field
+    await user.clear(name)
+    expect(name).toBeInvalid()
+    expect(name.validationMessage).not.toBe('Enter more than spaces.')
+
+    await user.type(name, 'Acme')
+    expect(name).toBeValid()
   })
 })

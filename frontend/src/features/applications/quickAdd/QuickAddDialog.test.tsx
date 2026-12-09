@@ -67,6 +67,19 @@ describe('quick add', () => {
     expect(countRequests('GET', '/api/applications/duplicates')).toBe(1)
   })
 
+  it('refuses a position of only spaces before anything is sent', async () => {
+    const { user, dialog } = await openQuickAdd()
+    await user.type(within(dialog).getByRole('combobox', { name: 'Company' }), 'Blank Position Corp')
+    const position = within(dialog).getByLabelText<HTMLInputElement>('Position')
+    await user.type(position, '  ')
+    await user.click(within(dialog).getByRole('button', { name: 'Add application' }))
+
+    expect(position).toBeInvalid()
+    expect(position.validationMessage).toBe('Enter more than spaces.')
+    expect(countRequests('POST', '/api/applications')).toBe(0)
+    expect(screen.getByRole('dialog', { name: 'New application' })).toBeInTheDocument()
+  })
+
   it('closes on Cancel without adding anything', async () => {
     const { user, dialog } = await openQuickAdd()
     await user.type(within(dialog).getByLabelText('Position'), 'Never saved')

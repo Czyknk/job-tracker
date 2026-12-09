@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { problemMessage } from '../../../shared/api/http'
 import { statusLabel } from '../../../shared/status/status'
+import { refuseBlank } from '../../../shared/ui/refuseBlank'
 import { useToast } from '../../../shared/ui/useToast'
 import { useAuth } from '../../auth/useAuth'
 import { CompanyCombobox, type CompanyChoice } from '../../companies/components/CompanyCombobox'
@@ -126,6 +127,7 @@ export function QuickAddDialog({ onClose }: { onClose: (restoreFocus: boolean) =
         <label>
           Position
           <input
+            ref={refuseBlank(position)}
             value={position}
             onChange={(event) => setPosition(event.target.value)}
             required

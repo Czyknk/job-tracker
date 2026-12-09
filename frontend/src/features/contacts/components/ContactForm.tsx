@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { FormError, FormField } from '../../../shared/ui/FormField'
+import { refuseBlank } from '../../../shared/ui/refuseBlank'
 import { useFieldErrors } from '../../../shared/ui/useFieldErrors'
 import type { CompanyResponse } from '../../companies/companyTypes'
 import type { ContactRequest, ContactResponse } from '../contactTypes'
@@ -87,6 +88,7 @@ export function ContactForm({
         <FormField label="First name" error={errorOf('firstName')}>
           {(aria) => (
             <input
+              ref={refuseBlank(firstName)}
               required
               maxLength={100}
               value={firstName}
