@@ -17,8 +17,12 @@ cmd_start() {
     [[ -f $REPO_ROOT/.env ]] ||
         fail "There is no .env file in $REPO_ROOT. Copy .env.example to .env, fill in your account and passwords, and start again."
     ensure_docker
-    set_app_version
-    say 'Starting the app (the first time it is built, which takes a few minutes)...'
+    use_checked_out_version
+    if [[ -n $APP_RELEASE ]]; then
+        say "Starting Job Tracker $APP_RELEASE (the first time it is downloaded, which takes a minute)..."
+    else
+        say 'Starting the app (the first time it is built, which takes a few minutes)...'
+    fi
     # --wait returns once every service reports healthy, so the app answers when the browser opens
     if ! compose up -d --wait; then
         problem 'Job Tracker did not start. The last lines of its log:'
@@ -131,7 +135,7 @@ cmd_update() {
         fi
     fi
 
-    set_app_version
+    use_checked_out_version
     say 'Building and starting the new version (a few minutes)...'
     compose up -d --build --wait ||
         fail 'The new version did not start. To go back to the previous version and its data: ./job-tracker rollback'
@@ -165,7 +169,7 @@ cmd_rollback() {
     ensure_docker
     say "Going back to version $previous..."
     git -C "$REPO_ROOT" reset --hard --quiet "$commit"
-    set_app_version
+    use_checked_out_version
     say 'Building the previous version (a few minutes)...'
     compose build
     restore_backup "$backup"

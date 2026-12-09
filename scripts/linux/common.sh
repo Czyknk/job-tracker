@@ -70,11 +70,23 @@ dotenv_value() {
     printf '%s' "${value:-$default}"
 }
 
-# The version the app shows in Settings: the current commit and its date, for the frontend build
-set_app_version() {
-    APP_VERSION=$(git -C "$REPO_ROOT" rev-parse --short HEAD 2> /dev/null || true)
-    APP_DATE=$(git -C "$REPO_ROOT" log -1 --format=%cs 2> /dev/null || true)
-    export APP_VERSION APP_DATE
+# The version this folder has checked out decides how the app runs. A release tag (v0.1.0) runs that release's
+# published images (APP_IMAGE_TAG for docker-compose.yml); any other commit, e.g. one from before releases or your
+# own, is built from this folder (docker-compose.build.yml), with the commit and its date shown in Settings.
+# APP_RELEASE is the tag, empty when building. Call it again after checking out another version.
+use_checked_out_version() {
+    APP_RELEASE=$(git -C "$REPO_ROOT" describe --tags --exact-match --match 'v[0-9]*' HEAD 2> /dev/null || true)
+    if [[ -n $APP_RELEASE ]]; then
+        export APP_IMAGE_TAG=${APP_RELEASE#v}
+        unset COMPOSE_FILE APP_VERSION APP_DATE
+    else
+        unset APP_IMAGE_TAG
+        # Relative to the repository folder, where compose() runs
+        export COMPOSE_FILE=docker-compose.yml:docker-compose.build.yml
+        APP_VERSION=$(git -C "$REPO_ROOT" rev-parse --short HEAD 2> /dev/null || true)
+        APP_DATE=$(git -C "$REPO_ROOT" log -1 --format=%cs 2> /dev/null || true)
+        export APP_VERSION APP_DATE
+    fi
 }
 
 # The address other devices in the network use (the source address of the default route); empty without a network.
@@ -219,6 +231,6 @@ restore_backup() {
     compose exec -T minio sh -c "mc alias set backup http://localhost:9000 \$MINIO_ROOT_USER \$MINIO_ROOT_PASSWORD > /dev/null && mc mb --ignore-existing backup/$bucket > /dev/null && mc mirror --quiet --overwrite --remove /tmp/files backup/$bucket && rm -rf /tmp/files"
 
     say 'Starting the app...'
-    set_app_version
+    use_checked_out_version
     compose up -d --wait
 }
