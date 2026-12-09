@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { problemMessage } from '../../../shared/api/http'
+import { fieldErrors, problemMessage } from '../../../shared/api/http'
 import { PageHeader } from '../../../shared/layout/PageHeader'
 import { useAuth } from '../../auth/useAuth'
 import { listCompanies } from '../../companies/companyApi'
@@ -26,6 +26,7 @@ export function ContactFormPage() {
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
+  const [fieldMessages, setFieldMessages] = useState<Record<string, string>>({})
 
   useEffect(() => {
     if (!accessToken || invalidId) return
@@ -58,6 +59,7 @@ export function ContactFormPage() {
     if (!accessToken) return
     setSubmitting(true)
     setError('')
+    setFieldMessages({})
 
     try {
       const saved = isEdit
@@ -65,7 +67,12 @@ export function ContactFormPage() {
         : await createContact(request, accessToken)
       navigate(returnTo ?? `/contacts/${saved.id}`)
     } catch (requestError) {
-      setError(problemMessage(requestError, 'Unable to save the contact.'))
+      const fields = fieldErrors(requestError)
+      setFieldMessages(fields)
+      // The validation problem's own detail ("Request validation failed") says nothing the fields do not
+      setError(Object.keys(fields).length > 0
+        ? 'Some fields need correcting.'
+        : problemMessage(requestError, 'Unable to save the contact.'))
     } finally {
       setSubmitting(false)
     }
@@ -104,6 +111,7 @@ export function ContactFormPage() {
               presetCompanyId={presetCompanyId}
               submitting={submitting}
               error={error}
+              fieldErrors={fieldMessages}
               onSubmit={handleSubmit}
               onCancel={() => navigate(returnTo ?? (isEdit ? `/contacts/${numericContactId}` : '/contacts'))}
               readOnly={false}
