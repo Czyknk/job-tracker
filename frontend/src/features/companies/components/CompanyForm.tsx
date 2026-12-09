@@ -33,7 +33,7 @@ export function CompanyForm({
   const [industry, setIndustry] = useState(company?.industry ?? '')
   const [website, setWebsite] = useState(company?.website ?? '')
   const [notes, setNotes] = useState(company?.notes ?? '')
-  const { errorOf, others } = useFieldErrors(fieldErrors, FIELDS)
+  const { errorOf, others, clear } = useFieldErrors(fieldErrors, FIELDS)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -54,7 +54,10 @@ export function CompanyForm({
         {(aria) => (
           <input
             value={name}
-            onChange={(event) => setName(event.target.value)}
+            onChange={(event) => {
+              setName(event.target.value)
+              clear('name')
+            }}
             required
             maxLength={255}
             disabled={readOnly}
@@ -67,7 +70,10 @@ export function CompanyForm({
         {(aria) => (
           <input
             value={industry}
-            onChange={(event) => setIndustry(event.target.value)}
+            onChange={(event) => {
+              setIndustry(event.target.value)
+              clear('industry')
+            }}
             maxLength={255}
             disabled={readOnly}
             {...aria}
@@ -80,7 +86,10 @@ export function CompanyForm({
           <input
             type="url"
             value={website}
-            onChange={(event) => setWebsite(event.target.value)}
+            onChange={(event) => {
+              setWebsite(event.target.value)
+              clear('website')
+            }}
             maxLength={500}
             placeholder="https://example.com"
             disabled={readOnly}
@@ -93,7 +102,10 @@ export function CompanyForm({
         {(aria) => (
           <textarea
             value={notes}
-            onChange={(event) => setNotes(event.target.value)}
+            onChange={(event) => {
+              setNotes(event.target.value)
+              clear('notes')
+            }}
             rows={5}
             disabled={readOnly}
             {...aria}
