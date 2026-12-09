@@ -228,11 +228,19 @@ function Get-RunningServices {
     return @($services | Where-Object { $_ })
 }
 
-# Where backups go: -Destination, else BACKUP_DIR from .env, else Documents\Job Tracker backups
+# An absolute path, relative to the current folder or to $Base. Invoke-Compose runs in the repository folder, so a
+# relative path would mean one folder to New-Item and Test-Path here and another to docker compose cp. The path may not
+# exist yet, which Resolve-Path would refuse.
+function Get-AbsolutePath([string] $Path, [string] $Base = $PWD.ProviderPath) {
+    return [IO.Path]::GetFullPath([IO.Path]::Combine($Base, $Path))
+}
+
+# Where backups go, as an absolute path: -Destination (relative to the current folder), else BACKUP_DIR from .env
+# (relative to the repository folder, as for Docker Compose), else Documents\Job Tracker backups
 function Get-BackupRoot([string] $Destination) {
-    if ($Destination) { return $Destination }
+    if ($Destination) { return Get-AbsolutePath $Destination }
     $configured = Get-DotEnvValue 'BACKUP_DIR' ''
-    if ($configured) { return $configured }
+    if ($configured) { return Get-AbsolutePath $configured $RepoRoot }
     return Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Job Tracker backups'
 }
 
