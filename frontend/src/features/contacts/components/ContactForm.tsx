@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from 'react'
+import { FormError, FormField } from '../../../shared/ui/FormField'
+import { useFieldErrors } from '../../../shared/ui/useFieldErrors'
 import type { CompanyResponse } from '../../companies/companyTypes'
 import type { ContactRequest, ContactResponse } from '../contactTypes'
 
@@ -9,10 +11,17 @@ interface ContactFormProps {
   presetCompanyId?: number
   submitting: boolean
   error: string
+  /** Messages of single fields from the server's validation (field → message), shown at their fields. */
+  fieldErrors?: Record<string, string>
   onSubmit: (request: ContactRequest) => Promise<void>
   onCancel: () => void
   readOnly: boolean
 }
+
+/** The fields of the form, as the request names them (the keys of the server's field errors). */
+const FIELDS = ['companyId', 'firstName', 'lastName', 'position', 'email', 'phone', 'linkedinUrl', 'notes'] as const
+
+const NO_FIELD_ERRORS: Record<string, string> = {}
 
 export function ContactForm({
   contact,
@@ -20,6 +29,7 @@ export function ContactForm({
   presetCompanyId,
   submitting,
   error,
+  fieldErrors = NO_FIELD_ERRORS,
   onSubmit,
   onCancel,
   readOnly,
@@ -34,6 +44,7 @@ export function ContactForm({
   const [phone, setPhone] = useState(contact?.phone ?? '')
   const [linkedinUrl, setLinkedinUrl] = useState(contact?.linkedinUrl ?? '')
   const [notes, setNotes] = useState(contact?.notes ?? '')
+  const { errorOf, others, clear } = useFieldErrors(fieldErrors, FIELDS)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -51,96 +62,136 @@ export function ContactForm({
 
   return (
     <form className="application-form" onSubmit={handleSubmit}>
-      {error && <p className="form-error" role="alert">{error}</p>}
+      <FormError message={error} others={others} />
 
       <div className="form-grid">
-        <label>
-          Company
-          <select
-            value={companyId}
-            onChange={(event) => setCompanyId(Number(event.target.value))}
-            required
-            disabled={readOnly}
-          >
-            {companies.map((company) => (
-              <option key={company.id} value={company.id}>{company.name}</option>
-            ))}
-          </select>
-        </label>
+        <FormField label="Company" error={errorOf('companyId')}>
+          {(aria) => (
+            <select
+              value={companyId}
+              onChange={(event) => {
+                setCompanyId(Number(event.target.value))
+                clear('companyId')
+              }}
+              required
+              disabled={readOnly}
+              {...aria}
+            >
+              {companies.map((company) => (
+                <option key={company.id} value={company.id}>{company.name}</option>
+              ))}
+            </select>
+          )}
+        </FormField>
 
-        <label>
-          First name
-          <input
-            value={firstName}
-            onChange={(event) => setFirstName(event.target.value)}
-            required
-            maxLength={100}
-            disabled={readOnly}
-          />
-        </label>
+        <FormField label="First name" error={errorOf('firstName')}>
+          {(aria) => (
+            <input
+              required
+              maxLength={100}
+              value={firstName}
+              onChange={(event) => {
+                setFirstName(event.target.value)
+                clear('firstName')
+              }}
+              disabled={readOnly}
+              {...aria}
+            />
+          )}
+        </FormField>
 
-        <label>
-          Last name
-          <input
-            value={lastName}
-            onChange={(event) => setLastName(event.target.value)}
-            maxLength={100}
-            disabled={readOnly}
-          />
-        </label>
+        <FormField label="Last name" error={errorOf('lastName')}>
+          {(aria) => (
+            <input
+              maxLength={100}
+              value={lastName}
+              onChange={(event) => {
+                setLastName(event.target.value)
+                clear('lastName')
+              }}
+              disabled={readOnly}
+              {...aria}
+            />
+          )}
+        </FormField>
 
-        <label>
-          Position
-          <input
-            value={position}
-            onChange={(event) => setPosition(event.target.value)}
-            maxLength={255}
-            disabled={readOnly}
-          />
-        </label>
+        <FormField label="Position" error={errorOf('position')}>
+          {(aria) => (
+            <input
+              maxLength={255}
+              value={position}
+              onChange={(event) => {
+                setPosition(event.target.value)
+                clear('position')
+              }}
+              disabled={readOnly}
+              {...aria}
+            />
+          )}
+        </FormField>
 
-        <label>
-          Email
-          <input
-            type="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            maxLength={255}
-            disabled={readOnly}
-          />
-        </label>
+        <FormField label="Email" error={errorOf('email')}>
+          {(aria) => (
+            <input
+              type="email"
+              maxLength={255}
+              value={email}
+              onChange={(event) => {
+                setEmail(event.target.value)
+                clear('email')
+              }}
+              disabled={readOnly}
+              {...aria}
+            />
+          )}
+        </FormField>
 
-        <label>
-          Phone
-          <input
-            value={phone}
-            onChange={(event) => setPhone(event.target.value)}
-            maxLength={50}
-            disabled={readOnly}
-          />
-        </label>
+        <FormField label="Phone" error={errorOf('phone')}>
+          {(aria) => (
+            <input
+              maxLength={50}
+              value={phone}
+              onChange={(event) => {
+                setPhone(event.target.value)
+                clear('phone')
+              }}
+              disabled={readOnly}
+              {...aria}
+            />
+          )}
+        </FormField>
 
-        <label>
-          LinkedIn URL
-          <input
-            type="url"
-            value={linkedinUrl}
-            onChange={(event) => setLinkedinUrl(event.target.value)}
-            maxLength={500}
-            disabled={readOnly}
-          />
-        </label>
+        <FormField label="LinkedIn URL" error={errorOf('linkedinUrl')}>
+          {(aria) => (
+            <input
+              type="url"
+              maxLength={500}
+              value={linkedinUrl}
+              onChange={(event) => {
+                setLinkedinUrl(event.target.value)
+                clear('linkedinUrl')
+              }}
+              disabled={readOnly}
+              {...aria}
+            />
+          )}
+        </FormField>
       </div>
 
-      <label>
-        Notes
-        <textarea
-          value={notes}
-          onChange={(event) => setNotes(event.target.value)}
-          rows={5}
-          disabled={readOnly}
-        />
-      </label>
+      <FormField label="Notes" error={errorOf('notes')}>
+        {(aria) => (
+          <textarea
+            value={notes}
+            onChange={(event) => {
+              setNotes(event.target.value)
+              clear('notes')
+            }}
+            rows={5}
+            disabled={readOnly}
+            {...aria}
+          />
+        )}
+      </FormField>
 
       <div className="form-actions">
         <button type="button" className="button-secondary" onClick={onCancel}>

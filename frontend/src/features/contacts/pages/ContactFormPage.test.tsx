@@ -1,5 +1,7 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
+import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
+import { overrideHandlers } from '../../../test/demoApi'
 import { addApplication, inDays } from '../../../test/demoData'
 import { renderApp } from '../../../test/renderApp'
 
@@ -38,6 +40,46 @@ describe('adding a contact from an application', () => {
     await screen.findByRole('heading', { level: 1, name: 'Add contact' })
     await user.click(await screen.findByRole('button', { name: 'Back' }))
     expect(url()).toBe('/companies/1')
+  })
+})
+
+describe('the server refusing the contact form', () => {
+  // The backend's 400 (GlobalExceptionHandler); the demo API does not validate like it
+  function validationProblem(errors: Record<string, string>) {
+    return HttpResponse.json(
+      { status: 400, title: 'Validation failed', detail: 'Request validation failed', errors },
+      { status: 400 },
+    )
+  }
+
+  it('shows the messages at their fields, and drops one when its field is edited', async () => {
+    overrideHandlers(http.post('/api/contacts', () => validationProblem({
+      email: 'must be a well-formed email address',
+      phone: 'size must be between 0 and 50',
+    })))
+    const { user } = await renderApp({ at: '/contacts/new?company=1' })
+    await fillAndSave(user, 'Anna')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Some fields need correcting.')
+    const email = screen.getByRole('textbox', { name: 'Email' })
+    expect(email).toBeInvalid()
+    expect(email).toHaveAccessibleDescription('must be a well-formed email address')
+    expect(screen.getByRole('textbox', { name: 'Phone' })).toHaveAccessibleDescription('size must be between 0 and 50')
+    expect(screen.getByRole('textbox', { name: 'First name' })).toBeValid()
+
+    await user.type(email, 'anna@example.com')
+    expect(email).toBeValid()
+    expect(screen.getByRole('textbox', { name: 'Phone' })).toBeInvalid()
+  })
+
+  it('marks the company when the server refuses it', async () => {
+    overrideHandlers(http.post('/api/contacts', () => validationProblem({ companyId: 'must not be null' })))
+    const { user } = await renderApp({ at: '/contacts/new?company=1' })
+    await fillAndSave(user, 'Anna')
+
+    const company = await screen.findByRole('combobox', { name: 'Company' })
+    await waitFor(() => expect(company).toHaveAccessibleDescription('must not be null'))
+    expect(company).toBeInvalid()
   })
 })
 
