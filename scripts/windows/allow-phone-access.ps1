@@ -1,5 +1,6 @@
-# Lets devices in your home network (a phone on the same Wi-Fi) open Job Tracker: a Windows Firewall rule that allows
-# incoming connections to port 8081, for private networks only (home), never public ones (cafes, airports).
+# Lets other devices in your home network (a phone, a tablet, another computer) open Job Tracker: a Windows Firewall
+# rule that allows incoming connections to port 8081, for private networks only (home), never public ones (cafes,
+# airports).
 # Run it once; it asks for administrator rights:
 #   powershell -ExecutionPolicy Bypass -File scripts\windows\allow-phone-access.ps1
 # To remove the rule again:
@@ -38,7 +39,7 @@ try {
         }
         $lan = Get-LanAddress
         if ($lan) {
-            Write-Step "On your phone (same Wi-Fi), while Job Tracker runs: http://${lan}:$AppPort"
+            Write-Step "On other devices in the same network, while Job Tracker runs: http://${lan}:$AppPort"
         }
     }
 } catch {

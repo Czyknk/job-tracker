@@ -31,7 +31,7 @@ try {
     Write-Host "  Job Tracker is running: $url" -ForegroundColor Green
     $lan = Get-LanAddress
     if ($lan) {
-        Write-Step "On your phone (same Wi-Fi): http://${lan}:$AppPort"
+        Write-Step "On other devices in the same network: http://${lan}:$AppPort"
     }
     if (-not $NoBrowser) {
         Start-Process $url

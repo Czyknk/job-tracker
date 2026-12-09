@@ -29,9 +29,9 @@ cmd_start() {
     local url="http://localhost:$APP_PORT" lan
     printf '\n'
     success "Job Tracker is running: $url"
-    lan=$(phone_address)
+    lan=$(address_for_other_devices)
     if [[ -n $lan ]]; then
-        say "On your phone (same Wi-Fi): http://$lan:$APP_PORT"
+        say "On other devices in the same network: http://$lan:$APP_PORT"
     elif [[ -n $(app_bind) ]]; then
         say "Only this computer can open it (APP_BIND=$(app_bind) in .env)."
     fi
@@ -275,13 +275,13 @@ cmd_setup() {
         say '  sudo usermod -aG docker $USER'
     fi
     local lan
-    lan=$(phone_address)
+    lan=$(address_for_other_devices)
     printf '\n'
     if [[ -z $lan && -n $(app_bind) ]]; then
-        say "Phones cannot open it: APP_BIND=$(app_bind) in .env keeps it to this computer."
+        say "Other devices cannot open it: APP_BIND=$(app_bind) in .env keeps it to this computer."
     else
         lan=${lan:-<this computer\'s IP address>}
-        say "On your phone (same Wi-Fi), while Job Tracker runs: http://$lan:$APP_PORT"
+        say "On other devices in the same network, while Job Tracker runs: http://$lan:$APP_PORT"
         say 'Docker opens the port past firewalls such as ufw; APP_BIND=127.0.0.1 in .env keeps it to this computer.'
     fi
     printf '\n'
