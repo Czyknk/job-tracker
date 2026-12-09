@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react'
+import { useId, useState, type ChangeEvent, type FormEvent } from 'react'
 import { DOCUMENT_TYPE_LABELS, optionsOf } from '../../../shared/labels'
 import { FormError } from '../../../shared/ui/FormField'
 import { formatFileSize, MAX_UPLOAD_MB } from '../documentFormat'
@@ -26,6 +26,7 @@ export function DocumentUploadForm({
   const [name, setName] = useState('')
   const [type, setType] = useState<DocumentType>('CV')
   const [fileError, setFileError] = useState('')
+  const fileNoteId = useId()
 
   // A file over the limit is refused here, before it is sent: the server would refuse it only after the upload
   function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
@@ -59,13 +60,13 @@ export function DocumentUploadForm({
             type="file"
             required
             onChange={handleFileChange}
-            aria-describedby="upload-file-limit"
+            aria-describedby={fileNoteId}
             aria-invalid={fileError ? true : undefined}
           />
         </label>
         {fileError
-          ? <span id="upload-file-limit" className="field-error" role="alert">{fileError}</span>
-          : <span id="upload-file-limit" className="field-hint">Up to {MAX_UPLOAD_MB} MB</span>}
+          ? <span id={fileNoteId} className="field-error" role="alert">{fileError}</span>
+          : <span id={fileNoteId} className="field-hint">Up to {MAX_UPLOAD_MB} MB</span>}
       </div>
 
       <div className="form-grid">
