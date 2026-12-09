@@ -10,6 +10,7 @@ import {
   WORK_MODE_LABELS,
 } from '../../../shared/labels'
 import { FormError, FormField } from '../../../shared/ui/FormField'
+import { refuseBlank } from '../../../shared/ui/refuseBlank'
 import { useFieldErrors } from '../../../shared/ui/useFieldErrors'
 import { CompanyCombobox, type CompanyChoice } from '../../companies/components/CompanyCombobox'
 import type {
@@ -186,6 +187,7 @@ export function ApplicationForm({
           <FormField label="Position" error={errorOf('position')}>
             {(aria) => (
               <input
+                ref={refuseBlank(position)}
                 value={position}
                 onChange={(event) => {
                   setPosition(event.target.value)

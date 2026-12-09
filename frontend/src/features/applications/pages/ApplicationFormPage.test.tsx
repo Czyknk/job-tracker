@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { DEMO_ACCESS_TOKEN } from '../../../demo/http'
 import { apiFetch } from '../../../shared/api/http'
-import { overrideHandlers } from '../../../test/demoApi'
+import { countRequests, overrideHandlers } from '../../../test/demoApi'
 import { addApplication } from '../../../test/demoData'
 import { renderApp } from '../../../test/renderApp'
 
@@ -134,5 +134,18 @@ describe('editing an application', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('The application cannot be sent before it was found')
     expect(screen.queryByRole('button', { name: 'Reload' })).not.toBeInTheDocument()
     expect(positionInput).toHaveValue('Business rule changed')
+  })
+})
+
+describe('a position of only spaces', () => {
+  it('is refused by the browser before anything is sent', async () => {
+    const { user, created, positionInput } = await openEditForm('Soon blank')
+    await user.clear(positionInput)
+    await user.type(positionInput, '  ')
+    await user.click(screen.getByRole('button', { name: 'Save application' }))
+
+    expect(positionInput).toBeInvalid()
+    expect((positionInput as HTMLInputElement).validationMessage).toBe('Enter more than spaces.')
+    expect(countRequests('PUT', `/api/applications/${created.id}`)).toBe(0)
   })
 })

@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
-import { overrideHandlers } from '../../../test/demoApi'
+import { countRequests, overrideHandlers } from '../../../test/demoApi'
 import { addApplication, inDays } from '../../../test/demoData'
 import { renderApp } from '../../../test/renderApp'
 
@@ -105,5 +105,17 @@ describe('a returnTo outside the app', () => {
     await screen.findByRole('heading', { level: 1, name: 'Add contact' })
     await user.click(await screen.findByRole('button', { name: 'Back' }))
     expect(url()).toBe('/contacts')
+  })
+})
+
+describe('a first name of only spaces', () => {
+  it('is refused by the browser before anything is sent', async () => {
+    const { user } = await renderApp({ at: '/contacts/new?company=1' })
+    await fillAndSave(user, '  ')
+
+    const firstName = screen.getByRole<HTMLInputElement>('textbox', { name: 'First name' })
+    expect(firstName).toBeInvalid()
+    expect(firstName.validationMessage).toBe('Enter more than spaces.')
+    expect(countRequests('POST', '/api/contacts')).toBe(0)
   })
 })

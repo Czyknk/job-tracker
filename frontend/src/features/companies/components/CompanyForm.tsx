@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { FormError, FormField } from '../../../shared/ui/FormField'
+import { refuseBlank } from '../../../shared/ui/refuseBlank'
 import { useFieldErrors } from '../../../shared/ui/useFieldErrors'
 import type { CompanyRequest, CompanyResponse } from '../companyTypes'
 import styles from './CompanyForm.module.css'
@@ -53,6 +54,7 @@ export function CompanyForm({
       <FormField label="Name" error={errorOf('name')}>
         {(aria) => (
           <input
+            ref={refuseBlank(name)}
             value={name}
             onChange={(event) => {
               setName(event.target.value)
