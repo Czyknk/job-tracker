@@ -149,3 +149,22 @@ describe('a position of only spaces', () => {
     expect(countRequests('PUT', `/api/applications/${created.id}`)).toBe(0)
   })
 })
+
+describe('the salary currency', () => {
+  it('is refused by the browser unless it is a 3-letter code, before anything is sent', async () => {
+    const { user, created } = await openEditForm('Currency check')
+    const currency = screen.getByRole<HTMLInputElement>('textbox', { name: 'Currency' })
+    await user.type(currency, 'pl')
+    await user.click(screen.getByRole('button', { name: 'Save application' }))
+
+    expect(currency).toBeInvalid()
+    expect(currency.validationMessage).toBe('Enter a 3-letter currency code, e.g. PLN.')
+    expect(countRequests('PUT', `/api/applications/${created.id}`)).toBe(0)
+
+    // Lower case is fine (the form sends it in upper case), and so is no currency at all
+    await user.type(currency, 'n')
+    expect(currency).toBeValid()
+    await user.clear(currency)
+    expect(currency).toBeValid()
+  })
+})
