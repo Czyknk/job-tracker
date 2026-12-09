@@ -179,8 +179,10 @@ If the new version does not work, `rollback` goes back to the previous version *
 update. Anything entered since is lost, so it asks first. A previous release is downloaded again; a version from before
 releases is built from source, which takes a few minutes.
 
-A folder set up before releases existed still runs its old `update` once: it gets the newest `main` and starts the
-newest release's images. Every update after that follows releases.
+A folder set up before releases existed still runs its old `update` once: it gets the newest `main`, but not the
+releases, so until then the app is built from source. Run `update` a second time, which finds the release and says the
+folder is up to date, then `start`: from then on the app runs from the release's images, and every update follows
+releases.
 
 ### Without the command
 
