@@ -2,9 +2,9 @@
 
 [Back to the README](../README.md)
 
-This sets Job Tracker up as an app on your own computer, Linux or Windows. You start it from a shortcut and it opens in
-the browser. A phone on the same Wi-Fi can use it too, and your data is backed up every day. Everything runs in Docker on
-your computer; nothing goes to the internet.
+This sets Job Tracker up as an app on your own computer, Linux or Windows. You start it from a shortcut, and it opens in
+the browser. Other devices on the same network, such as a phone, a tablet or another computer, can use it too, and your
+data is backed up every day. Everything runs in Docker on your computer; nothing goes to the internet.
 
 The app you use and the code you develop live in **two folders**. The everyday folder only follows the `main` branch and
 is updated with one command; you never edit it. That keeps unfinished changes and test data away from your real data.
@@ -69,7 +69,7 @@ is updated with one command; you never edit it. That keeps unfinished changes an
    | --- | --- | --- |
    | Shortcuts | **Job Tracker** in the app menu; right-click it for Manage, Stop, Back up now and Update | **Job Tracker** on the desktop and in the Start menu; **Job Tracker - manage** (the menu of commands) in the Start menu |
    | Daily backup at 20:00 | a systemd user timer | Task Scheduler |
-   | Phone access | nothing to add; see [On your phone](#on-your-phone-same-wi-fi) | asks whether to add a firewall rule for home (private) networks |
+   | Access from other devices | nothing to add; see [On other devices](#on-other-devices-same-network) | asks whether to add a firewall rule for home (private) networks |
 
    A backup missed while the computer was off runs the next time it is on. Running setup again is safe.
 
@@ -83,7 +83,7 @@ Without a command, it shows a menu of these:
 
 | Command | What it does |
 | --- | --- |
-| `start` | starts Docker if needed, then the app, opens it in the browser and shows the address for your phone |
+| `start` | starts Docker if needed, then the app, opens it in the browser and shows the address for other devices |
 | `stop` | stops the app; the data is kept |
 | `backup` | backs up the data now |
 | `update` | backs up, then updates to the newest version (see [Updates](#updates)) |
@@ -94,24 +94,24 @@ Without a command, it shows a menu of these:
 Once Docker starts with the system, the app starts with it too, until you stop it with `stop`. Settings in the app shows
 which version is running.
 
-## On your phone (same Wi-Fi)
+## On other devices (same network)
 
-1. **Let the phone in**, once:
+1. **Let other devices in**, once:
    - **Linux:** nothing to do. Docker opens the port itself, past firewalls such as ufw or firewalld. That also means
      any network you join can reach the app (a café, a hotel). To choose who can, set `APP_BIND` in `.env` and start
      the app again:
-     - `APP_BIND=127.0.0.1`: this computer only, no phone (except over HTTPS through a VPN, see
+     - `APP_BIND=127.0.0.1`: this computer only, no other device (except over HTTPS through a VPN, see
        [Away from home](#away-from-home-optional));
      - `APP_BIND=<the computer's address on your Wi-Fi>`, for example `192.168.1.19`: that network only. Reserve
        the address in the router (see below), or the app stops answering when it changes.
    - **Windows:** answer yes when `setup` asks. It needs administrator rights and opens port 8081 on private (home)
      networks only. Your home Wi-Fi must be a **private network**: Settings > Network & internet > Wi-Fi > your network > Network profile type: Private. If Windows asked whether Docker Desktop may use the network, and you allowed public networks, the app is reachable on them too: change it in Windows Security > Firewall > Allow an app.
 
-2. **Open the app on the phone** at the address `start` shows, for example `http://192.168.1.19:8081`. The computer has
-   to be on and the app running.
+2. **Open the app on the other device** at the address `start` shows, for example `http://192.168.1.19:8081`. The
+   computer has to be on and the app running.
 
-3. **Add it to the home screen**: in Chrome, open the menu > Add to home screen (on an iPhone, in Safari: Share > Add to
-   Home Screen). You stay signed in for 30 days (`SESSION_TTL` in `.env`).
+3. **On a phone or tablet, add it to the home screen**: in Chrome, open the menu > Add to home screen (on an iPhone, in
+   Safari: Share > Add to Home Screen). You stay signed in for 30 days (`SESSION_TTL` in `.env`).
 
 The browser marks the address as "Not secure" because it is plain HTTP. Within your home Wi-Fi, with your own devices,
 that is acceptable.
@@ -121,11 +121,11 @@ the router's settings (often called "DHCP reservation" or "static lease").
 
 ## Away from home (optional)
 
-A VPN that joins your own devices into one private network lets the phone reach the app from anywhere, with nothing
+A VPN that joins your own devices into one private network lets them reach the app from anywhere, with nothing
 opened to the internet. Any such VPN works, for example [NetBird](https://netbird.io) or
-[Tailscale](https://tailscale.com). Install it on the computer and the phone, sign both into the same network, and let
-it start with the computer (on Linux usually `sudo systemctl enable` and the name of its service), or the phone loses
-the app after a restart. Then choose one of two ways:
+[Tailscale](https://tailscale.com). Install it on the computer and the other devices, sign them all into the same
+network, and let it start with the computer (on Linux usually `sudo systemctl enable` and the name of its service), or
+the other devices lose the app after a restart. Then choose one of two ways:
 
 - **HTTP at the computer's VPN address**, for example `http://100.64.0.7:8081`. The VPN encrypts the connection, so the
   browser's "Not secure" means less here than it says. Leave `APP_BIND` unset: set to the VPN address, it stops the app
@@ -141,9 +141,9 @@ the app after a restart. Then choose one of two ways:
   ```
 
   Port 8081 then answers only on the computer itself, where the VPN connects to it, and the sign-in cookie travels over
-  HTTPS only (`http://localhost:8081` on the computer keeps working). The phone needs the VPN at home too, since the
-  Wi-Fi address no longer answers. In return the phone can install the app as an app, not only as a home screen
-  shortcut.
+  HTTPS only (`http://localhost:8081` on the computer keeps working). Other devices need the VPN at home too, since
+  the Wi-Fi address no longer answers. In return a phone or tablet can install the app as an app, not only as a home
+  screen shortcut.
 
 A certificate from a public authority is recorded in public logs (Certificate Transparency), so the name it is issued
 for, often your computer's and your VPN network's name, becomes public; the app and its data do not. Without such a VPN
@@ -222,11 +222,11 @@ folder itself.
   another folder.
 - **Docker is not running** (Linux): `start` offers to run `sudo systemctl start docker`. A permission error on the
   Docker socket means you are not in the `docker` group yet, or have not logged in again since joining it.
-- **The phone cannot connect**: check that the app runs on the computer and the phone is on the same Wi-Fi. On Linux,
-  also check `APP_BIND` in `.env`: `127.0.0.1` keeps the app to the computer, and an address the computer no longer
-  has stops it from starting. On Windows, check that the Wi-Fi is a private network and that the firewall rule was
-  added in `setup`. Through a VPN, check that it is connected on both devices; with `APP_BIND=127.0.0.1` the phone
-  needs the VPN's HTTPS address, at home too.
+- **Another device cannot connect**: check that the app runs on the computer and the device, is on the same network. On
+  Linux, also check `APP_BIND` in `.env`: `127.0.0.1` keeps the app to the computer, and an address the computer no
+  longer has stops it from starting. On Windows, check that the Wi-Fi is a private network and that the firewall rule
+  was added in `setup`. Through a VPN, check that it is connected on both devices; with `APP_BIND=127.0.0.1` the other
+  device needs the VPN's HTTPS address, at home too.
 - **Forgot the password**: set `APP_ADMIN_RESET_PASSWORD=true` and a new `APP_ADMIN_PASSWORD` in `.env`, start the app,
   sign in, then remove `APP_ADMIN_RESET_PASSWORD` again. All other sessions are signed out.
 
