@@ -28,7 +28,11 @@ jobs:
           distribution: temurin
           java-version: "25"
           cache: maven
-          cache-dependency-path: backend/pom.xml
+          # The Maven version too: another one may read files the old cache lacks, and a cache is never updated
+          # under the same key, so every run would download them again
+          cache-dependency-path: |
+            backend/pom.xml
+            backend/.mvn/wrapper/maven-wrapper.properties
 
       - name: Build and run tests
         run: |
