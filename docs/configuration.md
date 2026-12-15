@@ -48,6 +48,9 @@ The server must accept connections from Docker containers, not only from `localh
 `OLLAMA_HOST`); keep its port closed to other devices. Summaries are in Polish by default, so a model that writes
 Polish well gives better results.
 
+If summaries fail with "AI provider is unreachable or timed out", see
+[Troubleshooting](troubleshooting.md#ai-provider-is-unreachable).
+
 Uploaded documents may be up to 10 MB (`spring.servlet.multipart` in `application.yml`; nginx in front allows a
 little more).
 
