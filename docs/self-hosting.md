@@ -242,6 +242,25 @@ folder itself.
   another folder.
 - **Docker is not running** (Linux): `start` offers to run `sudo systemctl start docker`. A permission error on the
   Docker socket means you are not in the `docker` group yet, or have not logged in again since joining it.
+- **AI summaries fail with "AI provider is unreachable or timed out"** (Linux), although the provider works elsewhere:
+  if the error comes at once, the app may have no DNS. When Docker starts with the computer before the Wi-Fi connects,
+  the containers get no working DNS server and stay without one until they are restarted. The rest of the app looks up
+  nothing on the internet, so it works. To check, look up the provider's host from `AI_BASE_URL`, for example:
+
+  ```bash
+  docker compose exec app getent hosts generativelanguage.googleapis.com
+  ```
+
+  No output means no DNS: `docker compose restart app` fixes it until the next time. To fix it for good, give Docker
+  DNS servers that do not depend on the network you are in, in `/etc/docker/daemon.json` (if the file exists, add the
+  setting to it), for example Quad9 and Cloudflare:
+
+  ```json
+  { "dns": ["9.9.9.9", "1.1.1.1"] }
+  ```
+
+  Then run `sudo systemctl restart docker`, which restarts every container on the computer. Some company networks block
+  outside DNS servers; there, use theirs.
 - **Another device cannot connect**: check that the app runs on the computer and the device is on the same network. Also
   check `APP_BIND` in `.env`: `127.0.0.1` keeps the app to the computer, and an address the computer no longer has
   stops it from starting. On Windows, check that the Wi-Fi is a private network and that the firewall rule was added
